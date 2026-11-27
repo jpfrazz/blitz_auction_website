@@ -37,6 +37,7 @@ import { reportAchievementSnapshot } from '../../../shared/api/updates';
 import { computePersonalBestSeconds, isNonCasualRace } from '../raceEligibility';
 import AchievementsPanel from './AchievementsPanel';
 import { getIconName } from '../../../utils/speciesUtils';
+import { formatPokemonName, getMiniIconCandidates } from '../../../utils/miniIconCandidates';
 import { SPECIES_BY_ID } from '../../../utils/speciesIdMap';
 import { getRunStatLineage, RunStatLineage } from '../../../utils/runStatLineage';
 import { getRunStatsByIcon, getRunStatsForPick, RunStatSummary } from '../../../utils/runStatSummary';
@@ -81,13 +82,20 @@ interface PlayerOneVOnePickStats {
 
 type RaceCategory = 'auction' | 'casualAuction' | 'oneVOne' | 'casualOneVOne' | 'booster' | 'casualBooster';
 
-function formatPokemonName(name: string | undefined): string {
-  if (!name) return '';
-  const lower = name.toLowerCase();
-  if (lower.startsWith("farfetch'd")) {
-    return "farfetch'd";
+// Walk through a pick's icon candidates when a form-specific file is missing.
+// Regional forms (e.g. Wooper-Paldea) reuse the base species mini icon.
+function onMiniIconError(
+  ev: React.SyntheticEvent<HTMLImageElement>,
+  candidates: string[]
+) {
+  const img = ev.currentTarget;
+  const next = Number(img.dataset.iconIndex ?? '0') + 1;
+  if (next < candidates.length) {
+    img.dataset.iconIndex = String(next);
+    img.src = `/MiniIcons/${candidates[next]}.png`;
+  } else {
+    img.style.display = 'none';
   }
-  return lower.replace(/'/g, '');
 }
 
 function getPlacementLabel(placement: number | null, isRanked: boolean): string {
@@ -306,7 +314,7 @@ interface EeveeGiftStats {
 
 interface RunDisplayRow {
   key: string;
-  icon: string;
+  iconCandidates: string[];
   name: string;
   form: string;
   pickIdx: number;
@@ -364,7 +372,7 @@ function sortRunRows(
     const hatched = isEggAuction(auction) ? eggHatch : null;
     return {
       key: String(auction.auction_id),
-      icon: formatPokemonName(fullName),
+      iconCandidates: getMiniIconCandidates(auction.name, auction.form),
       name: auction.name,
       form: auction.form ?? '',
       pickIdx,
@@ -384,7 +392,7 @@ function sortRunRows(
     const name = species?.name ?? 'Rental';
     rows.push({
       key: `rental-${rental.personality}-${rental.species_id}-${rentalIdx}`,
-      icon: formatPokemonName(getIconName(name, rental.species_id)),
+      iconCandidates: [formatPokemonName(getIconName(name, rental.species_id))],
       name,
       form: species?.form ?? '',
       pickIdx: rows.length,
@@ -406,7 +414,7 @@ function sortRunRows(
     const name = species?.name ?? 'Eevee';
     rows.push({
       key: 'eevee-gift',
-      icon: formatPokemonName(getIconName(name, eeveeGift.speciesId)),
+      iconCandidates: [formatPokemonName(getIconName(name, eeveeGift.speciesId))],
       name,
       form: species?.form ?? '',
       pickIdx: rows.length,
@@ -1773,15 +1781,14 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                                 {sortedRunRows.length === 0 && (
                                   <div className="match-draft-details-empty">{is1v1 || isBooster ? 'No Pokemon picked in this draft.' : 'No Pokemon won in this draft.'}</div>
                                 )}
-                                {sortedRunRows.map(({ key, icon, name, form, label, pickLabel, monStats }) => (
+                                {sortedRunRows.map(({ key, iconCandidates, name, form, label, pickLabel, monStats }) => (
                                   <div className="match-draft-details-row" key={key}>
                                     <div className="match-draft-details-pokemon">
                                       <img
-                                        src={`/MiniIcons/${icon}.png`}
+                                        key={`${key}-${iconCandidates[0]}`}
+                                        src={`/MiniIcons/${iconCandidates[0]}.png`}
                                         alt={name}
-                                        onError={(ev) => {
-                                          (ev.currentTarget as HTMLImageElement).style.display = 'none';
-                                        }}
+                                        onError={(ev) => onMiniIconError(ev, iconCandidates)}
                                       />
                                       <span>{label ?? getPokemonLabel(name, form)}</span>
                                     </div>
