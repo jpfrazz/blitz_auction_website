@@ -307,6 +307,10 @@ pub struct RockPaperScissorsState {
     pub winner: Option<String>,
     /// user id of the player who will receive the first pick.
     pub first_pick: Option<String>,
+    /// The pool that will be used once pick order is chosen. Revealed with the
+    /// winner so both players can study the tiles before picking 1st / 2nd+3rd.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pool: Vec<OneVOnePoolSlot>,
 }
 
 /// Internal RPS state. Holds the hidden picks until both players have chosen.
@@ -319,6 +323,8 @@ struct RpsEngine {
     last_round: Option<RpsRoundResult>,
     winner: Option<String>,
     first_pick: Option<String>,
+    /// Generated up front so the RPS outcome screen shows the final tiles.
+    pool: Vec<OneVOnePoolSlot>,
 }
 
 impl RpsEngine {
@@ -332,6 +338,13 @@ impl RpsEngine {
             last_round: self.last_round.clone(),
             winner: self.winner.clone(),
             first_pick: self.first_pick.clone(),
+            // Keep the pool hidden until there is a winner; the outcome screen
+            // and the real 1v1 pool then render the exact same slots.
+            pool: if self.winner.is_some() {
+                self.pool.clone()
+            } else {
+                Vec::new()
+            },
         }
     }
 }
@@ -2202,9 +2215,10 @@ impl DraftActor {
         }
 
         if self.settings.draft_type == DRAFT_TYPE_1V1 {
-            // 1v1 drafts settle the pick order with rock-paper-scissors before
-            // the pick/ban pool is generated.
-            return self.start_rps();
+            // 1v1 drafts settle the pick order with rock-paper-scissors. The
+            // pool is generated here (but only shown after a decisive round)
+            // so the winner sees the final tiles before choosing pick order.
+            return self.start_rps().await;
         }
         if self.settings.draft_type == DRAFT_TYPE_BOOSTER {
             return self.start_booster().await;
@@ -2224,8 +2238,9 @@ impl DraftActor {
         Ok(())
     }
 
-    /// Begin the 1v1 pick-order showdown instead of generating the pool.
-    fn start_rps(&mut self) -> Result<(), AppError> {
+    /// Begin the 1v1 pick-order showdown. The pool is prepared now so the
+    /// outcome screen can reveal it and the draft reuses the exact same slots.
+    async fn start_rps(&mut self) -> Result<(), AppError> {
         if self.teams.len() != 2 {
             return Err((
                 StatusCode::PRECONDITION_FAILED,
@@ -2250,6 +2265,7 @@ impl DraftActor {
                 )
             })?;
 
+        let pool = self.build_one_v_one_pool().await?;
         self.rps = Some(RpsEngine {
             host,
             opponent,
@@ -2259,6 +2275,7 @@ impl DraftActor {
             last_round: None,
             winner: None,
             first_pick: None,
+            pool,
         });
         self.draft_state = DraftState::RPS;
         Ok(())
@@ -2478,6 +2495,48 @@ impl DraftActor {
         Ok(())
     }
 
+    /// Select and order the 32/36/40 base-form Pokemon used by a 1v1 draft.
+    /// This is called when the RPS showdown starts so the pick-order screen can
+    /// show the pool without reshuffling it when the draft begins.
+    async fn build_one_v_one_pool(&self) -> Result<Vec<OneVOnePoolSlot>, AppError> {
+        let pool_size = self.settings.one_v_one_pool_size as usize;
+        let mut candidates: Vec<Arc<Pokemon>> = self
+            .draft
+            .pokemon
+            .iter()
+            .filter(|p| p.stage == pokemon::PokemonStage::base && p.obtain_method.is_none())
+            .cloned()
+            .collect();
+        candidates.shuffle(&mut rand::rng());
+        if candidates.len() < pool_size {
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("not enough pokemon to build a 1v1 pool"),
+            ));
+        }
+        let chosen: Vec<Arc<Pokemon>> = candidates.into_iter().take(pool_size).collect();
+
+        // Attach avg prices (from auction stats) for ordering + auto-pick.
+        let avg_prices = self.load_avg_prices().await;
+        let mut pool: Vec<OneVOnePoolSlot> = chosen
+            .into_iter()
+            .map(|p| {
+                let avg_price = avg_prices
+                    .get(&(p.pokedex_id, p.form.clone()))
+                    .copied()
+                    .unwrap_or(0);
+                OneVOnePoolSlot {
+                    pokemon: clone_arc_pokemon(&p),
+                    status: OneVOneSlotStatus::Available,
+                    avg_price,
+                }
+            })
+            .collect();
+        // Sort most expensive -> least expensive (top-left to bottom-right).
+        pool.sort_by(|a, b| b.avg_price.cmp(&a.avg_price));
+        Ok(pool)
+    }
+
     /// Initializes the 1v1 pick/ban engine and starts the first turn.
     /// `first_pick` comes from the RPS showdown; if absent (legacy/internal
     /// callers) the first player is chosen randomly.
@@ -2516,43 +2575,19 @@ impl DraftActor {
                 )
             })?;
 
-        // Choose base, non-rental pokemon at random from the draft pool.
-        let pool_size = self.settings.one_v_one_pool_size as usize;
-        let mut candidates: Vec<Arc<Pokemon>> = self
-            .draft
-            .pokemon
-            .iter()
-            .filter(|p| p.stage == pokemon::PokemonStage::base && p.obtain_method.is_none())
-            .cloned()
-            .collect();
-        candidates.shuffle(&mut rand::rng());
-        if candidates.len() < pool_size {
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("not enough pokemon to build a 1v1 pool"),
-            ));
-        }
-        let chosen: Vec<Arc<Pokemon>> = candidates.into_iter().take(pool_size).collect();
+        // Reuse the pool prepared for the RPS outcome screen. It is already
+        // shuffled and sorted, so no tile changes position when the pick-order
+        // buttons disappear. Fall back to generating it for legacy callers.
+        let cached_pool = match self.rps.as_mut() {
+            Some(rps) if !rps.pool.is_empty() => Some(std::mem::take(&mut rps.pool)),
+            _ => None,
+        };
+        let pool = match cached_pool {
+            Some(pool) => pool,
+            None => self.build_one_v_one_pool().await?,
+        };
 
-        // Attach avg prices (from auction stats) for ordering + auto-pick.
         let avg_prices = self.load_avg_prices().await;
-        let mut pool: Vec<OneVOnePoolSlot> = chosen
-            .into_iter()
-            .map(|p| {
-                let avg_price = avg_prices
-                    .get(&(p.pokedex_id, p.form.clone()))
-                    .copied()
-                    .unwrap_or(0);
-                OneVOnePoolSlot {
-                    pokemon: clone_arc_pokemon(&p),
-                    status: OneVOneSlotStatus::Available,
-                    avg_price,
-                }
-            })
-            .collect();
-        // Sort most expensive -> least expensive (top-left to bottom-right).
-        pool.sort_by(|a, b| b.avg_price.cmp(&a.avg_price));
-
         let eeveelutions = self.one_v_one_eeveelutions(&avg_prices);
         let sequence = one_v_one_action_sequence(pool.len());
 

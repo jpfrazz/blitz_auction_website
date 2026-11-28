@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { OneVOnePoolSlot, OneVOnePlayer, OneVOneHistoryEntry, Pokemon, Team, OneVOneState } from '../../../types';
 import { getMysteryDungeonPortrait, loadPortraitMetadata } from './mysteryDungeonArt';
 import { getTcgArt } from './tcgArt';
@@ -21,10 +21,25 @@ interface OneVOnePoolProps {
   oneVOne?: OneVOneState | null;
   markedSlots?: Set<string>;
   onToggleMark?: (slot: OneVOnePoolSlot) => void;
+  /** RPS outcome screen: flip tiles into their final positions, top-left first. */
+  preview?: boolean;
+}
+
+// One seed per page session so the RPS preview and the real pool show the same
+// TCG artwork when the pick-order buttons disappear.
+let tcgArtSeed: number | null = null;
+function getTcgArtSeed(): number {
+  if (tcgArtSeed === null) tcgArtSeed = Math.floor(Math.random() * 0x100000000);
+  return tcgArtSeed;
 }
 
 export function slotKey(slot: Pick<OneVOnePoolSlot, 'pokemon'>): string {
   return `${slot.pokemon.pokedex_id}-${slot.pokemon.form ?? ''}`;
+}
+
+/** Stagger order for the RPS flip-in: reading order, top-left first. */
+export function poolFlipIndex(index: number): number {
+  return index;
 }
 
 function displayName(slot: OneVOnePoolSlot): string {
@@ -142,22 +157,26 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
   oneVOne,
   markedSlots,
   onToggleMark,
+  preview = false,
 }) => {
   const [artMode, setArtMode] = useState(() =>
     localStorage.getItem('eb-pokemon-tile-art') ||
     localStorage.getItem('eb-1v1-pokemon-art') ||
     'standard'
   );
-  const [tcgArtSeed] = useState(() => Math.floor(Math.random() * 0x100000000));
+  const cardArtSeed = getTcgArtSeed();
   const mysteryDungeon = artMode === 'mystery-dungeon';
   const shuffleMode = artMode === 'shuffle';
   const [metadata, setMetadata] = useState<Awaited<ReturnType<typeof loadPortraitMetadata>> | null>(null);
   const [loadedDizzy, setLoadedDizzy] = useState<Set<string>>(() => new Set());
   const gridRef = useRef<HTMLDivElement>(null);
+  const canResize = !!onTileSizeChange;
   const [gridSpace, setGridSpace] = useState<{ max: number; height: number } | null>(null);
-  useEffect(() => {
+  // Measure before paint: the RPS preview and the real pool must use the same
+  // tile size on their first frame, otherwise tiles resize as they appear.
+  useLayoutEffect(() => {
     const grid = gridRef.current;
-    if (!grid || !onTileSizeChange) return;
+    if (!grid || !canResize) return;
     const update = () => {
       const bounds = grid.getBoundingClientRect();
       const parent = grid.closest('.auction-left-panel');
@@ -170,7 +189,9 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
       const bottom = Math.min(window.innerHeight, parentBottom, containerBottom);
       const height = Math.max(80, bottom - bounds.top - 44);
       const max = maxTileSize(bounds.width, height, pool.length);
-      setGridSpace((previous) => previous?.max === max && previous.height === height ? previous : { max, height });
+      setGridSpace((previous) =>
+        previous?.max === max && previous.height === height ? previous : { max, height }
+      );
     };
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
@@ -184,7 +205,7 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [pool.length, !!onTileSizeChange]);
+  }, [pool.length, tileSize, canResize]);
   useEffect(() => {
     const refresh = () => setArtMode(
       localStorage.getItem('eb-pokemon-tile-art') ||
@@ -210,8 +231,17 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
 
   return (
     <div className="one-v-one-pool">
-      <div ref={gridRef} className="one-v-one-pool-grid" style={{ '--pool-tile-size': `${Math.min(tileSize, gridSpace?.max ?? 160)}px`, ...(gridSpace ? { maxHeight: gridSpace.height, overflowY: 'auto' } : {}) } as React.CSSProperties}>
+      <div
+        ref={gridRef}
+        className={`one-v-one-pool-grid ${preview ? 'rps-pool-preview' : ''}`}
+        style={{
+          '--pool-tile-size': `${Math.min(tileSize, gridSpace?.max ?? 160)}px`,
+          ...(gridSpace ? { maxHeight: gridSpace.height, overflowY: 'auto' } : {}),
+        } as React.CSSProperties}
+      >
         {sortedPool.map((slot, idx) => {
+          // Reveal in reading order: top-left to bottom-right, row by row.
+          const flipIndex = poolFlipIndex(idx);
           const status = statusClass(slot.status);
           const key = slotKey(slot);
           const isSelected = selectedSlot && sameSlot(selectedSlot, slot);
@@ -219,7 +249,7 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
           const isAvailable = slot.status === 'Available';
           const isMarked = isAvailable && !!markedSlots?.has(key);
           const portrait = portraits[idx];
-          const tcgArt = artMode === 'tcg' ? getTcgArt(slot.pokemon, tcgArtSeed) : undefined;
+          const tcgArt = artMode === 'tcg' ? getTcgArt(slot.pokemon, cardArtSeed) : undefined;
           const shuffleArt = shuffleMode ? getShuffleIcon(slot.pokemon) : undefined;
           const dizzyPortrait = dizzyPortraits[idx]?.url !== portrait?.url ? dizzyPortraits[idx] : null;
           const baseClasses = `one-v-one-pool-square ${status.cls} ${portrait ? 'mystery-dungeon' : ''} ${portrait?.local ? 'local-art' : ''} ${tcgArt ? 'tcg-art' : ''} ${shuffleArt ? 'shuffle-art' : ''} ${dizzyPortrait && loadedDizzy.has(dizzyPortrait.url) ? 'has-dizzy' : ''} ${isActive && isAvailable ? 'clickable' : ''} ${isSelected ? 'selected' : ''} ${isAvailable && hoverClass ? hoverClass : ''} ${isSelected && isAvailable && hoverClass ? `${hoverClass}-persistent` : ''} ${isMarked ? 'marked' : ''}`;
@@ -227,6 +257,7 @@ const OneVOnePool: React.FC<OneVOnePoolProps> = ({
             <div
               key={key}
               className="one-v-one-pool-cell"
+              style={{ '--rps-pool-flip-index': flipIndex } as React.CSSProperties}
             >
               <div
                 className={baseClasses}

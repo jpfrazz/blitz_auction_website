@@ -7,7 +7,7 @@
 //! cost rankings). Upcoming match posts are merged into the same feed and
 //! pinned above the chronological history until their requested time passes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use axum::{
     Json,
@@ -225,6 +225,22 @@ pub async fn report_achievements(
     payload.achievements.retain(|achievement| {
         crate::achievements::VALID_ACHIEVEMENT_IDS.contains(&achievement.id.as_str())
     });
+
+    // Manual grants are profile-only. Ignore every overridden achievement when
+    // diffing snapshots, even if an older client still reports it, so a restore
+    // that resets the snapshot table can't replay old manual grants as updates.
+    let manual_overrides: HashSet<String> = sqlx::query_scalar(
+        "SELECT achievement_id FROM manual_achievements WHERE user_id = $1",
+    )
+    .bind(&payload.user_id)
+    .fetch_all(&state.db_pool)
+    .await
+    .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?
+    .into_iter()
+    .collect();
+    payload
+        .achievements
+        .retain(|achievement| !manual_overrides.contains(&achievement.id));
 
     let current_earned: Vec<String> = payload
         .achievements

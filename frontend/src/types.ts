@@ -184,6 +184,8 @@ export interface RockPaperScissorsState {
   last_round: RpsRoundResult | null;
   winner: string | null;
   first_pick: string | null;
+  /** Pool revealed once the RPS winner is decided; reused by the 1v1 draft. */
+  pool?: OneVOnePoolSlot[];
 }
 
 export interface SpectatorInfo {

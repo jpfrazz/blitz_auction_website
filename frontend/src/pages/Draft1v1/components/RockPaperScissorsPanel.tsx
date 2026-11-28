@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RockPaperScissorsState, RpsChoice, Team } from '../../../types';
 import './OneVOnePool.scss';
 import './RockPaperScissorsPanel.scss';
@@ -10,7 +10,46 @@ interface RockPaperScissorsPanelProps {
   isBusy: boolean;
   onPick: (choice: RpsChoice | null) => Promise<unknown>;
   onChooseFirstPick: (firstPick: boolean) => Promise<unknown>;
+  /** Lets the page swap the RPS tiles for the pool at the exact outcome frame. */
+  onOutcomeChange?: (visible: boolean) => void;
 }
+
+interface RpsOutcomeControlsProps {
+  isWinner: boolean;
+  isBusy: boolean;
+  onChooseFirstPick: (firstPick: boolean) => Promise<unknown>;
+}
+
+/** Shared by the standalone RPS panel and the page-level pool preview. */
+export const RpsOutcomeControls: React.FC<RpsOutcomeControlsProps> = ({
+  isWinner,
+  isBusy,
+  onChooseFirstPick,
+}) => (
+  <div className={`rps-outcome ${isWinner ? 'rps-outcome--win' : 'rps-outcome--wait'}`}>
+    <div className="rps-outcome-title">
+      {isWinner ? 'Winner!' : 'Waiting for opponent...'}
+    </div>
+    <div className={`rps-pick-order ${isWinner ? '' : 'rps-pick-order--disabled'}`}>
+      <button
+        type="button"
+        className="button rps-choice-button"
+        disabled={isBusy || !isWinner}
+        onClick={() => void onChooseFirstPick(true).catch(() => {})}
+      >
+        1st Pick
+      </button>
+      <button
+        type="button"
+        className="button rps-choice-button"
+        disabled={isBusy || !isWinner}
+        onClick={() => void onChooseFirstPick(false).catch(() => {})}
+      >
+        2nd+3rd Pick
+      </button>
+    </div>
+  </div>
+);
 
 const MOVES: { choice: RpsChoice; image: string; className: string }[] = [
   { choice: 'Rock', image: '/generic/Rock.png', className: 'rps-rock' },
@@ -35,6 +74,7 @@ const RockPaperScissorsPanel: React.FC<RockPaperScissorsPanelProps> = ({
   isBusy,
   onPick,
   onChooseFirstPick,
+  onOutcomeChange,
 }) => {
   const [selectedChoice, setSelectedChoice] = useState<RpsChoice | null>(null);
   const [phase, setPhase] = useState<Phase>('choosing');
@@ -130,6 +170,12 @@ const RockPaperScissorsPanel: React.FC<RockPaperScissorsPanelProps> = ({
   const showOutcome = !!rps.winner && (phase === 'decided' || !lastRound);
   const isWinner = !!rps.winner && rps.winner === currentUserId;
 
+  // Before paint, so the page can mount the pool preview in the same frame the
+  // outcome appears (and both players get the same flip-in animation).
+  useLayoutEffect(() => {
+    onOutcomeChange?.(showOutcome);
+  }, [showOutcome, onOutcomeChange]);
+
   const motionStyle = (isEnemy: boolean, image: string) => ({
     '--rps-approach': isEnemy ? 1 : -1,
     '--rps-attack': attackingUp,
@@ -169,29 +215,11 @@ const RockPaperScissorsPanel: React.FC<RockPaperScissorsPanelProps> = ({
     <div className="one-v-one-pool-container rps-panel">
       <div className={`rps-panel-inner ${animating ? 'rps-revealing' : ''}`}>
         {showOutcome ? (
-          <div className={`rps-outcome ${isWinner ? 'rps-outcome--win' : 'rps-outcome--wait'}`}>
-            <div className="rps-outcome-title">
-              {isWinner ? 'Winner!' : 'Waiting for opponent...'}
-            </div>
-            <div className={`rps-pick-order ${isWinner ? '' : 'rps-pick-order--disabled'}`}>
-              <button
-                type="button"
-                className="button rps-choice-button"
-                disabled={isBusy || !isWinner}
-                onClick={() => void onChooseFirstPick(true).catch(() => {})}
-              >
-                1st Pick
-              </button>
-              <button
-                type="button"
-                className="button rps-choice-button"
-                disabled={isBusy || !isWinner}
-                onClick={() => void onChooseFirstPick(false).catch(() => {})}
-              >
-                2nd+3rd Pick
-              </button>
-            </div>
-          </div>
+          <RpsOutcomeControls
+            isWinner={isWinner}
+            isBusy={isBusy}
+            onChooseFirstPick={onChooseFirstPick}
+          />
         ) : (
           <>
             <div className="rps-face-down-row" aria-hidden="true">

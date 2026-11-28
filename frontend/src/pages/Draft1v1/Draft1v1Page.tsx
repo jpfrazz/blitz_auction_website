@@ -33,7 +33,7 @@ import PlayerSearchTab from '../Auction/components/PokemonTablePanel/PlayerSearc
 import OneVOnePool, { slotKey } from './components/OneVOnePool';
 import OneVOneInfoPanel from './components/OneVOneInfoPanel';
 import PickOrderTab from './components/PickOrderTab';
-import RockPaperScissorsPanel from './components/RockPaperScissorsPanel';
+import RockPaperScissorsPanel, { RpsOutcomeControls } from './components/RockPaperScissorsPanel';
 import '../Auction/AuctionPage.scss';
 import './Draft1v1Page.scss';
 
@@ -76,6 +76,7 @@ const Draft1v1Page: React.FC = () => {
   const [joiningDraft, setJoiningDraft] = useState(false);
   const [startingDraft, setStartingDraft] = useState(false);
   const [rpsBusy, setRpsBusy] = useState(false);
+  const [rpsOutcomeVisible, setRpsOutcomeVisible] = useState(false);
   const [readyingUp, setReadyingUp] = useState(false);
   const [becomingSpectator, setBecomingSpectator] = useState(false);
   const [pausingDraft, setPausingDraft] = useState(false);
@@ -105,6 +106,15 @@ const Draft1v1Page: React.FC = () => {
   const handleToggleEggView = useCallback((id: number | null) => {
     setEggRevealId(id);
   }, []);
+
+  const handleRpsOutcomeChange = useCallback((visible: boolean) => {
+    setRpsOutcomeVisible(visible);
+  }, []);
+
+  // A tie starts a fresh round; a new draft must never inherit an old outcome.
+  useEffect(() => {
+    setRpsOutcomeVisible(false);
+  }, [draft?.draft_id, draft?.rps?.round]);
 
   useEffect(() => {
     if (!draftId) return;
@@ -524,6 +534,14 @@ const Draft1v1Page: React.FC = () => {
     );
   }
 
+  // The RPS outcome swaps the tiles for the exact pool the draft will use.
+  // Keeping the same slot data means no tile changes place after the choice.
+  const rpsOutcomeActive =
+    draft.draft_state === 'RPS' && !!draft.rps?.winner && rpsOutcomeVisible;
+  const visiblePool = rpsOutcomeActive ? draft.rps?.pool ?? [] : oneVOne?.pool ?? [];
+  const visibleHistory = rpsOutcomeActive ? [] : oneVOne?.history ?? [];
+  const rpsIsWinner = !!draft.rps?.winner && draft.rps.winner === currentUserId;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <Header />
@@ -551,7 +569,7 @@ const Draft1v1Page: React.FC = () => {
         <div className="auction-content-grid">
           {/* Left: RPS pick-order showdown first, then the 1v1 pool + tabs */}
           <div className="auction-left-panel">
-            {draft.draft_state === 'RPS' && draft.rps ? (
+            {draft.draft_state === 'RPS' && draft.rps && !rpsOutcomeActive ? (
               <RockPaperScissorsPanel
                 rps={draft.rps}
                 teams={draft.teams}
@@ -559,13 +577,14 @@ const Draft1v1Page: React.FC = () => {
                 isBusy={rpsBusy}
                 onPick={handleRpsPick}
                 onChooseFirstPick={handleRpsChooseFirstPick}
+                onOutcomeChange={handleRpsOutcomeChange}
               />
             ) : (
               <>
-              <div className={`one-v-one-pool-container ${poolCollapsed ? 'collapsed' : ''}`}>
-                {oneVOne && (
+              <div className={`one-v-one-pool-container ${poolCollapsed ? 'collapsed' : ''} ${rpsOutcomeActive ? 'rps-preview-container' : ''}`}>
+                {visiblePool.length > 0 && (
                   <OneVOnePool
-                    pool={oneVOne.pool}
+                    pool={visiblePool}
                     markedSlots={markedSlots}
                     onToggleMark={handleToggleMark}
                     tileSize={poolTileSize}
@@ -573,19 +592,20 @@ const Draft1v1Page: React.FC = () => {
                       setPoolTileSize(size);
                       localStorage.setItem('eb-1v1-tile-size', String(size));
                     }}
-                    history={oneVOne.history}
+                    history={visibleHistory}
                     slotLabels={slotLabels}
-                    currentPlayer={oneVOne.current_player}
-                    currentAction={oneVOne.current_action}
-                    isActive={draft.draft_state === 'BIDDING' && currentPlayerIsMe && !isPaused && !oneVOne.eeveelution_phase}
-                    selectedSlot={selectedSlot}
+                    currentPlayer={oneVOne?.current_player}
+                    currentAction={oneVOne?.current_action}
+                    isActive={!rpsOutcomeActive && draft.draft_state === 'BIDDING' && currentPlayerIsMe && !isPaused && !oneVOne?.eeveelution_phase}
+                    selectedSlot={rpsOutcomeActive ? null : selectedSlot}
                     onSelect={setSelectedSlot}
-                    onHover={setHoveredSlot}
+                    onHover={rpsOutcomeActive ? undefined : setHoveredSlot}
                     currentUserTeam={currentUserTeam}
-                    oneVOne={oneVOne}
+                    oneVOne={rpsOutcomeActive ? null : oneVOne}
+                    preview={rpsOutcomeActive}
                   />
                 )}
-                {!poolCollapsed && oneVOne?.eeveelution_phase && oneVOne.eeveelutions.length > 0 && (
+                {!poolCollapsed && !rpsOutcomeActive && oneVOne?.eeveelution_phase && oneVOne.eeveelutions.length > 0 && (
                   <div className="one-v-one-pool-container-sub">
                     <OneVOnePool
                       pool={oneVOne.eeveelutions}
@@ -623,7 +643,16 @@ const Draft1v1Page: React.FC = () => {
                   </button>
                 )}
               </div>
-  
+
+              {rpsOutcomeActive ? (
+                <div className="pokemon-table-panel-outer rps-outcome-spacer">
+                  <RpsOutcomeControls
+                    isWinner={rpsIsWinner}
+                    isBusy={rpsBusy}
+                    onChooseFirstPick={handleRpsChooseFirstPick}
+                  />
+                </div>
+              ) : (
               <div className="pokemon-table-panel-outer">
                 <div className="pokemon-table-tabs">
                   <button className={tab === TAB_HOVER ? 'active' : ''} onClick={() => setTab(TAB_HOVER)}>Current Hover</button>
@@ -704,6 +733,7 @@ const Draft1v1Page: React.FC = () => {
                   </div>
                 </div>
               </div>
+              )}
               </>
             )}
           </div>

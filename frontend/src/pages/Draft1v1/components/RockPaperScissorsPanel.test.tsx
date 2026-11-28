@@ -139,11 +139,13 @@ test('winner sees Winner!, large enabled buttons, and no tiles after the clash',
     last_round: { round: 1, host: 'Scissors', opponent: 'Paper', winner: 'host-1' },
   };
   const onChooseFirstPick = jest.fn().mockResolvedValue({});
-  const { container, unmount } = renderPanel(won, 'host-1', { onChooseFirstPick });
+  const onOutcomeChange = jest.fn();
+  const { container, unmount } = renderPanel(won, 'host-1', { onChooseFirstPick, onOutcomeChange });
 
   expect(container.querySelector('.rps-tile-grid')).toBeTruthy();
   expect(container.querySelector('.rps-face-down-row')).toBeTruthy();
   expect(container.querySelector('.rps-battle')).toBeNull();
+  expect(onOutcomeChange).toHaveBeenLastCalledWith(false);
   expect(screen.queryByText('Winner!')).toBeNull();
 
   act(() => { jest.advanceTimersByTime(520); });
@@ -182,6 +184,7 @@ test('winner sees Winner!, large enabled buttons, and no tiles after the clash',
   expect(container.querySelector('.rps-tile-grid')).toBeNull();
   expect(container.querySelector('.rps-face-down-row')).toBeNull();
   expect(container.querySelector('.rps-outcome--win')).toBeTruthy();
+  expect(onOutcomeChange).toHaveBeenLastCalledWith(true);
   expect(screen.getByText('Winner!')).toBeTruthy();
   const first = screen.getByRole('button', { name: '1st Pick' }) as HTMLButtonElement;
   const second = screen.getByRole('button', { name: '2nd+3rd Pick' }) as HTMLButtonElement;
@@ -205,9 +208,11 @@ test('loser sees the revealed result, waiting text, and disabled pick-order butt
     last_round: { round: 1, host: 'Scissors', opponent: 'Paper', winner: 'host-1' },
   };
   const onChooseFirstPick = jest.fn().mockResolvedValue({});
-  const { container, unmount } = renderPanel(won, 'guest-2', { onChooseFirstPick });
+  const onOutcomeChange = jest.fn();
+  const { container, unmount } = renderPanel(won, 'guest-2', { onChooseFirstPick, onOutcomeChange });
 
   // From the loser's side the enemy card is the host's winning Scissors.
+  expect(onOutcomeChange).toHaveBeenLastCalledWith(false);
   const flipped = container.querySelector('.rps-face-down-tile.is-flipped');
   expect(flipped?.querySelector('img')?.getAttribute('src')).toBe('/generic/Scissors.png');
 
@@ -241,6 +246,7 @@ test('loser sees the revealed result, waiting text, and disabled pick-order butt
 
   act(() => { jest.advanceTimersByTime(700); });
   expect(container.querySelector('.rps-outcome--wait')).toBeTruthy();
+  expect(onOutcomeChange).toHaveBeenLastCalledWith(true);
   expect(screen.getByText('Waiting for opponent...')).toBeTruthy();
   expect(container.querySelector('.rps-pick-order--disabled')).toBeTruthy();
   const first = screen.getByRole('button', { name: '1st Pick' }) as HTMLButtonElement;

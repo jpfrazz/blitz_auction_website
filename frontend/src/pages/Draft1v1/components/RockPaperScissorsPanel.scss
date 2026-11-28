@@ -372,6 +372,76 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+// The pool mounts behind the outcome controls. Each tile starts upside down
+// and flips into its final grid slot; --rps-pool-flip-index walks the grid in
+// reading order, from the top-left to the bottom-right.
+.rps-pool-preview .one-v-one-pool-cell {
+  perspective: 800px;
+}
+
+.rps-pool-preview .one-v-one-pool-square {
+  transform-origin: center;
+  animation: rps-pool-flip-in 0.56s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--rps-pool-flip-index, 0) * 28ms);
+  will-change: transform, opacity;
+}
+
+@keyframes rps-pool-flip-in {
+  from {
+    transform: translate3d(12%, -12%, 0) rotateX(180deg) scale(0.9);
+    opacity: 0;
+  }
+  45% { opacity: 1; }
+  to {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+// The outcome sits in the same flex slot the info tabs will occupy, so the
+// pool keeps its geometry when the pick-order buttons disappear.
+.rps-outcome-spacer {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 16px 0;
+  overflow: hidden;
+
+  .rps-outcome {
+    min-height: 0;
+    padding: 0;
+    gap: 10px;
+  }
+
+  .rps-outcome--win .rps-outcome-title {
+    font-size: 4.4rem;
+    transform: none;
+  }
+
+  .rps-outcome--wait .rps-outcome-title {
+    font-size: 2.8rem;
+  }
+
+  .rps-choice-button {
+    min-width: 220px;
+    padding: 12px 20px;
+    font-size: 2rem;
+  }
+}
+
+// Keep the slider/credits space reserved so the grid does not resize when the
+// real pool takes over; only the controls should be visible during RPS.
+.rps-preview-container .one-v-one-pool-footer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rps-pool-preview .one-v-one-pool-square {
+    animation: none;
+  }
+}
+
 @media (max-width: 600px) {
   .rps-tile-grid {
     gap: 10px;
@@ -383,5 +453,14 @@
 
   .rps-tile-label {
     font-size: 1.8rem;
+  }
+
+  .rps-outcome-spacer {
+    padding: 8px 10px 0;
+
+    .rps-outcome--win .rps-outcome-title { font-size: 3.4rem; }
+    .rps-outcome--wait .rps-outcome-title { font-size: 2.4rem; }
+    .rps-pick-order { gap: 12px; }
+    .rps-choice-button { min-width: 0; padding: 10px 14px; font-size: 1.8rem; }
   }
 }

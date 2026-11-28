@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import OneVOnePool, { maxTileSize, slotKey } from './OneVOnePool';
+import OneVOnePool, { maxTileSize, poolFlipIndex, slotKey } from './OneVOnePool';
 import { OneVOnePoolSlot } from '../../../types';
 
 const availableSlot = (pokedexId: number, name: string): OneVOnePoolSlot => ({
@@ -29,6 +29,29 @@ test('exposes a tile-size slider and applies the supplied size to the grid', () 
 test('omits the slider when the pool has no size callback', () => {
   render(<OneVOnePool pool={[]} history={[]} isActive={false} onSelect={() => {}} tileSize={80} />);
   expect(screen.queryByRole('slider', { name: 'Tile size' })).toBeNull();
+});
+
+test('flip-in stagger follows reading order, top-left first', () => {
+  expect(Array.from({ length: 8 }, (_, idx) => poolFlipIndex(idx))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(poolFlipIndex(0)).toBe(0);
+  expect(poolFlipIndex(1)).toBe(1);
+});
+
+test('preview tiles carry the flip-in class and a stagger index', () => {
+  const { container } = render(
+    <OneVOnePool
+      pool={[availableSlot(1, 'Bulbasaur'), availableSlot(2, 'Ivysaur')]}
+      history={[]}
+      isActive={false}
+      onSelect={() => {}}
+      tileSize={80}
+      preview
+    />,
+  );
+
+  expect(container.querySelector('.one-v-one-pool-grid.rps-pool-preview')).toBeTruthy();
+  const cells = container.querySelectorAll('.one-v-one-pool-cell');
+  expect(Array.from(cells).map((cell) => (cell as HTMLElement).style.getPropertyValue('--rps-pool-flip-index'))).toEqual(['0', '1']);
 });
 
 test('right-click toggles a local mark without selecting the pokemon', () => {
