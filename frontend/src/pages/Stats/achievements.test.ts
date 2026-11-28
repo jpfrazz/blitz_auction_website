@@ -101,6 +101,32 @@ function hofMon(name: string): HallOfFamePokemon {
   return { name, icon: name.toLowerCase(), ko_count: null };
 }
 
+function hofEntry(
+  teamId: number,
+  draftId: string,
+  userId: string,
+  beatDate: string,
+  team: string[],
+  overrides: Partial<AdminHallOfFameEligibleEntry> = {},
+): AdminHallOfFameEligibleEntry {
+  return {
+    team_id: teamId,
+    draft_id: draftId,
+    draft_name: draftId,
+    draft_type: 'auction',
+    user_id: userId,
+    user_name: userId,
+    trainer_id: 804,
+    beat_name: 'Steven',
+    hours: 1,
+    minutes: 0,
+    seconds: 0,
+    beat_date: beatDate,
+    hall_of_fame_team: team.map(hofMon),
+    ...overrides,
+  };
+}
+
 function rental(species_id: number, personality: number): RentalStat {
   return {
     species_id,
@@ -198,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(57);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(57);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(57);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(59);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(59);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(59);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -242,6 +268,18 @@ describe('achievement definitions', () => {
       name: 'Loyal Customer',
       description: 'Rent 3 Pokémon from the Slateport Black Market in a single run',
       icon: 'LoyalCustomer.png',
+    });
+    expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'copycat')).toEqual({
+      id: 'copycat',
+      name: 'Copycat',
+      description: 'Enter the Hall of Fame with a team somebody else has already won with',
+      icon: 'Copycat.png',
+    });
+    expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'hat-trick')).toEqual({
+      id: 'hat-trick',
+      name: 'Hat Trick',
+      description: 'Beat the game in three consecutive races: a 1v1, Booster, and Auction Draft',
+      icon: 'HatTrick.png',
     });
   });
 
@@ -2178,6 +2216,228 @@ describe('computePlayerAchievements', () => {
       expect(earnedIds(contextFor([
         race(1, 'race-1', [rental(359, 1), rental(780, 2), rental(870, 3)], '1v1'),
       ])).has('loyal-customer')).toBe(true);
+    });
+  });
+
+  describe('Copycat', () => {
+    const names = ['Pikachu', 'Garchomp', 'Swampert', 'Talonflame', 'Rotom-Wash', 'Mimikyu'];
+    const playerWin = (teamId: number, draftId: string, date: string, team = names) =>
+      hofEntry(teamId, draftId, 'player-1', date, team);
+    const otherWin = (teamId: number, draftId: string, date: string, team = names) =>
+      hofEntry(teamId, draftId, 'other-1', date, team);
+
+    const contextFor = (
+      hallOfFame: AdminHallOfFameEligibleEntry[],
+      options: {
+        identityIds?: Set<string>;
+        validDraftIds?: Set<string>;
+        casual1v1DraftIds?: Set<string>;
+        casualBoosterDraftIds?: Set<string>;
+      } = {},
+    ) => baseContext({
+      hallOfFame,
+      identityIds: options.identityIds ?? new Set(['player-1']),
+      validDraftIds: options.validDraftIds ?? new Set(hallOfFame.map((entry) => entry.draft_id)),
+      casual1v1DraftIds: options.casual1v1DraftIds ?? new Set(),
+      casualBoosterDraftIds: options.casualBoosterDraftIds,
+    });
+
+    it('awards when another user won with the same six species first', () => {
+      // The API returns wins newest first; a reordered team must still match.
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z', [...names].reverse()),
+        otherWin(1, 'd1', '2026-04-01T12:00:00Z'),
+      ])).has('copycat')).toBe(true);
+    });
+
+    it('does not award when the player won with the team first', () => {
+      expect(earnedIds(contextFor([
+        playerWin(1, 'd1', '2026-04-01T12:00:00Z'),
+        otherWin(2, 'd2', '2026-04-02T12:00:00Z'),
+      ])).has('copycat')).toBe(false);
+    });
+
+    it('does not treat a linked guest as a different user', () => {
+      expect(earnedIds(contextFor([
+        hofEntry(1, 'd1', 'guest-1', '2026-04-01T12:00:00Z', names),
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+      ], { identityIds: new Set(['player-1', 'guest-1']) })).has('copycat')).toBe(false);
+    });
+
+    it('requires the comparison win itself to be the first with that team', () => {
+      expect(earnedIds(contextFor([
+        playerWin(1, 'd1', '2026-04-01T12:00:00Z'),
+        otherWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        playerWin(3, 'd3', '2026-04-03T12:00:00Z'),
+      ])).has('copycat')).toBe(false);
+    });
+
+    it('ignores KO and IV differences between the two teams', () => {
+      const withStats = names.map((name, index) => ({ ...hofMon(name), ko_count: index }));
+      expect(earnedIds(contextFor([
+        otherWin(1, 'd1', '2026-04-01T12:00:00Z', names),
+        hofEntry(2, 'd2', 'player-1', '2026-04-02T12:00:00Z', names, {
+          hall_of_fame_team: withStats,
+        }),
+      ])).has('copycat')).toBe(true);
+    });
+
+    it('matches species by mini icon, even when one team names a form', () => {
+      const formTeam = names.map((name) =>
+        name === 'Mimikyu' ? { name: 'Mimikyu-Disguised', icon: 'mimikyu' } : hofMon(name),
+      );
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        hofEntry(1, 'd1', 'other-1', '2026-04-01T12:00:00Z', names, {
+          hall_of_fame_team: formTeam,
+        }),
+      ])).has('copycat')).toBe(true);
+    });
+
+    it('does not award for a different team', () => {
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        otherWin(1, 'd1', '2026-04-01T12:00:00Z', ['Pikachu', ...names.slice(1, 5), 'Gengar']),
+      ])).has('copycat')).toBe(false);
+    });
+
+    it('does not award when the earlier win has no Hall of Fame team', () => {
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        otherWin(1, 'd1', '2026-04-01T12:00:00Z', []),
+      ])).has('copycat')).toBe(false);
+    });
+
+    it('does not count casual auction wins as comparison points', () => {
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        otherWin(1, 'casual', '2026-04-01T12:00:00Z'),
+      ], { validDraftIds: new Set(['d2']) })).has('copycat')).toBe(false);
+    });
+
+    it('does not count casual 1v1 wins as comparison points', () => {
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        hofEntry(1, 'd1', 'other-1', '2026-04-01T12:00:00Z', names, { draft_type: '1v1' }),
+      ], { casual1v1DraftIds: new Set(['d1']) })).has('copycat')).toBe(false);
+    });
+
+    it('does not count casual booster wins as comparison points', () => {
+      expect(earnedIds(contextFor([
+        playerWin(2, 'd2', '2026-04-02T12:00:00Z'),
+        hofEntry(1, 'd1', 'other-1', '2026-04-01T12:00:00Z', names, { draft_type: 'booster' }),
+      ], { casualBoosterDraftIds: new Set(['d1']) })).has('copycat')).toBe(false);
+    });
+
+    it('does not award for a casual player win', () => {
+      expect(earnedIds(contextFor([
+        playerWin(1, 'casual', '2026-04-02T12:00:00Z'),
+        otherWin(2, 'd2', '2026-04-01T12:00:00Z'),
+      ], { validDraftIds: new Set(['d2']) })).has('copycat')).toBe(false);
+    });
+  });
+
+  describe('Hat Trick', () => {
+    const dates = ['2026-04-01T12:00:00Z', '2026-04-02T12:00:00Z', '2026-04-03T12:00:00Z'];
+    const race = (
+      teamId: number,
+      draftType: string,
+      date: string,
+      won = true,
+      draftId = `hat-${teamId}`,
+    ) => team({
+      team_id: teamId,
+      draft_id: draftId,
+      draft_type: draftType,
+      created_at: date,
+      hall_of_fame_team: won ? [hofMon('Pikachu')] : null,
+    });
+    const wipe = (): BossBattleHistoryEntry => ({
+      trainer_id: 265,
+      version: 1,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      is_loss: true,
+    });
+    const contextFor = (
+      races: MatchHistoryTeam[],
+      options: {
+        bossBattleHistory?: Map<number, BossBattleHistoryEntry[]>;
+        validDraftIds?: Set<string>;
+        casual1v1DraftIds?: Set<string>;
+        casualBoosterDraftIds?: Set<string>;
+      } = {},
+    ) => baseContext({
+      matchHistory: races,
+      bossBattleHistory: options.bossBattleHistory ?? new Map(),
+      validDraftIds: options.validDraftIds ?? new Set(
+        races.filter((entry) => entry.draft_type === 'auction').map((entry) => entry.draft_id),
+      ),
+      casual1v1DraftIds: options.casual1v1DraftIds ?? new Set(),
+      casualBoosterDraftIds: options.casualBoosterDraftIds ?? new Set(),
+    });
+    const triple = (types = ['1v1', 'booster', 'auction']) =>
+      types.map((type, index) => race(index + 1, type, dates[index]));
+
+    it('awards for consecutive 1v1, booster, and auction beat-game wins', () => {
+      expect(earnedIds(contextFor(triple())).has('hat-trick')).toBe(true);
+    });
+
+    it('accepts any ordering of the three draft types', () => {
+      expect(earnedIds(contextFor(triple(['auction', '1v1', 'booster']))).has('hat-trick')).toBe(true);
+    });
+
+    it('uses race dates rather than the order returned by the API', () => {
+      expect(earnedIds(contextFor([
+        race(3, 'auction', dates[2]),
+        race(2, 'booster', dates[1]),
+        race(1, '1v1', dates[0]),
+      ])).has('hat-trick')).toBe(true);
+    });
+
+    it('does not award when a loss separates the wins', () => {
+      expect(earnedIds(contextFor([
+        race(1, '1v1', dates[0]),
+        race(2, 'booster', dates[1], false),
+        race(3, 'auction', dates[2]),
+        race(4, '1v1', '2026-04-04T12:00:00Z'),
+      ], { bossBattleHistory: new Map([[2, [wipe()]]]) })).has('hat-trick')).toBe(false);
+    });
+
+    it('does not award when one race was not a completed beat-game win', () => {
+      expect(earnedIds(contextFor([
+        race(1, '1v1', dates[0]),
+        race(2, 'booster', dates[1], false),
+        race(3, 'auction', dates[2]),
+      ])).has('hat-trick')).toBe(false);
+    });
+
+    it('does not award for three races covering only two draft types', () => {
+      expect(earnedIds(contextFor(triple(['1v1', 'booster', '1v1']))).has('hat-trick')).toBe(false);
+    });
+
+    it('does not count a wipe as a win even with a stored Hall of Fame team', () => {
+      expect(earnedIds(contextFor(triple(), {
+        bossBattleHistory: new Map([[2, [championWin(3600), wipe()]]]),
+      })).has('hat-trick')).toBe(false);
+    });
+
+    it('ignores casual races between competitive wins', () => {
+      expect(earnedIds(contextFor([
+        race(1, '1v1', dates[0]),
+        race(2, 'auction', '2026-04-01T18:00:00Z', true, 'casual-auction'),
+        race(3, 'booster', dates[1]),
+        race(4, 'auction', dates[2]),
+      ], { validDraftIds: new Set(['hat-4']) })).has('hat-trick')).toBe(true);
+    });
+
+    it('does not count a casual draft as one of the three races', () => {
+      expect(earnedIds(contextFor([
+        race(1, '1v1', dates[0]),
+        race(2, 'booster', dates[1]),
+        race(3, 'auction', dates[2], true, 'casual-auction'),
+      ], { validDraftIds: new Set() })).has('hat-trick')).toBe(false);
     });
   });
 

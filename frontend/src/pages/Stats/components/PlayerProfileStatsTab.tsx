@@ -51,6 +51,7 @@ import '../Stats.scss';
 import './PlayerSearchStatsTab.scss';
 import { casualOneVOneDraftIds, oneVOneLeftoverOrders, oneVOnePickSlot } from '../oneVOneHistory';
 import { casualBoosterDraftIds } from '../boosterHistory';
+import { computeDraftRmv } from '../draftRmv';
 import { computeWinningPicksByPokemonKey } from '../costBreakdownKos';
 import { buildOpponentsByDraftId, getSelectedPlayerIdentityIds } from '../opponentLinks';
 
@@ -995,13 +996,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
   const draftRmvMap = useMemo(() => {
     const map = new Map<number, number>();
     displayMatchHistory?.forEach((team) => {
-      const is1v1 = team.draft_type === '1v1';
-      const rmv = (team.pokemon_drafted ?? []).reduce((sum, auction) => {
-        if (is1v1 && auction.action !== 'PICK') return sum;
-        const { key } = resolvePokemonIdentity(auction.name, auction.form || '');
-        return sum + (globalPokemonPrices.get(key) ?? 0);
-      }, 0);
-      map.set(team.team_id, rmv);
+      map.set(team.team_id, computeDraftRmv(team, globalPokemonPrices));
     });
     return map;
   }, [displayMatchHistory, globalPokemonPrices]);

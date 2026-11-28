@@ -85,6 +85,7 @@ const WISHIWASHI_POKEDEX_ID = 746;
 const SCHOOLIN_ON_EM_MIN_KOS = 11;
 const TRUE_LOVE_SHARED_RACES = 10;
 const LOYAL_CUSTOMER_RENTALS_REQUIRED = 3;
+const HAT_TRICK_DRAFT_TYPES = ['1v1', 'booster', 'auction'];
 const DEATHLESS_START_DATE = '2026-08-10';
 const BATTLE_FRONTIER_BRAIN_IDS = new Set([806, 807, 810, 811]);
 /** Boss trainer splits grouped for display, in achievement order. */
@@ -554,6 +555,18 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Loyal Customer',
     description: 'Rent 3 Pokémon from the Slateport Black Market in a single run',
     icon: 'LoyalCustomer.png',
+  },
+  {
+    id: 'copycat',
+    name: 'Copycat',
+    description: 'Enter the Hall of Fame with a team somebody else has already won with',
+    icon: 'Copycat.png',
+  },
+  {
+    id: 'hat-trick',
+    name: 'Hat Trick',
+    description: 'Beat the game in three consecutive races: a 1v1, Booster, and Auction Draft',
+    icon: 'HatTrick.png',
   },
 ];
 
@@ -1329,6 +1342,98 @@ function rentedThreeRentalSpeciesInOneRace(team: MatchHistoryTeam): boolean {
   return speciesIds.size >= LOYAL_CUSTOMER_RENTALS_REQUIRED;
 }
 
+/**
+ * MiniIcon names identify a team's six species regardless of the order the
+ * team was entered. Fall back to the display name for older snapshots with an
+ * empty icon, and ignore KO/IV differences since those do not change the team.
+ */
+function hallOfFameTeamKey(team: HallOfFamePokemon[]): string | null {
+  const keys = team
+    .map((mon) => normalizeName(mon.icon) || normalizeName(mon.name))
+    .filter(Boolean)
+    .sort();
+  return keys.length > 0 ? keys.join('|') : null;
+}
+
+function isEarlierHallOfFameWin(
+  candidate: AdminHallOfFameEligibleEntry,
+  current: AdminHallOfFameEligibleEntry,
+): boolean {
+  const candidateDate = candidate.beat_date ?? '';
+  const currentDate = current.beat_date ?? '';
+  if (candidateDate !== currentDate) return candidateDate < currentDate;
+  return candidate.team_id < current.team_id;
+}
+
+/** An earlier Hall of Fame win by a different person using the same six species. */
+function copiedSomeoneElsesHallOfFameTeam(
+  playerWins: AdminHallOfFameEligibleEntry[],
+  allWins: AdminHallOfFameEligibleEntry[],
+  identityIds: Set<string>,
+): boolean {
+  const firstWinnerByTeamKey = new Map<
+    string,
+    { entry: AdminHallOfFameEligibleEntry; userId: string }
+  >();
+  allWins.forEach((win) => {
+    if (!win.user_id) return;
+    const key = hallOfFameTeamKey(win.hall_of_fame_team);
+    if (!key) return;
+    const first = firstWinnerByTeamKey.get(key);
+    if (!first || isEarlierHallOfFameWin(win, first.entry)) {
+      firstWinnerByTeamKey.set(key, { entry: win, userId: win.user_id });
+    }
+  });
+
+  return playerWins.some((win) => {
+    const key = hallOfFameTeamKey(win.hall_of_fame_team);
+    if (!key) return false;
+    const first = firstWinnerByTeamKey.get(key);
+    return (
+      first !== undefined && !identityIds.has(first.userId) && first.entry.team_id !== win.team_id
+    );
+  });
+}
+
+/** A wipe ends the run even when an older Hall of Fame snapshot is present. */
+function lastBattleWasLoss(
+  team: MatchHistoryTeam,
+  bossBattleHistory: Map<number, BossBattleHistoryEntry[]>,
+): boolean {
+  const battles = bossBattleHistory.get(team.team_id) ?? [];
+  return Boolean(battles[battles.length - 1]?.is_loss);
+}
+
+/**
+ * Look for a three-race streak in chronological order. Casual drafts are
+ * already removed, so the window only considers competitive races, and every
+ * race in it must be a completed win rather than a loss or unfinished run.
+ */
+function wonThreeConsecutiveRaceTypes(
+  races: MatchHistoryTeam[],
+  bossBattleHistory: Map<number, BossBattleHistoryEntry[]>,
+): boolean {
+  const chronological = [...races].sort(
+    (a, b) => a.created_at.localeCompare(b.created_at) || a.team_id - b.team_id,
+  );
+
+  for (let start = 0; start + 2 < chronological.length; start += 1) {
+    const streak = chronological.slice(start, start + 3);
+    const types = new Set(streak.map((team) => team.draft_type));
+    if (types.size !== HAT_TRICK_DRAFT_TYPES.length) continue;
+    if (!HAT_TRICK_DRAFT_TYPES.every((type) => types.has(type))) continue;
+    if (
+      streak.every(
+        (team) =>
+          didBeatGame(team, bossBattleHistory) && !lastBattleWasLoss(team, bossBattleHistory),
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Derive every earned achievement for a player from data already on the stats page. */
 export function computePlayerAchievements(ctx: AchievementContext): PlayerAchievement[] {
   const casualBoosterIds = ctx.casualBoosterDraftIds ?? new Set<string>();
@@ -1348,11 +1453,11 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     didBeatGame(team, ctx.bossBattleHistory),
   ).length;
 
-  const hallOfFameEntries = ctx.hallOfFame.filter(
-    (entry) =>
-      entry.user_id &&
-      ctx.identityIds.has(entry.user_id) &&
-      isNonCasualRace(entry, ctx.validDraftIds, ctx.casual1v1DraftIds, casualBoosterIds),
+  const nonCasualHallOfFame = ctx.hallOfFame.filter((entry) =>
+    isNonCasualRace(entry, ctx.validDraftIds, ctx.casual1v1DraftIds, casualBoosterIds),
+  );
+  const hallOfFameEntries = nonCasualHallOfFame.filter(
+    (entry) => entry.user_id && ctx.identityIds.has(entry.user_id),
   );
 
   const hallOfFameDays = new Map<string, number>();
@@ -1482,6 +1587,15 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     ),
     // Three distinct rentals must come from one competitive run.
     'loyal-customer': nonCasualMatchHistory.some(rentedThreeRentalSpeciesInOneRace),
+    // Only non-casual wins count, and the first win with the team must belong
+    // to somebody outside this player's linked identities.
+    copycat: copiedSomeoneElsesHallOfFameTeam(
+      hallOfFameEntries,
+      nonCasualHallOfFame,
+      ctx.identityIds,
+    ),
+    // Three consecutive competitive wins, one of each draft type.
+    'hat-trick': wonThreeConsecutiveRaceTypes(nonCasualMatchHistory, ctx.bossBattleHistory),
     // This achievement can only be granted manually.
     'infinite-wisdom': false,
   };
