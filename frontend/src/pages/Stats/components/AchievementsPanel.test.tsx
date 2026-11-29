@@ -69,18 +69,69 @@ describe('AchievementsPanel', () => {
     expect(second.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('groups earned badges into rows of six', () => {
-    const many = Array.from({ length: 7 }, (_, index) => ({
-      ...achievements[0],
-      id: `achievement-${index}`,
-      name: `Achievement ${index}`,
-    }));
-    const { container } = render(<AchievementsPanel achievements={many} />);
+  const manyEarned = Array.from({ length: 7 }, (_, index) => ({
+    ...achievements[0],
+    id: `achievement-${index}`,
+    name: `Achievement ${index}`,
+  }));
+
+  const setMeasuredWidth = (container: HTMLElement, available: number, badgeWidth: number) => {
+    const panel = container.querySelector('.player-achievements') as HTMLElement;
+    Object.defineProperty(panel, 'clientWidth', { configurable: true, value: available });
+    container.querySelectorAll('.player-achievement-badge-measure').forEach((badge) => {
+      jest.spyOn(badge, 'getBoundingClientRect').mockReturnValue({ width: badgeWidth } as DOMRect);
+    });
+    fireEvent(window, new Event('resize'));
+  };
+
+  const rowSizes = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('.player-achievement-row'))
+      .map((row) => row.querySelectorAll('.player-achievement-badge').length);
+
+  it('groups earned badges into rows of six when there is room', () => {
+    const { container } = render(<AchievementsPanel achievements={manyEarned} />);
     const rows = container.querySelectorAll('.player-achievement-row');
 
     expect(rows.length).toBe(2);
     expect(rows[0].querySelectorAll('.player-achievement-badge').length).toBe(6);
     expect(rows[1].querySelectorAll('.player-achievement-badge').length).toBe(1);
+  });
+
+  it('uses fewer badges per row when the container is narrow, and restores them when it widens', () => {
+    const { container } = render(<AchievementsPanel achievements={manyEarned} />);
+
+    setMeasuredWidth(container, 800, 160); // 5 badges fit, 6 do not
+    expect(rowSizes(container)).toEqual([5, 2]);
+
+    setMeasuredWidth(container, 480, 160); // 3 badges fit
+    expect(rowSizes(container)).toEqual([3, 3, 1]);
+
+    setMeasuredWidth(container, 1120, 160); // back to 6
+    expect(rowSizes(container)).toEqual([6, 1]);
+  });
+
+  it('only reserves space for the edit control on the last row', () => {
+    const fiveEarned = manyEarned.slice(0, 5);
+    const { container } = render(
+      <AchievementsPanel achievements={fiveEarned} canEdit onToggleAchievement={jest.fn()} />,
+    );
+    setMeasuredWidth(container, 850, 160);
+    expect(rowSizes(container)).toEqual([5]);
+
+    const adminMeasure = container.querySelector('.player-achievement-admin-measure') as HTMLElement;
+    jest.spyOn(adminMeasure, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
+    fireEvent(window, new Event('resize'));
+    expect(rowSizes(container)).toEqual([4, 1]);
+  });
+
+  it('does not regroup badges when one is expanded', () => {
+    const { container } = render(<AchievementsPanel achievements={manyEarned} />);
+    setMeasuredWidth(container, 800, 160);
+    expect(rowSizes(container)).toEqual([5, 2]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Achievement 0' }));
+
+    expect(rowSizes(container)).toEqual([5, 2]);
   });
 
   it('lets an admin add and remove achievements', () => {

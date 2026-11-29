@@ -1,12 +1,28 @@
 @import '../../../shared/style/theme.scss';
 
 .player-achievements {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
+}
+
+// Hidden collapsed badges used to measure how many fit on a row. They are
+// separate from the visible rows so expanding a badge can't change the count.
+.player-achievements-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: 100%;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .player-achievement-row {
@@ -24,6 +40,7 @@
     flex: 0 0 auto;
     align-items: center;
     min-width: 0;
+    max-width: 100%;
 }
 
 .player-achievement-badge {
