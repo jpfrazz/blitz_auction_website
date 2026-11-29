@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BossBattleHistoryEntry,
-  fetchBossBattleHistory,
+  fetchBossHistoryForUser,
   fetchMatchHistoryByUserId,
   fetchStatsPageData,
 } from '../../shared/api/stats';
@@ -115,22 +115,22 @@ const SeenItAllProgressPanel: React.FC = () => {
     setLoadingProgress(true);
 
     try {
-      const [history, overrides]: [MatchHistoryTeam[], ManualAchievementOverride[]] = await Promise.all([
+      const [history, overrides, bossHistoryById]: [
+        MatchHistoryTeam[],
+        ManualAchievementOverride[],
+        Record<string, BossBattleHistoryEntry[]>,
+      ] = await Promise.all([
         fetchMatchHistoryByUserId(user.user_id),
         fetchManualAchievements(user.user_id).catch(() => []),
+        fetchBossHistoryForUser(user.user_id).catch(() => ({})),
       ]);
       if (requestId !== selectionRef.current) return;
 
       const eligibleHistory = history.filter((team) => !junkDraftIds.has(team.draft_id));
-      const bossHistory = new Map<number, BossBattleHistoryEntry[]>();
-      await Promise.all(
-        eligibleHistory.map(async (team) => {
-          try {
-            bossHistory.set(team.team_id, await fetchBossBattleHistory(team.draft_id, user.user_id));
-          } catch {
-            // A run without approved boss battle history simply contributes no splits.
-          }
-        }),
+      const bossHistory = new Map<number, BossBattleHistoryEntry[]>(
+        Object.entries(bossHistoryById).map(
+          ([teamId, battles]) => [Number(teamId), battles] as [number, BossBattleHistoryEntry[]],
+        ),
       );
       if (requestId !== selectionRef.current) return;
 

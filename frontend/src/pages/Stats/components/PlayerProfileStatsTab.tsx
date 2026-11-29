@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchMatchHistoryByUserId,
   fetchBossBattleHistory,
+  fetchBossHistoryForUser,
   fetchHallOfFameEligible,
   fetchMyBossBattleSubmissions,
   fetchPlayerIdByName,
@@ -550,24 +551,25 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // Match history and boss history are reads, so React Query owns their cache.
+  // Both come from the backend in two requests; the old version made one boss
+  // battle request per draft and waited for all of them before rendering.
   const historyQuery = useQuery({
     queryKey: ['player-match-history', profileUserId],
     queryFn: async () => {
-      const history = await fetchMatchHistoryByUserId(profileUserId!);
-      const entries = await Promise.all(
-        history.map(async (team) => {
-          try {
-            const battles = await fetchBossBattleHistory(team.draft_id, profileUserId!);
-            return [team.team_id, battles] as const;
-          } catch (e) {
-            console.error('[PlayerProfileStatsTab] Error fetching boss battle history for team:', team.team_id, e);
-            return [team.team_id, [] as BossBattleHistoryEntry[]] as const;
-          }
+      const [history, bossHistoryById] = await Promise.all([
+        fetchMatchHistoryByUserId(profileUserId!),
+        fetchBossHistoryForUser(profileUserId!).catch((e) => {
+          console.error('[PlayerProfileStatsTab] Error fetching boss battle history:', e);
+          return {} as Record<string, BossBattleHistoryEntry[]>;
         }),
-      );
+      ]);
       return {
         history,
-        bossHistory: new Map<number, BossBattleHistoryEntry[]>(entries),
+        bossHistory: new Map<number, BossBattleHistoryEntry[]>(
+          Object.entries(bossHistoryById).map(
+            ([teamId, battles]) => [Number(teamId), battles] as [number, BossBattleHistoryEntry[]],
+          ),
+        ),
       };
     },
     enabled: Boolean(profileUserId),

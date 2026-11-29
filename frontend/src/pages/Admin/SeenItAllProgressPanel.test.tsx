@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SeenItAllProgressPanel from './SeenItAllProgressPanel';
-import { fetchBossBattleHistory, fetchMatchHistoryByUserId, fetchStatsPageData } from '../../shared/api/stats';
+import { fetchBossHistoryForUser, fetchMatchHistoryByUserId, fetchStatsPageData } from '../../shared/api/stats';
 import { fetchAdminDiscordUsers } from '../../shared/api/users';
 import { fetchManualAchievements } from '../../shared/api/achievements';
 import { AdminDiscordUser, MatchHistoryTeam, StatsPageResponse } from '../../types';
@@ -9,7 +9,7 @@ import { AdminDiscordUser, MatchHistoryTeam, StatsPageResponse } from '../../typ
 jest.mock('../../shared/api/stats', () => ({
   fetchStatsPageData: jest.fn(),
   fetchMatchHistoryByUserId: jest.fn(),
-  fetchBossBattleHistory: jest.fn(),
+  fetchBossHistoryForUser: jest.fn(),
 }));
 
 jest.mock('../../shared/api/users', () => ({
@@ -67,11 +67,10 @@ describe('SeenItAllProgressPanel', () => {
       team(1, 'draft-1'),
       team(2, 'draft-2'),
     ]);
-    (fetchBossBattleHistory as jest.Mock).mockImplementation(async (draftId: string) => (
-      draftId === 'draft-1'
-        ? [{ trainer_id: 265, version: 1, hours: 0, minutes: 1, seconds: 0, is_loss: false }]
-        : [{ trainer_id: 804, version: null, hours: 0, minutes: 2, seconds: 0, is_loss: false }]
-    ));
+    (fetchBossHistoryForUser as jest.Mock).mockResolvedValue({
+      '1': [{ trainer_id: 265, version: 1, hours: 0, minutes: 1, seconds: 0, is_loss: false }],
+      '2': [{ trainer_id: 804, version: null, hours: 0, minutes: 2, seconds: 0, is_loss: false }],
+    });
     (fetchManualAchievements as jest.Mock).mockResolvedValue([]);
   });
 
@@ -93,7 +92,8 @@ describe('SeenItAllProgressPanel', () => {
     expect(screen.getByText('✓ Roxanne')).toBeTruthy();
     expect(screen.getByText('✓ Steven')).toBeTruthy();
     expect(screen.getAllByText(/– /).length).toBeGreaterThan(0);
-    expect(fetchBossBattleHistory).toHaveBeenCalledTimes(2);
+    expect(fetchBossHistoryForUser).toHaveBeenCalledTimes(1);
+    expect(fetchBossHistoryForUser).toHaveBeenCalledWith('user-1');
   });
 
   it('shows when a manual override drives the earned state', async () => {

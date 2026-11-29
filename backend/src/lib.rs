@@ -19,6 +19,7 @@ pub mod metrics;
 pub mod pokemon;
 pub mod pokemon_data_updater;
 pub mod server;
+pub mod species_id_map;
 pub mod stats;
 pub mod updates;
 pub mod users;

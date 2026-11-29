@@ -90,6 +90,16 @@ export async function fetchBossBattleHistory(draftId: string, userId?: string): 
   return response.data;
 }
 
+/**
+ * All boss battle history for a player's completed runs in one request.
+ * The backend returns a JSON object keyed by team id (JSON object keys are
+ * strings), which callers convert back to a numeric-keyed Map as needed.
+ */
+export async function fetchBossHistoryForUser(userId: string): Promise<Record<string, BossBattleHistoryEntry[]>> {
+  const response = await axios.get(`/api/match-history/${encodeURIComponent(userId)}/boss-history`);
+  return response.data;
+}
+
 export async function fetchMyBossBattleSubmissions(): Promise<BossBattleSubmission[]> {
   const response = await axios.get('/api/boss-battle-submissions');
   return response.data;

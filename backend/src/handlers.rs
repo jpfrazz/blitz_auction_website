@@ -346,34 +346,41 @@ fn require_referee_user(user: Option<User>) -> Result<User, AppError> {
     Ok(user)
 }
 
-async fn get_user_won_auctions_for_draft(
+/// Fetch every pick the player won across all of their completed drafts in one
+/// query. The old per-team version issued one database round trip per draft,
+/// which made profiles with a long history slow to open.
+async fn get_user_won_auctions_for_drafts(
     state: &ServerState,
-    draft_id: Uuid,
+    draft_ids: &[Uuid],
     account_ids: &[String],
-) -> Result<Vec<MatchHistoryAuction>, AppError> {
+) -> Result<HashMap<Uuid, Vec<MatchHistoryAuction>>, AppError> {
+    if draft_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+
     let auction_rows = sqlx::query(
         "SELECT a.auction_id, a.pokedex_id, p.name, a.form, a.draft_id, a.draft_order, a.state,
                 a.action, a.paused_time_remaining, a.winning_bid, a.winning_user_id, a.winning_guest_id,
                 a.updated_at, a.created_at
          FROM auctions a
          JOIN pokemon p ON p.pokedex_id = a.pokedex_id AND p.form = a.form
-         WHERE a.draft_id = $1
+         WHERE a.draft_id = ANY($1)
            AND (a.winning_user_id = ANY($2) OR a.winning_guest_id = ANY($2))
-         ORDER BY a.draft_order ASC",
+         ORDER BY a.draft_id, a.draft_order ASC",
     )
-    .bind(draft_id)
+    .bind(draft_ids)
     .bind(account_ids)
     .fetch_all(&state.db_pool)
     .await
     .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
-    let mut auctions: Vec<MatchHistoryAuction> = Vec::with_capacity(auction_rows.len());
+    let mut by_draft: HashMap<Uuid, Vec<MatchHistoryAuction>> = HashMap::new();
     for row in auction_rows {
         let draft_uuid: Uuid = row
             .try_get("draft_id")
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
-        auctions.push(MatchHistoryAuction {
+        by_draft.entry(draft_uuid).or_default().push(MatchHistoryAuction {
             auction_id: row
                 .try_get("auction_id")
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
@@ -417,7 +424,7 @@ async fn get_user_won_auctions_for_draft(
         });
     }
 
-    Ok(auctions)
+    Ok(by_draft)
 }
 
 #[debug_handler]
@@ -1006,18 +1013,74 @@ pub(crate) fn build_run_stats(save_value: Option<serde_json::Value>) -> Vec<RunM
     stats
 }
 
-/// Species marked `Rental` in the catalog. The draft pool already excludes
-/// these, so seeing one in a save means it came from the Slateport rental NPC.
+/// The catalog is keyed by national dex number, but saves store the ROM species
+/// enum. Those only coincide for the original 905 species; newer species and
+/// regional forms can collide (catalog Bombirdier 962 is ROM Ninetales-Alola,
+/// catalog Tinkaton 959 is ROM Sandshrew-Alola). Resolve rental species by name
+/// through the generated ROM species table, the same way the frontend does,
+/// and include every ROM form of that species (mega forms, Alolan forms,
+/// Mimikyu costumes, ...).
+fn normalized_species_name(value: &str) -> String {
+    value
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+fn catalog_base_name(name: &str) -> &str {
+    // Mega entries are named "Mega Absol" in the catalog but "Absol-Mega" in
+    // the ROM species table.
+    name.strip_prefix("Mega ").unwrap_or(name)
+}
+
+fn rom_base_name(display_name: &str) -> &str {
+    display_name.split('-').next().unwrap_or(display_name)
+}
+
+/// Species marked `Rental` in the catalog, expressed as save/ROM species IDs.
+/// The draft pool already excludes these, so seeing one in a save means it came
+/// from the Slateport rental NPC.
+fn rental_species_ids_from<'a>(
+    entries: impl IntoIterator<Item = (&'a str, Option<&'a str>)>,
+) -> HashSet<u16> {
+    let rental_names: HashSet<String> = entries
+        .into_iter()
+        .filter(|(_, obtain_method)| *obtain_method == Some("Rental"))
+        .map(|(name, _)| normalized_species_name(catalog_base_name(name)))
+        .collect();
+
+    let mut ids = HashSet::new();
+    for (rom_id, display_name, base_id, _) in crate::species_id_map::SPECIES_BY_ID {
+        if rental_names.contains(&normalized_species_name(rom_base_name(display_name))) {
+            ids.insert(*rom_id);
+            ids.insert(*base_id);
+        }
+    }
+    ids
+}
+
 fn rental_species_ids() -> HashSet<u16> {
     pokemon::get_pokemon_data(&Vec::new())
         .map(|pokemon| {
-            pokemon
-                .iter()
-                .filter(|p| p.obtain_method.as_deref() == Some("Rental"))
-                .map(|p| p.pokedex_id as u16)
-                .collect()
+            rental_species_ids_from(
+                pokemon
+                    .iter()
+                    .map(|p| (p.name.as_str(), p.obtain_method.as_deref())),
+            )
         })
         .unwrap_or_default()
+}
+
+/// History written with the old catalog-as-ROM-ID logic can contain a known
+/// ROM species that isn't actually a rental (e.g. ROM 962, Alolan Ninetales).
+/// Drop those rows when building match history; unknown IDs are kept.
+fn stale_rental_history_id(species_id: u16, rental_ids: &HashSet<u16>) -> bool {
+    !rental_ids.is_empty()
+        && crate::species_id_map::SPECIES_BY_ID
+            .iter()
+            .any(|(id, _, _, _)| *id == species_id)
+        && !rental_ids.contains(&species_id)
 }
 
 fn rental_fainted(save: &SaveData, personality: u32, species_id: u16) -> bool {
@@ -1090,7 +1153,11 @@ pub(crate) fn build_rental_stats(save_value: Option<serde_json::Value>) -> Vec<R
     };
     let rental_species = rental_species_ids();
     let active = active_rentals(&save, &rental_species);
-    let mut stats = save.rental_history;
+    let mut stats: Vec<RentalStat> = save
+        .rental_history
+        .into_iter()
+        .filter(|stat| !stale_rental_history_id(stat.species_id, &rental_species))
+        .collect();
     for stat in active.into_values() {
         push_rental_stat(&mut stats, stat);
     }
@@ -1207,29 +1274,36 @@ fn save_has_champion_win(save: &serde_json::Value) -> bool {
         .unwrap_or(false)
 }
 
-#[debug_handler]
-pub async fn get_match_history_by_user_id(
-    State(state): State<ServerState>,
-    Path(user_id): Path<String>,
-) -> Result<Json<Vec<MatchHistoryTeam>>, AppError> {
+/// The player plus any guest accounts linked to them. Shared by match history
+/// and its batched boss-history endpoint so both cover exactly the same runs.
+async fn linked_account_ids(state: &ServerState, user_id: &str) -> Result<Vec<String>, AppError> {
     // A player's profile should also include runs they played on any guest
     // account an admin has linked to their Discord account (guests.discord_user_id).
     // The passed id itself is always included so a guest viewing their own
     // profile (or a direct guest id lookup) still works.
     let linked_guest_rows = sqlx::query("SELECT user_id FROM guests WHERE discord_user_id = $1")
-        .bind(&user_id)
+        .bind(user_id)
         .fetch_all(&state.db_pool)
         .await
         .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let mut account_ids: Vec<String> = Vec::with_capacity(linked_guest_rows.len() + 1);
-    account_ids.push(user_id.clone());
+    account_ids.push(user_id.to_string());
     for row in linked_guest_rows {
         account_ids.push(
             row.try_get("user_id")
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
         );
     }
+    Ok(account_ids)
+}
+
+#[debug_handler]
+pub async fn get_match_history_by_user_id(
+    State(state): State<ServerState>,
+    Path(user_id): Path<String>,
+) -> Result<Json<Vec<MatchHistoryTeam>>, AppError> {
+    let account_ids = linked_account_ids(&state, &user_id).await?;
 
     let team_rows = sqlx::query(
         "SELECT t.team_id, t.user_id, t.guest_id, t.draft_id,
@@ -1247,12 +1321,24 @@ pub async fn get_match_history_by_user_id(
     .await
     .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
+    let mut draft_ids: Vec<Uuid> = Vec::with_capacity(team_rows.len());
+    for row in &team_rows {
+        draft_ids.push(
+            row.try_get("draft_id")
+                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
+        );
+    }
+    let auctions_by_draft =
+        get_user_won_auctions_for_drafts(&state, &draft_ids, &account_ids).await?;
+
     let mut history: Vec<MatchHistoryTeam> = Vec::with_capacity(team_rows.len());
     for row in team_rows {
         let draft_uuid: Uuid = row
             .try_get("draft_id")
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
-        let auctions_won = get_user_won_auctions_for_draft(&state, draft_uuid, &account_ids).await?;
+        // Linked accounts can have two teams in the same draft; both see the
+        // same picks, so clone rather than remove the batched entry.
+        let auctions_won = auctions_by_draft.get(&draft_uuid).cloned().unwrap_or_default();
 
         let hall_of_fame_value: Option<serde_json::Value> = row
             .try_get("hall_of_fame_team")
@@ -1419,6 +1505,56 @@ pub async fn get_boss_battle_history(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("db error: {}", e)))?;
 
     Ok(Json(history))
+}
+
+#[derive(Debug, sqlx::FromRow)]
+struct BossBattleHistoryBatchRow {
+    team_id: i64,
+    trainer_id: i32,
+    version: Option<i32>,
+    hours: i32,
+    minutes: i32,
+    seconds: i32,
+    is_loss: bool,
+}
+
+/// `GET /api/match-history/{user_id}/boss-history` — every approved split for
+/// the player's completed runs, keyed by team id. Profiles previously made one
+/// HTTP request per draft here, which dominated first-load time.
+#[debug_handler]
+pub async fn get_boss_battle_history_batch(
+    State(state): State<ServerState>,
+    Path(user_id): Path<String>,
+) -> Result<Json<HashMap<i64, Vec<BossBattleHistoryEntry>>>, AppError> {
+    let account_ids = linked_account_ids(&state, &user_id).await?;
+
+    let rows = sqlx::query_as::<_, BossBattleHistoryBatchRow>(
+        "SELECT bbh.team_id, bbh.trainer_id, bbh.version, bbh.hours, bbh.minutes, bbh.seconds, bbh.is_loss
+         FROM boss_battle_history bbh
+         JOIN teams t ON t.team_id = bbh.team_id AND t.draft_id = bbh.draft_id
+         JOIN drafts d ON d.draft_id = t.draft_id
+         WHERE (t.user_id = ANY($1) OR t.guest_id = ANY($1))
+           AND d.state = 'COMPLETED'
+         ORDER BY bbh.team_id, bbh.hours ASC, bbh.minutes ASC, bbh.seconds ASC",
+    )
+    .bind(&account_ids)
+    .fetch_all(&state.db_pool)
+    .await
+    .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let mut by_team: HashMap<i64, Vec<BossBattleHistoryEntry>> = HashMap::new();
+    for row in rows {
+        by_team.entry(row.team_id).or_default().push(BossBattleHistoryEntry {
+            trainer_id: row.trainer_id,
+            version: row.version,
+            hours: row.hours,
+            minutes: row.minutes,
+            seconds: row.seconds,
+            is_loss: row.is_loss,
+        });
+    }
+
+    Ok(Json(by_team))
 }
 
 #[derive(serde::Serialize)]
@@ -6273,7 +6409,7 @@ mod fainted_state_tests {
 
 #[cfg(test)]
 mod rental_history_tests {
-    use super::merge_rental_history_for_species;
+    use super::{merge_rental_history_for_species, rental_species_ids_from, stale_rental_history_id};
     use serde_json::{Value, json};
     use std::collections::HashSet;
 
@@ -6310,6 +6446,46 @@ mod rental_history_tests {
             "fainted_pids": [],
             "fainted_keys": [],
         })
+    }
+
+    #[test]
+    fn rental_ids_resolve_catalog_names_through_the_rom_species_table() {
+        // Catalog dex numbers only match ROM ids up to 905. Bombirdier is
+        // catalog 962 / ROM 1350, while ROM 962 is Alolan Ninetales.
+        let ids = rental_species_ids_from([
+            ("Ninetales", None),
+            ("Bombirdier", Some("Rental")),
+            ("Tinkaton", Some("Rental")), // catalog 959 / ROM 1347
+        ]);
+
+        assert!(ids.contains(&1350), "Bombirdier's ROM id must be a rental");
+        assert!(ids.contains(&1347), "Tinkaton's ROM id must be a rental");
+        assert!(!ids.contains(&962), "ROM 962 is Alolan Ninetales, not a rental");
+        assert!(!ids.contains(&959), "ROM 959 is Alolan Sandshrew, not a rental");
+    }
+
+    #[test]
+    fn rental_ids_include_every_rom_form_of_a_rental_species() {
+        let ids = rental_species_ids_from([
+            ("Absol", Some("Rental")),
+            ("Mega Absol", Some("Rental")),
+            ("Mimikyu", Some("Rental")),
+            ("Stunfisk", Some("Rental")),
+        ]);
+
+        assert!(ids.contains(&359)); // Absol
+        assert!(ids.contains(&940)); // Absol-Mega
+        assert!(ids.contains(&1206)); // Mimikyu-Busted
+        assert!(ids.contains(&992)); // Stunfisk-Galar
+    }
+
+    #[test]
+    fn archived_non_rental_rom_ids_are_treated_as_stale() {
+        let ids = rental_species_ids_from([("Bombirdier", Some("Rental"))]);
+
+        assert!(stale_rental_history_id(962, &ids)); // Alolan Ninetales
+        assert!(!stale_rental_history_id(1350, &ids)); // Bombirdier
+        assert!(!stale_rental_history_id(9999, &ids)); // unknown ids are kept
     }
 
     #[test]

@@ -185,6 +185,10 @@ impl Server {
                 get(handlers::get_match_history_by_user_id),
             )
             .route(
+                "/match-history/{user_id}/boss-history",
+                get(handlers::get_boss_battle_history_batch),
+            )
+            .route(
                 "/achievements/manual/{user_id}",
                 get(achievements::get_manual_achievements),
             );
