@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatsPagePlayer, StatsPageResponse } from '../../../types';
 import { getAvatarUrl, onAvatarError } from '../../../shared/utils/user';
@@ -10,6 +10,8 @@ interface PlayerSearchStatsTabProps {
   loading?: boolean;
   error?: string | null;
 }
+
+const RACERS_PER_PAGE = 50;
 
 /**
  * Directory view for /Stats/PlayerProfiles. It only searches and lists racers;
@@ -24,6 +26,7 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState('');
   const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
+  const [racerPage, setRacerPage] = useState(0);
 
   const filteredPlayers = useMemo(() => {
     if (!searchInput.trim() || !stats?.players) {
@@ -70,9 +73,24 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
       .filter((player) => !player.is_guest)
       .map((player) => ({ ...player, gamesPlayed: playerGamesMap.get(player.user_id) || 0 }))
       .filter((player) => player.gamesPlayed > 0)
-      .sort((a, b) => b.gamesPlayed - a.gamesPlayed)
-      .slice(0, 150);
+      .sort((a, b) => {
+        if (b.gamesPlayed !== a.gamesPlayed) return b.gamesPlayed - a.gamesPlayed;
+        const aName = a.global_name || a.user_name;
+        const bName = b.global_name || b.user_name;
+        return aName.localeCompare(bName) || a.user_id.localeCompare(b.user_id);
+      });
   }, [stats?.players, playerGamesMap]);
+
+  const racerPageCount = Math.max(1, Math.ceil(topPlayers.length / RACERS_PER_PAGE));
+  const currentRacerPage = Math.min(racerPage, racerPageCount - 1);
+  const pagedRacers = topPlayers.slice(
+    currentRacerPage * RACERS_PER_PAGE,
+    (currentRacerPage + 1) * RACERS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    if (racerPage !== currentRacerPage) setRacerPage(currentRacerPage);
+  }, [racerPage, currentRacerPage]);
 
   const handleSelectPlayer = (player: StatsPagePlayer) => {
     setIsAutocompleteOpen(false);
@@ -145,9 +163,35 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
 
           {topPlayers.length > 0 && (
             <div className="player-search-suggestions">
-              <p className="player-search-suggestions-title">Blitz Racers (Top Games Played)</p>
+              <div className="player-search-suggestions-header">
+                <p className="player-search-suggestions-title">Blitz Racers (Top Games Played)</p>
+                <div className="racer-pagination" aria-label="Blitz Racer pages">
+                  <button
+                    type="button"
+                    className="hof-page-button"
+                    onClick={() => setRacerPage(currentRacerPage - 1)}
+                    disabled={currentRacerPage === 0}
+                  >
+                    ‹ Previous
+                  </button>
+                  <span className="hof-page-status">
+                    Page {currentRacerPage + 1} of {racerPageCount} ·{' '}
+                    {currentRacerPage * RACERS_PER_PAGE + 1}–
+                    {Math.min((currentRacerPage + 1) * RACERS_PER_PAGE, topPlayers.length)} of{' '}
+                    {topPlayers.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="hof-page-button"
+                    onClick={() => setRacerPage(currentRacerPage + 1)}
+                    disabled={currentRacerPage >= racerPageCount - 1}
+                  >
+                    Next ›
+                  </button>
+                </div>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '10px' }}>
-                {topPlayers.map((player) => (
+                {pagedRacers.map((player) => (
                   <button
                     key={player.user_id}
                     type="button"

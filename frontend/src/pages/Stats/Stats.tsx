@@ -169,8 +169,8 @@ const Stats: React.FC = () => {
   const { tab: tabSegment, username } = useParams<{ tab?: string; username?: string }>();
   const initialUserId = searchParams.get('userId') ?? undefined;
   // A URL that already names a player goes straight to that profile. The icon
-  // prewarm below exists only to keep the top-150 racer grid from popping in
-  // empty, so profile requests must not pay for it.
+  // prewarm below exists only to keep the racer grid from popping in empty,
+  // so profile requests must not pay for it.
   const isProfileRoute = Boolean(username || initialUserId);
   const teamIdParam = searchParams.get('teamId');
   const parsedTeamId = teamIdParam ? Number(teamIdParam) : NaN;
