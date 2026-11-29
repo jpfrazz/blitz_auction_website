@@ -59,32 +59,48 @@ export function buildRunStatLineage(list: Pokemon[]): RunStatLineage {
     }
   }
 
+  // Compare forms without punctuation/case so ROM "White Striped" matches a
+  // database form spelled "White-Striped" (and vice versa).
+  const formKey = (form: string | null | undefined): string =>
+    (form ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+
   const pickDbEntry = (candidates: Pokemon[], form: string): Pokemon | undefined => {
     if (candidates.length === 0) return undefined;
-    if (form) {
+    const wanted = formKey(form);
+    if (wanted) {
       const exact = candidates.find(
-        (candidate) => (candidate.form ?? '').trim().toLowerCase() === form
+        (candidate) => formKey(candidate.form) === wanted
       );
       if (exact) return exact;
     }
-    return candidates.find((candidate) => !(candidate.form ?? '').trim()) ?? candidates[0];
+    return candidates.find((candidate) => !formKey(candidate.form)) ?? candidates[0];
   };
 
   // ROM form names are usually suffixed ("Wooper-Paldea") while the database
   // keeps the form in its own column ("Wooper" + "Paldea"). Some database rows
-  // include the suffix in the name too ("Aegislash-Shield" + "Shield"), so try
-  // the full ROM name before stripping it.
+  // include the suffix in the name too ("Aegislash-Shield" + "Shield"). Match
+  // by the species' base dex id first so multi-word forms whose ROM name is
+  // hyphenated but whose form column has spaces still resolve ("Basculin-
+  // White-Striped" -> "Basculin" + "White Striped"). Without this, the climb
+  // to the drafted base species stops and its KO/turn totals are lost.
   const resolveDbEntry = (info: SpeciesInfo): Pokemon | undefined => {
-    const form = (info.form ?? '').trim().toLowerCase();
+    const form = formKey(info.form);
     const fullNameEntry = pickDbEntry(
       byName.get(info.name.trim().toLowerCase()) ?? [],
       form
     );
     if (fullNameEntry) return fullNameEntry;
 
+    const baseIdEntry = pickDbEntry(byDexId.get(info.baseId) ?? [], form);
+    if (baseIdEntry) return baseIdEntry;
+
     let name = info.name;
-    if (form && name.toLowerCase().endsWith(`-${form}`)) {
-      name = name.slice(0, -(form.length + 1));
+    const rawForm = (info.form ?? '').trim().toLowerCase();
+    if (rawForm) {
+      // Try the form with both spaces and hyphens; ROM names use hyphens.
+      const suffixes = [`-${rawForm}`, `-${rawForm.replace(/\s+/g, '-')}`, ` ${rawForm}`];
+      const suffix = suffixes.find((candidate) => name.toLowerCase().endsWith(candidate));
+      if (suffix) name = name.slice(0, -suffix.length);
     }
 
     return pickDbEntry(byName.get(name.trim().toLowerCase()) ?? [], form);
@@ -92,7 +108,12 @@ export function buildRunStatLineage(list: Pokemon[]): RunStatLineage {
 
   const iconForDbEntry = (pokemon: Pokemon): string => {
     const form = (pokemon.form ?? '').trim();
-    return getIconName(form ? `${pokemon.name}-${form}` : pokemon.name);
+    const name = (pokemon.name ?? '').trim();
+    if (!form) return getIconName(name);
+    // Database rows that already carry the form in the name ("Basculegion-M"
+    // + form "M") must not get it appended a second time.
+    if (formKey(name).endsWith(formKey(form))) return getIconName(name);
+    return getIconName(`${name}-${form.replace(/\s+/g, '-')}`);
   };
 
   const formFamilyIconsByBaseId = new Map<number, string[]>();

@@ -1,5 +1,6 @@
-import type { Pokemon } from '../types';
+import type { Pokemon, RunMonStat } from '../types';
 import { buildRunStatLineage } from './runStatLineage';
+import { getRunStatsByIcon, getRunStatsForPick } from './runStatSummary';
 
 const mon = (
   pokedex_id: number,
@@ -46,6 +47,12 @@ const catalog: Pokemon[] = [
   mon(681, 'Aegislash-Shield', 'Shield', '680'),
   mon(681, 'Aegislash-Blade', 'Blade', '680'),
   mon(980, 'Clodsire', 'Paldea', '194', 'Paldea'),
+  mon(550, 'Basculin'),
+  mon(902, 'Basculegion-M', 'M', '550'),
+  mon(902, 'Basculegion-F', 'F', '550'),
+  mon(664, 'Scatterbug'),
+  mon(665, 'Spewpa', '', '664'),
+  mon(666, 'Vivillon', '', '665'),
 ];
 
 const lineage = buildRunStatLineage(catalog);
@@ -127,6 +134,47 @@ describe('run stat evolution lineage', () => {
     expect(lineage.getIcons(222)).toEqual(expect.arrayContaining(expected));
     expect(lineage.getIcons(986)).toEqual(expect.arrayContaining(expected));
     expect(lineage.getIcons(864)).toEqual(expect.arrayContaining(expected));
+  });
+
+  it('shares stats across the Basculin -> Basculegion line', () => {
+    // Only White-Striped Basculin can evolve here; its multi-word form name
+    // must still resolve back to the drafted "Basculin" row.
+    expect(lineage.getIcons(550)).toEqual(['basculin']);
+    expect(lineage.getIcons(1091)).toEqual(['basculin-white-striped', 'basculin']);
+    for (const romId of [902, 1234]) {
+      expect(lineage.getIcons(romId)).toEqual(expect.arrayContaining([
+        'basculegion',
+        'basculin',
+      ]));
+    }
+  });
+
+  it('attributes White-Striped Basculin KOs and turns to the drafted Basculin pick', () => {
+    const saved: RunMonStat = {
+      species_id: 1091,
+      personality: 123,
+      nickname: null,
+      ko_count: 14,
+      total_turns: 52,
+      level: 40,
+      fainted: false,
+    };
+    const byIcon = getRunStatsByIcon([saved], lineage);
+    expect(getRunStatsForPick(byIcon, 'Basculin')).toMatchObject({
+      koCount: 14,
+      totalTurns: 52,
+    });
+  });
+
+  it('resolves multi-word ROM form names to a formless database row', () => {
+    // Vivillon-Icy-Snow is a hyphenated ROM name, but the database only has
+    // "Vivillon" with no form. The whole evolution line still gets credited.
+    expect(lineage.getIcons(666)).toEqual(expect.arrayContaining([
+      'vivillon-icy-snow',
+      'vivillon',
+      'spewpa',
+      'scatterbug',
+    ]));
   });
 
   it('returns no icons for an unknown species so the caller can fall back', () => {
