@@ -10,6 +10,7 @@ import { createDraft, CreateDraftRequest, isLobbyLimitError } from '../../shared
 import { generateRandomDraftName } from '../../shared/utils/draftNameGenerator';
 import { getTipMessagesEnabled } from '../../shared/utils/tipMessages';
 import LobbyLimitModal from '../../shared/components/LobbyLimitModal';
+import type { DraftSetupFormProps } from '../DraftSetup/types';
 
 const MIN_TEAM_SIZE = 1;
 const MAX_TEAM_SIZE = 10;
@@ -38,7 +39,12 @@ export const AuctionSetupTip: React.FC = () => {
   );
 };
 
-export const AuctionSetupForm: React.FC = () => {
+export const AuctionSetupForm: React.FC<DraftSetupFormProps> = ({
+  draftName,
+  password,
+  onDraftNameChange,
+  onPasswordChange,
+}) => {
   const [hasRefereeRole, setHasRefereeRole] = useState(false);
   const navigate = useNavigate();
 
@@ -54,8 +60,6 @@ export const AuctionSetupForm: React.FC = () => {
 
   const [numTeams, setNumTeams] = useState(8);
   const [numPokemon, setNumPokemon] = useState(64);
-  const [draftName, setDraftName] = useState('');
-  const [password, setPassword] = useState('');
   const [ranked, setRanked] = useState(false);
 
   React.useEffect(() => {
@@ -144,7 +148,7 @@ export const AuctionSetupForm: React.FC = () => {
                   name="draft-name"
                   autoComplete="off"
                   value={draftName}
-                  onChange={e => setDraftName(e.target.value)}
+                  onChange={e => onDraftNameChange(e.target.value)}
                   required
                 />
                 <button
@@ -152,7 +156,7 @@ export const AuctionSetupForm: React.FC = () => {
                   className="auction-setup-refresh-btn"
                   onClick={() => {
                     const names = pokemonList.map(p => p.name);
-                    setDraftName(generateRandomDraftName(names));
+                    onDraftNameChange(generateRandomDraftName(names));
                   }}
                   title="Generate random name"
                   aria-label="Generate random draft name"
@@ -170,7 +174,7 @@ export const AuctionSetupForm: React.FC = () => {
                 name="draft-password"
                 autoComplete="new-password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={e => onPasswordChange(e.target.value)}
               />
             </label>
           </div>

@@ -858,9 +858,17 @@
     color: #fff;
   }
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
+  // Keep disabled paging controls the same size/shape as enabled ones. The
+  // global button:disabled rule otherwise rounds them and removes the border.
+  &:disabled,
+  &[disabled] {
+    background: $eb-bg !important;
+    border: 1px solid $eb-border !important;
+    border-radius: 4px !important;
+    color: #fff !important;
+    cursor: not-allowed !important;
+    opacity: 0.45 !important;
+    box-shadow: none !important;
   }
 }
 

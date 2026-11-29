@@ -8,14 +8,18 @@ import LobbyLimitModal from '../../shared/components/LobbyLimitModal';
 import '../AuctionSetup/AuctionSetup.scss';
 import '../Draft1v1Setup/Draft1v1Setup.scss';
 import './BoosterSetup.scss';
+import type { DraftSetupFormProps } from '../DraftSetup/types';
 
 const PLAYER_COUNTS = [3, 4];
 const TEAM_SIZES = [8, 9, 10];
 
-export const BoosterSetupForm: React.FC = () => {
+export const BoosterSetupForm: React.FC<DraftSetupFormProps> = ({
+  draftName,
+  password,
+  onDraftNameChange,
+  onPasswordChange,
+}) => {
   const navigate = useNavigate();
-  const [draftName, setDraftName] = useState('');
-  const [password, setPassword] = useState('');
   const [numPlayers, setNumPlayers] = useState(4);
   const [teamSize, setTeamSize] = useState(8);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -79,7 +83,7 @@ export const BoosterSetupForm: React.FC = () => {
                   name="draft-name"
                   autoComplete="off"
                   value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
+                  onChange={(e) => onDraftNameChange(e.target.value)}
                   required
                 />
                 <button
@@ -87,7 +91,7 @@ export const BoosterSetupForm: React.FC = () => {
                   className="auction-setup-refresh-btn"
                   onClick={() => {
                     const names = pokemonList.map((p) => p.name);
-                    setDraftName(generateRandomDraftName(names));
+                    onDraftNameChange(generateRandomDraftName(names));
                   }}
                   title="Generate random name"
                   aria-label="Generate random draft name"
@@ -106,7 +110,7 @@ export const BoosterSetupForm: React.FC = () => {
                 name="draft-password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => onPasswordChange(e.target.value)}
               />
             </label>
           </div>

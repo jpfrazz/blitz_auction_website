@@ -164,7 +164,7 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
           {topPlayers.length > 0 && (
             <div className="player-search-suggestions">
               <div className="player-search-suggestions-header">
-                <p className="player-search-suggestions-title">Blitz Racers (Top Games Played)</p>
+                <p className="player-search-suggestions-title">Blitz Racers (Most Races Played)</p>
                 <div className="racer-pagination" aria-label="Blitz Racer pages">
                   <button
                     type="button"
