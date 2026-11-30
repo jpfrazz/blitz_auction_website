@@ -94,7 +94,9 @@ const buildMap = (keySelector) => {
 const byName = buildMap((entry) => entry.name);
 const byIcon = buildMap((entry) => entry.icon);
 
-// Draft-pool entries that don't correspond 1:1 with a ROM species name.
+// Draft-pool entries that don't correspond 1:1 with a ROM species name. Plusle
+// and Minun are sold together in drafts, so keep the grouped sprite here; their
+// individual baseforms are only used for Hall of Fame teams.
 for (const name of ['Plusle and Minun']) {
   const key = normalize(name);
   const sprite = findSprite([key]);

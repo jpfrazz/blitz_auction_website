@@ -143,6 +143,11 @@ describe('getDioramaImageSources', () => {
     );
   });
 
+  it('uses the individual full sprites when Plusle and Minun are on the winning team', () => {
+    expect(getDioramaImageSources('Plusle', 'plusle')[0]).toBe('/baseforms/Plusle.png');
+    expect(getDioramaImageSources('Minun', 'minun')[0]).toBe('/baseforms/Minun.png');
+  });
+
   it('uses the stored icon for the mini-sprite fallback when the name is unknown', () => {
     const sources = getDioramaImageSources('Nickname', 'nidorina');
 

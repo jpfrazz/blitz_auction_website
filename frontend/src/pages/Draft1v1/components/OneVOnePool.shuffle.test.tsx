@@ -52,7 +52,7 @@ test('leaves standard art alone outside Shuffle Icons mode', () => {
   localStorage.setItem('eb-1v1-pokemon-art', 'standard');
   render(
     <OneVOnePool
-      pool={[slot(25, 'Pikachu')]}
+      pool={[slot(25, 'Pikachu'), slot(311, 'Plusle and Minun')]}
       history={[]}
       isActive={false}
       onSelect={() => {}}
@@ -61,5 +61,8 @@ test('leaves standard art alone outside Shuffle Icons mode', () => {
   );
 
   expect(screen.getByAltText('Pikachu').getAttribute('src')).toBe('/baseforms/Pikachu.png');
+  expect(screen.getByAltText('Plusle and Minun').getAttribute('src')).toBe(
+    '/baseforms/Plusle and Minun.png',
+  );
   expect(screen.queryByText('Shuffle icon credits')).toBeNull();
 });
