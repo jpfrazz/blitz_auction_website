@@ -1580,5 +1580,6 @@ export const SPECIES_BY_ID: Record<number, SpeciesInfo> = {
   1570: { name: "Tatsugiri-Droopy-Mega", icon: "tatsugiri-droopy-mega", baseId: 1367, form: "Mega" },
   1571: { name: "Tatsugiri-Stretchy-Mega", icon: "tatsugiri-stretchy-mega", baseId: 1367, form: "Mega" },
   1572: { name: "Glimmora-Mega", icon: "glimmora-mega", baseId: 1359, form: "Mega" },
-  1573: { name: "Egg", icon: "egg", baseId: 1573, form: "" },
+  1573: { name: "Smeargle-Decorator", icon: "smeargle-decorator", baseId: 235, form: "Decorator" },
+  1574: { name: "Egg", icon: "egg", baseId: 1574, form: "" },
 };

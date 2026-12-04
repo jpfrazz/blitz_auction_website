@@ -34,6 +34,8 @@ const catalog: Pokemon[] = [
   mon(222, 'Corsola'),
   mon(222, 'Corsola', 'Galar', '222'),
   mon(864, 'Cursola', '', '222', 'Galar'),
+  mon(235, 'Smeargle'),
+  mon(235, 'Smeargle-Decorator', 'Decorator', '235'),
   mon(331, 'Cacnea'),
   mon(332, 'Cacturne', '', '331'),
   mon(458, 'Mantyke'),
@@ -121,6 +123,28 @@ describe('run stat evolution lineage', () => {
       'rotom-fan',
       'rotom-mow',
     ]));
+  });
+
+  it('shares KO and turn stats across Smeargle and its Decorator form', () => {
+    const icons = lineage.getIcons(1573);
+    expect(icons).toEqual(expect.arrayContaining(['smeargle', 'smeargle-decorator']));
+
+    const stats = getRunStatsByIcon([{
+      species_id: 1573,
+      personality: 123,
+      nickname: null,
+      ko_count: 18,
+      total_turns: 61,
+      level: 40,
+      fainted: false,
+    }], lineage);
+
+    for (const pick of ['Smeargle', 'Smeargle-Decorator']) {
+      expect(getRunStatsForPick(stats, pick)).toMatchObject({
+        koCount: 18,
+        totalTurns: 61,
+      });
+    }
   });
 
   it('maps both Aegislash forms back through Doublade to Honedge', () => {

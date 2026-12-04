@@ -169,7 +169,7 @@ const Home = () => {
         />
         <div className={`home-actions ${isLoaded ? 'animate' : ''}`}>
           <div className="home-version-pill">
-            Current Release: v1.0.24
+            Current Release: v1.0.25
           </div>
           <a
             href="/emeraldblitz.bps"

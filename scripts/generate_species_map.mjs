@@ -38,9 +38,6 @@ for (const rawLine of src.split('\n')) {
   if (m) aliasOf.set(m[1], m[2]);
 }
 
-// SPECIES_EGG is defined as (SPECIES_GLIMMORA_MEGA + 1)
-numeric.set(1573, 'EGG');
-
 // Resolve an alias transitively to a numeric species id.
 function resolveIdByName(name) {
   if (numericByName.has(name)) return numericByName.get(name);
@@ -56,6 +53,16 @@ function resolveIdByName(name) {
 
 const numericByName = new Map();
 for (const [id, name] of numeric) numericByName.set(name, id);
+
+// SPECIES_EGG is defined as one past the last numeric species.
+const eggDefinition = src.match(
+  /^\s*#define\s+SPECIES_EGG\s+\(SPECIES_([A-Z0-9_]+)\s*\+\s*1\)\s*$/m
+);
+const eggBaseId = eggDefinition ? numericByName.get(eggDefinition[1]) : undefined;
+if (eggBaseId === undefined) {
+  throw new Error('Could not resolve SPECIES_EGG from species.h');
+}
+numeric.set(eggBaseId + 1, 'EGG');
 
 // ---------------------------------------------------------------------------
 // Icon name helpers (match the frontend/public/MiniIcons naming conventions)

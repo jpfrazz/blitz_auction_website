@@ -17,11 +17,11 @@ export interface RunStatLineage {
 
 const NINCADA_DEX_ID = 290;
 
-// These families can change form mid-run with an item or ability (Burmy Binder,
-// Rotom Catalog, Aegislash Stance Change). The save stores whichever form the
-// mon currently has, so a saved form has to map back to every drafted form of
-// that species too.
-const FORM_CHANGING_BASE_IDS = new Set([412, 413, 414, 479, 681]);
+// These families can change form mid-run with an item, ability, or move (Burmy
+// Binder, Rotom Catalog, Aegislash Stance Change, Smeargle's Decorate). The save
+// stores whichever form the mon currently has, so a saved form has to map back
+// to every drafted form of that species too.
+const FORM_CHANGING_BASE_IDS = new Set([235, 412, 413, 414, 479, 681]);
 
 // Corsola's Galarian form and Cursola aren't a normal forward chain in the
 // database rows, but the game treats them as one line. Share all three icons so

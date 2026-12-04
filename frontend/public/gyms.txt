@@ -1364,7 +1364,7 @@ IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Sturdy
 - Rollout
-- Thunderpunch
+- Spark
 - Charge
 - Shock Wave
 
@@ -1475,7 +1475,7 @@ Nature: Serious
 Ability: Soundproof
 - Shock Wave
 - Bullet Seed
-- Stun Spore
+- Magical Leaf
 - Self Destruct
 
 Magneton
@@ -3133,7 +3133,7 @@ Level: 32
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Levitate
-- Confusion
+- Psyshock
 - Power Gem
 - Calm Mind
 - Icy Wind
@@ -3183,7 +3183,7 @@ Level: 32
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Telepathy
-- Stored Power
+- Psychic
 - Calm Mind
 - Trick Room
 - Feint Attack
@@ -3193,7 +3193,7 @@ Level: 35
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Levitate
-- Psychic
+- Psyshock
 - Power Gem
 - Calm Mind
 - Moonblast
@@ -3244,7 +3244,7 @@ IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Telepathy
 - Psychic
-- Calm Mind
+- Energy Ball
 - Trick Room
 - Foul Play
 
@@ -3304,7 +3304,7 @@ IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 Nature: Serious
 Ability: Telepathy
 - Psychic
-- Calm Mind
+- Energy Ball
 - Trick Room
 - Foul Play
 
@@ -4464,7 +4464,7 @@ Ability: Sturdy
 - Flash Cannon
 - Light Screen
 - Discharge
-- Thunder Wave
+- Hidden Power Ghost
 
 Garchomp (M)
 Level: 56

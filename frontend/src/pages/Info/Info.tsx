@@ -647,6 +647,7 @@ const Info = () => (
           <div className="slateport-market-card">
             <div className="slateport-market-title">Badge 8</div>
             <ul className="slateport-list">
+              <li>Alakazite</li>
               <li>Aggronite</li>
               <li>Ampharosite</li>
               <li>Baxcalibrite</li>
@@ -1000,6 +1001,15 @@ const Info = () => (
         <p className="info-answer">
           In double battles, the AI will score all four of its moves against both of your Pokémon, then choose the attack/target combination that had the highest score. If it's a tie, it picks at random.
         </p>
+        <p className="info-answer">
+          <strong>Speed-boosting moves</strong> (such as Agility, Dragon Dance, and Quiver Dance) receive +3 to their score if all of the following are true:
+        </p>
+        <ul>
+          <li>The enemy Pokémon is currently slower than yours</li>
+          <li>The enemy Pokémon would be faster than yours after gaining +1 Speed stage</li>
+          <li>The enemy Pokémon isn't already at +1 Speed stage</li>
+          <li>Your Pokémon hasn't revealed a move that lowers Speed, such as Icy Wind</li>
+        </ul>
       </section>
     </main>
     <Footer />

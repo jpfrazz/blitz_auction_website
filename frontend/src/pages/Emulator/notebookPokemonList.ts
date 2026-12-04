@@ -5,6 +5,7 @@
 //
 // When updating the ROM's sGiftPokemonList, update this array to match.
 export const NOTEBOOK_POKEMON_LIST: string[] = [
+  'Abra',
   'Amaura',
   'Anorith',
   'Applin',

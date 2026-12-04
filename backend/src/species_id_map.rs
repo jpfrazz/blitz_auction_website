@@ -1574,5 +1574,6 @@ pub static SPECIES_BY_ID: &[(u16, &str, u16, &str)] = &[
     (1570, "Tatsugiri-Droopy-Mega", 1367, "Mega"),
     (1571, "Tatsugiri-Stretchy-Mega", 1367, "Mega"),
     (1572, "Glimmora-Mega", 1359, "Mega"),
-    (1573, "Egg", 1573, ""),
+    (1573, "Smeargle-Decorator", 235, "Decorator"),
+    (1574, "Egg", 1574, ""),
 ];

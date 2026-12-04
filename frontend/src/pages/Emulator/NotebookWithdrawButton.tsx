@@ -97,7 +97,7 @@ const NotebookWithdrawButton: React.FC<NotebookWithdrawButtonProps> = ({
         <div className="notebook-withdraw-notification">{status}</div>
       )}
       <HoverTip
-        text="To quickly withdraw your team, press A on the notebook in your room and leave the cursor on Amaura (the first Pokémon listed). Then, press this button!"
+        text="To quickly withdraw your team, press A on the notebook in your room and leave the cursor on Abra (the first Pokémon listed). Then, press this button!"
         color="#6366f1"
         anchorRef={containerRef}
         hover={tipHover}

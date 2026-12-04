@@ -1,31 +1,105 @@
-12/X/2026
+12/4/2026
+
+-----------------------------------------------
+New Mechanic! Teleport
+-----------------------------------------------
+
+While in a gym, use Teleport from the party menu to warp to a random gym you've yet to face
+//Limited to once per evolution line. For example, if Ralts uses Teleport, not only can it never do so again, but neither can Kirlia
+//You still need to earn all 8 badges. So, if you warp from Winona to Brawly and defeat him, you'll no longer be able to roll Brawly in future gyms. But, you will eventually roll Winona "again"
+//You can't warp from Viola to Roxanne and vice versa
+//Pokémon that learn Teleport by level up include: Ralts, Elgyem, Espurr, and Abra
+//So long, Flannery! See you later!
+//...
+//Hello, Norman.
 
 
+-----------------------------------------------
 New form! Decorator Smeargle
+-----------------------------------------------
 
-Many users are contacting me to explain that I cannot just add Smeargle's Decorator form from Pokémon Pokopia to Emerald Blitz. They're saying that it isn't proper for Smeargle to transform into this adorable Pokémon after learning the move "Decorate" at level 41. And they're claiming that it's entirely ridiculous for this new Smeargle form to gain +20 in every base stat. 
+Many users are contacting me to explain that I can't just add Smeargle's Decorator form from Pokémon Pokopia to Emerald Blitz. They're saying that it isn't proper for Smeargle to transform into this adorable paint-covered variant after sketching the move "Decorate." What's more, they're claiming that it's entirely ridiculous for this new Smeargle form to gain +15 in every base stat. 
 
+...Oops!
 
-
-Rock Throw
-
-Tinkatink: 10
-Mudkip: 11
-Binacle: 12
-
-Smeargle Sketch Pool
--Rapid Spin
-+Mortal Spin
+Smeargle Sketch Pool:
++Decorate
 +Teleport
+-Tail Whip
+
+Smeargle Sketch Pool custom odds:
+//Smeargle is increasingly likely to Sketch "Decorate" over time.
+//Each time you use Sketch, the odds of Decorate being in the 4 possible moves doubles. So, the first time Smeargle Sketches, its odds of Decorate appearing are the same as any other move. However, the 2nd time is 2x odds, 3rd is 4x odds, 4th is 8x odds, etc. Once it learns Decorate, the move is removed from the Sketch pool entirely.
 
 
+-----------------------------------------------
+Boss Battle Changes
+-----------------------------------------------
+
+Wattson 3 Graveller Thunderpunch > Spark
 Wattson 5 Electrode Stun Spore > Magical Leaf
 
-TL5-6 Lunatone Confusion/Psychic > Psyshock
-TL6 Oranguru Stored Power > Psychic
-TL7-8 Oranguru Calm Mind > Energy Ball
+Tate&Liza 5-6 Lunatone Confusion/Psychic > Psyshock
+Tate&Liza 6 Oranguru Stored Power > Psychic
+Tate&Liza 7-8 Oranguru Calm Mind > Energy Ball
+//Maybe I'm overly nostalgic for the days when late T&L were such run killers, but I'd like this duo to be more capable post-Umbreon
+
+Wally Magnezone Thunder Wave > Hidden Power Ghost
+
+Modified enemy switch AI against Wonder Guard
+//If you have a Pokémon with Wonder Guard in, and the opponent has no way to hit it, when the opponent swaps out, it picks at random what to send in from among pokemon that can hit yours. It's no longer possible to predict what the opponent will switch to, so long as it has multiple options that can KO Shedinja.
 
 
-When speaking to Mr. Briney at Dewford (DewfordTown_Text_WhereAreWeBound), the top option is Slateport and the 2nd option is Petalburg
+-----------------------------------------------
+Pokemon Changes
+-----------------------------------------------
 
-Move Relearner Text Shortened (Badge 0!)
+Toxic Boost Damage Buff 50% > 100%
+//Fresh off the Champions press. Happy Birthday Zangoose!
+
+Backporting Rock Throw from generation 9. These two now start with Rock Throw...
+Binacle: 12
+Mudkip: 11
+
+Mabosstiff 31>34
+Whiscash Earthquake level 34 > 32
+//Removes the need to delay. Standard across all Pokémon where the pre-evolution can learn the move and evolve that same split if "delayed"
+
+
+-----------------------------------------------
+QoL
+-----------------------------------------------
+
+Pressing Left/Right in the Move Relearner screen now jumps the cursor one "screen" up or down
+//Similar to Pressing Left/Right in shops or in the Pokémon notebook
+//Previously, Left/Right were reserved for previewing move contest qualities in this menu. This has been removed
+
+Movement in the Sootopolis gym now uses a custom script
+//If you would move such that you'd step on a cracked ice tile, the game essentially pauses for 20 frames, then checks your current input. If you're still holding that direction, it steps you onto the cracked tile and lets you fall. Essentially, it now gives you a fraction of a second to ask "are you sure?" before you fall.
+//Note that some of the time you fail this puzzle, it's not because you accidentally walk onto a cracked ice tile; it's because you walk onto a solid tile that makes completing the pattern impossible. Regardless, this change helps make the movement a bit more forgiving.
+
+When speaking to Mr. Briney at Dewford, the cursor now defaults to Slateport
+//Saves you an input. Sub hour has never been more within reach
+
+Slateport Market's Shady Renter NPC now enters a new line of work after you've obtained 8 badges
+//A real twisted business decision. Probably the kind of thing Manthief is into
+
+
+-----------------------------------------------
+Bug Fixes
+-----------------------------------------------
+
+Fixed a bug where Gluttony proccing could make the game lose track of which Pokemon to which secondary move effects apply
+//For example, Zigzagoon's Gluttony could stop Luvdisc from swapping out via Flip Turn
+//Thanks dougy123456789 for reporting
+
+Fixed a bug where evolving a Pokémon in the PC from the party menu could clone it in specific circumstances
+//Thanks swag for reporting
+
+
+-----------------------------------------------
+Pool Additions
+-----------------------------------------------
+
++Abra
+//Friendship with Amaura ended. Abra is Auto-Withdraw's new best friend.

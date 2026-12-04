@@ -1,4 +1,8 @@
 dex_number,name,form,evolves_from_id,evolves_from_form,type1,type2,stage,ability1,ability2,hidden_ability,hp,attack,defense,sp_attack,sp_defense,speed,evolution_method,mega,obtain_method,description
+63,Abra,,,,Psychic,,base,Synchronize,,Magic Guard,25,20,15,105,55,90,,,,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
+64,Kadabra,,63,,Psychic,,evo,Synchronize,,Magic Guard,40,35,30,120,70,105,"Level 16",,,
+65,Alakazam,,64,,Psychic,,evo,Synchronize,,Magic Guard,55,50,45,150,85,120,"Linking Cord",,,
+65,Mega Alakazam,Mega,65,,Psychic,,mega,Trace,,,55,65,65,175,100,150,Alakazite,"Alakazite",,
 698,Amaura,,,,Rock,Ice,base,Refrigerate,,Snow Warning,77,59,50,67,63,46,,,,
 699,Aurorus,,698,,Rock,Ice,evo,Refrigerate,,Snow Warning,123,77,72,99,92,58,"Level 39 (Oracle)",,,
 840,Applin,,,,Grass,Dragon,base,Ripen,Gluttony,Bulletproof,40,40,80,40,40,20,,,,"Unique Mechanic: Gym-Based Evolution\nApplin evolves into different Pokemon depending on which gym you're in. Gyms are randomized in Emerald Blitz, so cross your fingers to get Fortree, Lavaridge, or Rustboro early,"
@@ -147,10 +151,10 @@ dex_number,name,form,evolves_from_id,evolves_from_form,type1,type2,stage,ability
 239,Elekid,,,,Electric,,base,Static,,Vital Spirit,45,63,37,65,55,95,,,,
 125,Electabuzz,,239,,Electric,,evo,Static,,Vital Spirit,65,83,57,95,85,105,"Level 30",,,
 466,Electivire,,125,,Electric,,evo,Motor Drive,,Vital Spirit,75,123,67,95,85,95,"Linking Cord",,,
-605,Elgyem,,,,Psychic,,base,Telepathy,Synchronize,Analytic,55,55,55,85,55,30,,,,
+605,Elgyem,,,,Psychic,,base,Telepathy,Synchronize,Analytic,55,55,55,85,55,30,,,,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
 606,Beheeyem,,605,,Psychic,,evo,Telepathy,Synchronize,Analytic,75,75,75,125,95,40,"Level 42 (Oracle)",,,
 587,Emolga,,,,Electric,Flying,base,Static,,Motor Drive,55,75,60,75,60,103,,,,
-677,Espurr,,,,Psychic,,base,Keen Eye,Infiltrator,Own Tempo,62,48,54,63,60,68,,"Stage 1",,
+677,Espurr,,,,Psychic,,base,Keen Eye,Infiltrator,Own Tempo,62,48,54,63,60,68,,"Stage 1",,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
 678,Meowstic-M,M,677,,Psychic,,evo,Keen Eye,Infiltrator,Prankster,74,48,76,83,81,104,"Level 25","Stage 1",,
 678,Meowstic-F,F,677,,Psychic,,evo,Keen Eye,Infiltrator,Competitive,74,48,76,83,81,104,"Level 25","Stage 1",,
 678,Mega Meowstic,Mega,678,F,Psychic,,mega,Trace,,,74,48,76,143,101,124,Meowsticite,"Stage 1",,
@@ -386,7 +390,7 @@ dex_number,name,form,evolves_from_id,evolves_from_form,type1,type2,stage,ability
 55,Golduck,,54,,Water,,evo,Damp,Cloud Nine,Swift Swim,80,82,78,95,80,85,"Level 33",,,
 509,Purrloin,,,,Dark,,base,Limber,Unburden,Prankster,41,50,37,50,37,66,,,,
 510,Liepard,,509,,Dark,,evo,Limber,Unburden,Prankster,64,88,50,88,50,106,"Level 20",,,
-280,Ralts,,,,Psychic,Fairy,base,Synchronize,Trace,Telepathy,28,25,25,45,35,40,,"Stage 2",,
+280,Ralts,,,,Psychic,Fairy,base,Synchronize,Trace,Telepathy,28,25,25,45,35,40,,"Stage 2",,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
 281,Kirlia,,280,,Psychic,Fairy,evo,Synchronize,Trace,Telepathy,38,35,35,65,55,50,"Level 20","Stage 2",,
 282,Gardevoir,,281,,Psychic,Fairy,evo,Synchronize,Trace,Telepathy,68,65,65,125,115,80,"Level 30","Stage 2",,
 282,Mega Gardevoir,Mega,282,,Psychic,Fairy,mega,Pixilate,,,68,85,65,165,135,100,Gardevoirite,"Stage 2",,
@@ -485,6 +489,7 @@ dex_number,name,form,evolves_from_id,evolves_from_form,type1,type2,stage,ability
 929,Dolliv,,928,,Grass,Normal,evo,Early Bird,,Harvest,52,53,60,78,78,33,"Level 25",,,
 930,Arboliva,,929,,Grass,Normal,evo,Seed Sower,,Harvest,78,69,90,125,109,39,"Level 35",,,
 235,Smeargle,,,,Normal,,base,Own Tempo,Technician,Moody,55,20,35,20,45,75,,,,"Unique Mechanic: Sketch\nSmeargle's signature move Sketch is more potent than ever before. Now, when used from the party menu, Smeargle can choose to learn one of four moves randomly selected from the Sketch pool, a collection of the strongest moves in Emerald Blitz. Happy sketching!\nNotably, Sketch is the only move in the game that cannot be relearned via the Move Relearner."
+235,Smeargle-Decorator,Decorator,235,,Normal,,evo,Own Tempo,Technician,Moody,70,35,50,35,60,90,"Sketch 'Decorate'",,,
 215,Sneasel,,,,Dark,Ice,base,Inner Focus,Keen Eye,Pickpocket,55,95,55,35,75,115,,,,
 461,Weavile,,215,,Dark,Ice,evo,Pressure,,Pickpocket,70,120,65,45,85,125,"Dusk Stone",,,
 495,Snivy,,,,Grass,,base,Overgrow,,Contrary,45,45,55,45,55,63,,,,
