@@ -1,8 +1,8 @@
 dex_number,name,form,evolves_from_id,evolves_from_form,type1,type2,stage,ability1,ability2,hidden_ability,hp,attack,defense,sp_attack,sp_defense,speed,evolution_method,mega,obtain_method,description
-63,Abra,,,,Psychic,,base,Synchronize,,Magic Guard,25,20,15,105,55,90,,,,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
-64,Kadabra,,63,,Psychic,,evo,Synchronize,,Magic Guard,40,35,30,120,70,105,"Level 16",,,
-65,Alakazam,,64,,Psychic,,evo,Synchronize,,Magic Guard,55,50,45,150,85,120,"Linking Cord",,,
-65,Mega Alakazam,Mega,65,,Psychic,,mega,Trace,,,55,65,65,175,100,150,Alakazite,"Alakazite",,
+63,Abra,,,,Psychic,,base,Synchronize,Inner Focus,Magic Guard,25,20,15,105,55,90,,,,"Unique Mechanic: Teleport\nIn a jam? While inside a gym, use Teleport to warp to any other gym you've yet to face! It can only be used once per evolution line, so use it wisely!"
+64,Kadabra,,63,,Psychic,,evo,Synchronize,Inner Focus,Magic Guard,40,35,30,120,70,105,"Level 16",,,
+65,Alakazam,,64,,Psychic,,evo,Synchronize,Inner Focus,Magic Guard,55,50,45,135,95,120,"Linking Cord",,,
+65,Mega Alakazam,Mega,65,,Psychic,,mega,Trace,,,55,50,65,175,105,150,Alakazite,"Alakazite",,
 698,Amaura,,,,Rock,Ice,base,Refrigerate,,Snow Warning,77,59,50,67,63,46,,,,
 699,Aurorus,,698,,Rock,Ice,evo,Refrigerate,,Snow Warning,123,77,72,99,92,58,"Level 39 (Oracle)",,,
 840,Applin,,,,Grass,Dragon,base,Ripen,Gluttony,Bulletproof,40,40,80,40,40,20,,,,"Unique Mechanic: Gym-Based Evolution\nApplin evolves into different Pokemon depending on which gym you're in. Gyms are randomized in Emerald Blitz, so cross your fingers to get Fortree, Lavaridge, or Rustboro early,"
