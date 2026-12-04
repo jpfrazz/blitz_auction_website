@@ -61,7 +61,7 @@ Backporting Rock Throw from generation 9. These two now start with Rock Throw...
 Binacle: 12
 Mudkip: 11
 
-Mabosstiff 31>34
+Mabosstiff Crunch 31>34
 Whiscash Earthquake level 34 > 32
 //Removes the need to delay. Standard across all Pokémon where the pre-evolution can learn the move and evolve that same split if "delayed"
 
