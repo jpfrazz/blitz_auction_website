@@ -172,7 +172,7 @@ const Home = () => {
             Current Release: v1.0.25
           </div>
           <a
-            href="/emeraldblitz.bps"
+            href="/emeraldblitz-v1.0.25.bps"
             className='home-download-btn'
             download
           >

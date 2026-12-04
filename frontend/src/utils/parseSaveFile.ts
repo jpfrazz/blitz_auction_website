@@ -614,9 +614,9 @@ export function readLiveMapFrame(bytes: Uint8Array, ewramBase: number): LiveMapF
   };
 }
 
-// gEnemyParty's offset from the start of EWRAM (0x0202eae4 - 0x02000000, from
-// the Blitz build's pokeemerald.map). Must be re-checked if the ROM's EWRAM layout changes.
-const ENEMY_PARTY_EWRAM_OFFSET = 0x2eae4;
+// gEnemyParty's offset from the start of EWRAM (0x0202eae8 - 0x02000000, from
+// the current Blitz build's pokeemerald.map). Must be re-checked if the ROM's EWRAM layout changes.
+const ENEMY_PARTY_EWRAM_OFFSET = 0x2eae8;
 
 export interface LiveMonStats { atk: number; def: number; spa: number; spd: number; spe: number }
 

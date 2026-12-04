@@ -194,7 +194,7 @@ declare global {
 }
 
 const ACCEPTED_EXTENSIONS = ['gba'];
-const BLITZ_PATCH_URL = '/emeraldblitz.bps';
+const BLITZ_PATCH_URL = '/emeraldblitz-v1.0.25.bps';
 
 // Canonical GBA control defaults (control index -> keyboard key name). These
 // mirror the presets baked into `EmulatorJS.initControlVars` (as shipped in
