@@ -15,7 +15,7 @@ const Info = () => (
         <hr />
         <ul className="info-toc-list">
           <li><a href="#heart-scale-locations">Heart Scale Locations</a></li>
-          <li><a href="#type-enchancing-items">Type-enchancing items</a></li>
+          <li><a href="#type-enhancing-items">Type-enhancing items</a></li>
           <li><a href="#key-npcs">Key NPCs</a></li>
           <li><a href="#sitrus-berries">Sitrus Berries</a></li>
           <li><a href="#slateport-market-items">Slateport Market Items</a></li>
@@ -75,7 +75,7 @@ const Info = () => (
         </div>
       </section>
 
-      <section id="type-enchancing-items" className="info-section">
+      <section id="type-enhancing-items" className="info-section">
         <h2 className="info-question">Type-enhancing items</h2>
         <hr />
         <p className="info-answer">
