@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(59);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(59);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(59);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(63);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(63);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(63);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -236,7 +236,7 @@ describe('achievement definitions', () => {
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'traitor')).toEqual({
       id: 'traitor',
       name: 'Traitor',
-      description: 'Ban your most drafted Pokémon in a 1v1, then beat the game',
+      description: 'Ban your most drafted Pokémon in a 1v1, then champ a race',
       icon: 'Traitor.png',
     });
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'true-nuzlocker')).toEqual({
@@ -278,7 +278,7 @@ describe('achievement definitions', () => {
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'hat-trick')).toEqual({
       id: 'hat-trick',
       name: 'Hat Trick',
-      description: 'Beat the game in three consecutive races: a 1v1, Booster, and Auction Draft',
+      description: 'Champ in three consecutive races: a 1v1, Booster, and Auction Draft',
       icon: 'HatTrick.png',
     });
   });
@@ -884,12 +884,12 @@ describe('computePlayerAchievements', () => {
     });
     const partnerTeam = (index: number) =>
       statsTeam(100 + index, `race-${index}`, null, partner.user_id);
-    const earnedFor = (
+    const achievementsFor = (
       races: MatchHistoryTeam[],
       partnerTeams: StatsPageTeamRow[],
       otherTeams: StatsPageTeamRow[] = [],
       overrides: Partial<AchievementContext> = {},
-    ) => earnedIds(baseContext({
+    ) => computePlayerAchievements(baseContext({
       matchHistory: races,
       allTeams: [
         ...races.map((race) => statsTeam(race.team_id, race.draft_id, null, 'player-1')),
@@ -902,6 +902,8 @@ describe('computePlayerAchievements', () => {
       ),
       ...overrides,
     }));
+    const earnedFor = (...args: Parameters<typeof achievementsFor>) =>
+      new Set(achievementsFor(...args).filter((achievement) => achievement.earned).map(({ id }) => id));
 
     const tenRaces = Array.from({ length: 10 }, (_, index) => ownRace(index));
     expect(earnedFor(tenRaces, tenRaces.map((_, index) => partnerTeam(index))).has('true-love'))
@@ -938,13 +940,14 @@ describe('computePlayerAchievements', () => {
       rps_wins: 0,
       rps_losses: 0,
     };
-    expect(earnedFor(
+    const trueLove = achievementsFor(
       tenRaces,
       tenRaces.map((_, index) =>
         statsTeam(300 + index, `race-${index}`, null, null, guest.user_id)),
-      [],
+      [statsTeam(999, 'race-0', null, stranger.user_id)],
       { allPlayers: [partner, stranger, guest] },
-    ).has('true-love')).toBe(true);
+    ).find(({ id }) => id === 'true-love');
+    expect(trueLove).toMatchObject({ earned: true, descriptionFooter: 'Your True Love: Partner (10)' });
   });
 
   it('detects two Hall of Fame wins on the same day', () => {

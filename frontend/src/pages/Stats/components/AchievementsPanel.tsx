@@ -167,6 +167,9 @@ const AchievementsPanel: React.FC<AchievementsPanelProps> = ({
                         aria-hidden={!expanded}
                       >
                         {achievement.description}
+                        {achievement.descriptionFooter && (
+                          <><br /><span>{achievement.descriptionFooter}</span></>
+                        )}
                       </span>
                     </span>
                   </button>

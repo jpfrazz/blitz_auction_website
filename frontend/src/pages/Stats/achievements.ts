@@ -30,6 +30,7 @@ export interface AchievementDefinition {
 }
 
 export interface PlayerAchievement extends AchievementDefinition {
+  descriptionFooter?: string;
   earned: boolean;
   /** True when a site-owner override is driving the earned state. */
   manuallySet: boolean;
@@ -1292,25 +1293,24 @@ function wonTenRacesWithSameDraftPick(winningTeams: MatchHistoryTeam[]): boolean
  * Casual races count for this one. Count distinct drafts shared with each
  * resolved opponent profile, so linked guest accounts roll up to one player.
  */
-function hasTenRacesWithSamePlayer(ctx: AchievementContext): boolean {
+function getMostPlayedOpponent(ctx: AchievementContext) {
   const opponentsByDraftId = buildOpponentsByDraftId(
     ctx.allTeams,
     ctx.allPlayers,
     ctx.identityIds,
   );
-  const draftsByOpponent = new Map<string, Set<string>>();
+  const countsByOpponent = new Map<string, { name: string; raceCount: number }>();
 
-  ctx.matchHistory.forEach((team) => {
-    (opponentsByDraftId.get(team.draft_id) ?? []).forEach((opponent) => {
-      const drafts = draftsByOpponent.get(opponent.userId) ?? new Set<string>();
-      drafts.add(team.draft_id);
-      draftsByOpponent.set(opponent.userId, drafts);
+  const draftIds = new Set(ctx.matchHistory.map((team) => team.draft_id));
+  draftIds.forEach((draftId) => {
+    (opponentsByDraftId.get(draftId) ?? []).forEach((opponent) => {
+      const raceCount = (countsByOpponent.get(opponent.userId)?.raceCount ?? 0) + 1;
+      countsByOpponent.set(opponent.userId, { name: opponent.name, raceCount });
     });
   });
 
-  return Array.from(draftsByOpponent.values()).some(
-    (drafts) => drafts.size >= TRUE_LOVE_SHARED_RACES,
-  );
+  return Array.from(countsByOpponent.values())
+    .sort((a, b) => b.raceCount - a.raceCount || a.name.localeCompare(b.name))[0];
 }
 
 function outplacedShartwagonInRace(
@@ -1503,6 +1503,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
   const pokemonById = new Map(ctx.pokemon.map((mon) => [mon.id, mon]));
   const pokemonLookup = pokemonByName(ctx.pokemon);
 
+  const trueLove = getMostPlayedOpponent(ctx);
   const earned: Record<string, boolean> = {
     // Any race in the window counts, including casual drafts and casual 1v1s.
     'early-bird': ctx.matchHistory.some((team) => {
@@ -1518,7 +1519,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     '100-club': clubRacesPlayed >= 100,
     '25-club': clubRacesPlayed >= 25,
     '10-club': clubRacesPlayed >= 10,
-    'true-love': hasTenRacesWithSamePlayer(ctx),
+    'true-love': (trueLove?.raceCount ?? 0) >= TRUE_LOVE_SHARED_RACES,
     'blitz-legend': hallOfFameCount >= 100,
     'blitz-champion': hallOfFameCount >= 50,
     'blitz-hero': hallOfFameCount >= 10,
@@ -1638,6 +1639,9 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
 
   return ACHIEVEMENT_DEFINITIONS.map((definition) => ({
     ...definition,
+    ...(definition.id === 'true-love' && trueLove
+      ? { descriptionFooter: `Your True Love: ${trueLove.name} (${trueLove.raceCount})` }
+      : {}),
     earned: ctx.manualOverrides.has(definition.id)
       ? Boolean(ctx.manualOverrides.get(definition.id))
       : Boolean(earned[definition.id]),
