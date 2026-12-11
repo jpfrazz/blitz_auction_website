@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import Header from '../../shared/components/Header';
 import Footer from '../../shared/components/Footer';
 import { getIconName, createResolveMetadata, isActuallyNicknamed } from '../../utils/speciesUtils';
+import { getRosterEntries } from '../../utils/pokemonIdentity';
 import { MOVES } from '../../utils/movesData';
 import { SaveData, formatMapName } from '../../utils/parseSaveFile';
 import { cloneFaintedMap, hasFaintedKey, recordFaintedFromSave, type FaintedMap } from '../../utils/faintedTracking';
@@ -413,10 +414,7 @@ const SpectatePage: React.FC = () => {
                     )}
                     {save ? (
                       <div className="spectate-mon-icons">
-                        {sortPokemon(uid, [
-                          ...(save.party ?? []).map((m: any) => ({ ...m, _isParty: true })),
-                          ...(save.box ?? []).map((m: any) => ({ ...m, _isParty: false })),
-                        ]).map((mon: any, i: number) => {
+                        {sortPokemon(uid, getRosterEntries(save)).map((mon: any, i: number) => {
                           const speciesId = mon.species_id ?? mon.speciesId;
                           const speciesData = resolveMetadata(speciesId, mon.nickname);
                           const realName = (speciesId === 412 && mon.nickname?.toLowerCase() === 'egg') ? "Egg" : (speciesData?.name || `ID ${speciesId}`);

@@ -120,6 +120,9 @@ pub struct TrainerCardWin {
 pub struct HallOfFamePokemon {
     pub name: String,
     pub icon: String,
+    /// Active ability from the save at the time of the Hall of Fame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability: Option<String>,
     /// Lifetime KO count from the save at the time of the Hall of Fame.
     /// Older stored teams (and admin-entered ones) won't have it.
     #[serde(default)]

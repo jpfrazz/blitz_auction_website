@@ -1,5 +1,5 @@
 import type { SaveBoxPokemon, SavePokemon } from './parseSaveFile';
-import { getMonIdentity } from './pokemonIdentity';
+import { getMonIdentity, getRosterEntries } from './pokemonIdentity';
 import {
   applyPartyInference,
   createPartyInferenceState,
@@ -159,6 +159,41 @@ describe('evolution-aware inference', () => {
     applyPartyInference(state, [unrelatedMetapod, corsola]);
 
     expect(Array.from(state.inferredBox.values()).map(m => m.species_id)).toEqual([10]);
+  });
+});
+
+describe('Mega form changes', () => {
+  const gallade = mon(475, 60, 47501);
+  const megaGallade = mon(950, 60, gallade.personality);
+
+  test('Mega Gallade and Gallade reversion do not create inferred box entries', () => {
+    const state = createPartyInferenceState(new Map([
+      [282, [{ evolves_from_id: 281 }]],
+      [475, [{ evolves_from_id: 281 }]],
+    ]));
+
+    applyPartyInference(state, [gallade]);
+    applyPartyInference(state, [megaGallade]);
+    expect(state.inferredBox.size).toBe(0);
+    applyPartyInference(state, [gallade]);
+    expect(state.inferredBox.size).toBe(0);
+  });
+
+  test('a live Mega masks a stale boxed base form while preserving unrelated box entries', () => {
+    const state = createPartyInferenceState();
+    const otherGallade = mon(475, 60, gallade.personality + 1);
+    const box = [gallade, otherGallade, shedinja];
+
+    reconcileBoxFromSave(state, box, [], [megaGallade, ninjask]);
+
+    expect(Array.from(state.inferredBox.values())).toEqual([otherGallade, shedinja]);
+    expect(getRosterEntries({ party: [megaGallade, ninjask], box }).map(getMonIdentity))
+      .toEqual([megaGallade, ninjask, otherGallade, shedinja].map(getMonIdentity));
+  });
+
+  test('a reverted party member masks a stale boxed Mega form', () => {
+    expect(getRosterEntries({ party: [gallade], box: [megaGallade] }))
+      .toEqual([{ ...gallade, _isParty: true }]);
   });
 });
 

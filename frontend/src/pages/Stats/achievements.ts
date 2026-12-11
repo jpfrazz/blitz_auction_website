@@ -319,7 +319,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'back-to-back',
     name: 'Back to Back',
-    description: 'Beat the game twice in one day',
+    description: 'Champ a race twice in one day',
     icon: 'BacktoBack.png',
   },
   {
@@ -343,7 +343,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'stingy',
     name: 'Stingy',
-    description: "Win a race in which you don't spend more than $2000 on a single Pokémon",
+    description: "Champ a race in which you don't spend more than $2000 on a single Pokémon",
     icon: 'Stingy.png',
   },
   {
@@ -373,55 +373,55 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'type-loyalist',
     name: 'Type Loyalist',
-    description: 'Win a race in which you draft 4 Pokemon of the same type',
+    description: 'Champ a race in which you draft 4 Pokemon of the same type',
     icon: 'TypeLoyalist.png',
   },
   {
     id: 'pokemon-professor',
     name: 'Pokémon Professor',
-    description: 'Win a race in which you draft a starter of all 3 types',
+    description: 'Champ a race in which you draft a starter of all 3 types',
     icon: 'PokemonProfessor.png',
   },
   {
     id: 'old-head',
     name: 'Old Head',
-    description: 'Win a race in which you only use Pokémon from the original 151',
+    description: 'Champ a race in which you only use Pokémon from the original 151',
     icon: 'OldHead.png',
   },
   {
     id: 'clutch-master',
     name: 'Clutch God',
-    description: 'Win a race in which you have at least 10 deaths',
+    description: 'Champ a race in which you have at least 10 deaths',
     icon: 'ClutchMaster.png',
   },
   {
     id: 'untiltable',
     name: 'Untiltable',
-    description: 'Beat the game after losing three Pokémon to the first gym leader',
+    description: 'Champ a race after losing three Pokémon to the first gym leader',
     icon: 'Untiltable.png',
   },
   {
     id: 'deathless',
     name: 'Deathless',
-    description: 'Beat the game without any Pokémon fainting',
+    description: 'Champ a race without any Pokémon fainting',
     icon: 'Deathless.png',
   },
   {
     id: 'hard-carried',
     name: 'Hard Carried',
-    description: 'Win a race in which one Pokemon earns at least 20 KOs',
+    description: 'Champ a race in which one Pokemon earns at least 20 KOs',
     icon: 'HardCarried.png',
   },
   {
     id: 'schoolin-on-em',
     name: "Schoolin' On Em",
-    description: 'Win a race in which Wishiwashi earns over 10 KOs',
+    description: 'Champ a race in which Wishiwashi earns over 10 KOs',
     icon: 'SchoolinOnEm.png',
   },
   {
     id: 'old-faithful',
     name: 'Old Faithful',
-    description: 'Win 10 races with the same Pokémon',
+    description: 'Champ 10 races with the same Pokémon',
     icon: 'OldFaithful.png',
   },
   {
@@ -471,6 +471,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Big Year',
     description: 'Enter the Hall of Fame with at least 3 flying-type Pokémon on your team',
     icon: 'BigYear.png',
+  },
+  {
+    id: 'fear-me',
+    name: 'Fear Me',
+    description: 'Enter the Hall of Fame with 2 Pokemon who have Intimidate',
+    icon: 'Fear Me.png',
   },
   {
     id: 'night-owl',
@@ -535,7 +541,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'traitor',
     name: 'Traitor',
-    description: 'Ban your most drafted Pokémon in a 1v1, then beat the game',
+    description: 'Ban your most drafted Pokémon in a 1v1, then champ a race',
     icon: 'Traitor.png',
   },
   {
@@ -565,7 +571,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'hat-trick',
     name: 'Hat Trick',
-    description: 'Beat the game in three consecutive races: a 1v1, Booster, and Auction Draft',
+    description: 'Champ in three consecutive races: a 1v1, Booster, and Auction Draft',
     icon: 'HatTrick.png',
   },
 ];
@@ -1558,6 +1564,10 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     ),
     // Casual runs count here too.
     'against-all-odds': allWinningTeams.some(hasSingleDigitIvHallOfFameMon),
+    'fear-me': allWinningTeams.some(({ hall_of_fame_team }) =>
+      hall_of_fame_team?.length === 6 &&
+      hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
+    ),
     'good-as-new': hasAllHallOfFameKeys(allWinningTeams, GOOD_AS_NEW_KEYS),
     'rainbow-warrior': hasAllHallOfFameKeys(allWinningTeams, EEVEELUTION_ICONS),
     'appliance-master': hasAllHallOfFameKeys(allWinningTeams, ROTOM_APPLIANCE_FORM_KEYS),

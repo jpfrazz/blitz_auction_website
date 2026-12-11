@@ -2621,6 +2621,9 @@ pub async fn update_admin_hall_of_fame_team(
                 let old = existing
                     .get(idx)
                     .filter(|old| old.name.eq_ignore_ascii_case(&mon.name));
+                if mon.ability.is_none() {
+                    mon.ability = old.and_then(|old| old.ability.clone());
+                }
                 if mon.ko_count.is_none() {
                     mon.ko_count = old.and_then(|old| old.ko_count);
                 }
@@ -3580,6 +3583,36 @@ pub async fn booster_submit(
         .await
 }
 
+fn hall_of_fame_ability(species_id: u16, slot: u8, catalog: &[Arc<pokemon::Pokemon>]) -> Option<String> {
+    let species = crate::species_id_map::SPECIES_BY_ID;
+    let &(_, _, base_id, form) = species.iter().find(|entry| entry.0 == species_id)?;
+    let &(_, base_name, _, _) = species.iter().find(|entry| entry.0 == base_id)?;
+    let base_name = normalized_species_name(base_name);
+    let form = normalized_species_name(form);
+    let mon = catalog.iter().find(|mon| {
+        let name = normalized_species_name(&mon.name);
+        let catalog_form = normalized_species_name(mon.form.as_deref().unwrap_or_default());
+        if let Some(variant) = form.strip_prefix("mega") {
+            if name == format!("mega{base_name}{variant}") {
+                return true;
+            }
+        }
+        let same_species = if base_id <= 905 {
+            mon.pokedex_id == u32::from(base_id)
+        } else {
+            name == base_name
+        };
+        let catalog_form = if catalog_form == "base" { "" } else { catalog_form.as_str() };
+        same_species && catalog_form == form && (!form.is_empty() || !mon.name.starts_with("Mega "))
+    })?;
+    match slot {
+        0 => Some(mon.ability1.clone()),
+        1 => mon.ability2.clone(),
+        2 => mon.hidden_ability.clone(),
+        _ => None,
+    }
+}
+
 #[debug_handler]
 pub async fn post_player_save(
     auth_session: AuthSession<AuthBackend>,
@@ -3663,7 +3696,7 @@ pub async fn post_player_save(
     // first team is kept per team, so a later save can never clear or
     // replace it. A party is at most 6 Pokemon, so cap it there.
     if let Some(hall_of_fame_team) = hall_of_fame_team {
-        let hall_of_fame_team: Vec<HallOfFamePokemon> =
+        let mut hall_of_fame_team: Vec<HallOfFamePokemon> =
             hall_of_fame_team.into_iter().take(6).collect();
         let beat_champion = save_data
             .trainer_card_wins
@@ -3671,6 +3704,16 @@ pub async fn post_player_save(
             .any(|win| !win.is_loss && (win.trainer_id == 804 || win.trainer_id == 656));
         if !hall_of_fame_team.is_empty() && beat_champion
         {
+            let catalog = pokemon::get_pokemon_data(&Vec::new()).unwrap_or_default();
+            let party_matches = hall_of_fame_team.len() == save_data.party.len();
+            for (index, mon) in hall_of_fame_team.iter_mut().enumerate() {
+                mon.ability = if party_matches {
+                    let saved = &save_data.party[index];
+                    hall_of_fame_ability(saved.species_id, saved.ability_num, &catalog)
+                } else {
+                    None
+                };
+            }
             let hall_of_fame_value = serde_json::to_value(&hall_of_fame_team).map_err(|e| {
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,

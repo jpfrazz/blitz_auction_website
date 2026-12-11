@@ -5,7 +5,7 @@ import { parseSaveFile, SaveData, SavePokemon, SaveBoxPokemon, getTrainerNameByI
 import { MAP_NAMES } from '../Auction/mapNames';
 import { getIconName, createResolveMetadata, isActuallyNicknamed } from '../../utils/speciesUtils';
 import { SPECIES_BY_ID } from '../../utils/speciesIdMap';
-import { getMonIdentity } from '../../utils/pokemonIdentity';
+import { getMonIdentity, getRosterEntries } from '../../utils/pokemonIdentity';
 import { cloneFaintedMap, hasFaintedKey, recordFaintedFromSave, type FaintedMap } from '../../utils/faintedTracking';
 import { hasChampionWin, getChampionName, isRunFinishedFor } from '../../utils/runCompletion';
 import { formatMonTotalsLine } from '../../utils/monTooltip';
@@ -590,11 +590,6 @@ interface PlayerCardProps {
   resolveMetadata: (speciesId: number, nickname?: string) => any;
 }
 
-const cardEntries = (saveData: SaveData | null): any[] => [
-  ...(saveData?.party ?? []).map((m: any) => ({ ...m, _isParty: true })),
-  ...(saveData?.box ?? []).map((m: any) => ({ ...m, _isParty: false })),
-];
-
 const getHpBarInfo = (mon: any, fainted: boolean): { pct: number; tone: 'green' | 'yellow' | 'red' | 'grey' } => {
   const maxHp = typeof mon.max_hp === 'number' && mon.max_hp > 0 ? mon.max_hp : 0;
   const hp = typeof mon.hp === 'number' ? Math.max(0, mon.hp) : 0;
@@ -650,7 +645,7 @@ const OverlayPlayerCard = React.memo(function OverlayPlayerCard({
       )}
       {saveData ? (
         <div className="overlay-mon-icons">
-          {sortPokemon(uid, cardEntries(saveData)).map((mon: any, i: number, arr: any[]) => {
+          {sortPokemon(uid, getRosterEntries(saveData)).map((mon: any, i: number, arr: any[]) => {
             const speciesId = mon.species_id ?? mon.speciesId;
             const speciesData = resolveMetadata(speciesId, mon.nickname);
             const realName = (speciesId === 412 && mon.nickname?.toLowerCase() === 'egg') ? "Egg" : (speciesData?.name || `ID ${speciesId}`);
@@ -751,7 +746,7 @@ const SidebarPlayerCard = React.memo(function SidebarPlayerCard({
       )}
       {!isCollapsed && (saveData ? (
         <div className="sidebar-mon-icons">
-          {sortPokemon(uid, cardEntries(saveData)).map((mon: any, i: number, arr: any[]) => {
+          {sortPokemon(uid, getRosterEntries(saveData)).map((mon: any, i: number, arr: any[]) => {
             const speciesId = mon.species_id ?? mon.speciesId;
             const speciesData = resolveMetadata(speciesId, mon.nickname);
             const realName = (speciesId === 412 && mon.nickname?.toLowerCase() === 'egg') ? "Egg" : (speciesData?.name || `ID ${speciesId}`);
@@ -3308,10 +3303,10 @@ const EmulatorPage: React.FC = () => {
     });
   }, [isMonFainted]);
 
-  const ownPokemon = useMemo(() => sortPokemon(currentUserId || 'me', [
-    ...(mySaveData?.party ?? []).map(mon => ({ ...mon, _isParty: true })),
-    ...(mySaveData?.box ?? []).map(mon => ({ ...mon, _isParty: false })),
-  ]), [mySaveData, currentUserId, sortPokemon]);
+  const ownPokemon = useMemo(
+    () => sortPokemon(currentUserId || 'me', getRosterEntries(mySaveData)),
+    [mySaveData, currentUserId, sortPokemon],
+  );
 
   useEffect(() => {
     if (!manualPokemonCardOrder) {

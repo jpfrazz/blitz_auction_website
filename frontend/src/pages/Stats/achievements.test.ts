@@ -363,6 +363,22 @@ describe('computePlayerAchievements', () => {
       .has('against-all-odds')).toBe(true);
   });
 
+  it('awards Fear Me for two recorded Intimidate users on the same six-Pok?mon team', () => {
+    const growlithe = { ...hofMon('Growlithe'), ability: 'Intimidate' };
+    const shinx = { ...hofMon('Shinx'), ability: 'Intimidate' };
+    const others = ['Pikachu', 'Ditto', 'Mudkip', 'Smeargle'].map(hofMon);
+    const race = (id: number, hall_of_fame_team: HallOfFamePokemon[]) =>
+      team({ team_id: id, draft_id: `fear-me-${id}`, hall_of_fame_team });
+    const earnedFor = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ matchHistory })).has('fear-me');
+
+    expect(earnedFor(race(1, [growlithe, shinx, ...others]))).toBe(true);
+    expect(earnedFor(race(1, [growlithe, shinx, ...others.slice(0, 3)]))).toBe(false);
+    expect(earnedFor(race(1, [growlithe, { ...shinx, ability: 'Rivalry' }, ...others]))).toBe(false);
+    expect(earnedFor(race(1, [growlithe, hofMon('Shinx'), ...others]),
+      race(2, [hofMon('Growlithe'), shinx, ...others]))).toBe(false);
+  });
+
   it('awards Blitz Winner for beating the game in a competitive or casual run', () => {
     const won = (draftId: string) => team({
       team_id: 1,

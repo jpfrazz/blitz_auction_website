@@ -49,6 +49,7 @@ pub(crate) const VALID_ACHIEVEMENT_IDS: &[&str] = &[
     "doctors-worst-nightmare",
     "natural-born-gambler",
     "big-year",
+    "fear-me",
     "night-owl",
     "elite-mind",
     "seen-it-all",

@@ -1,5 +1,5 @@
 import type { SaveBoxPokemon, SavePokemon } from './parseSaveFile';
-import { getMonIdentity } from './pokemonIdentity';
+import { getRosterMonIdentity } from './pokemonIdentity';
 import { isRentalSpeciesId } from './rentalPokemon';
 
 type EvolutionMetadataEntry = {
@@ -151,17 +151,15 @@ const evolvedInto = (
 /**
  * Tracks party ↔ box movements from live party reads.
  *
- * Keys are `personality-species`, not raw PIDs, because Ninjask and Shedinja
- * share a PID. With PID-only keys, a stale live read containing Ninjask but not
- * Shedinja "covers" Shedinja's PID and the box reconciliation deletes it.
- * Same-PID species changes are evolutions, however, so the old species is not
- * inferred into the box.
+ * Keys combine personality with species (using the base species for Megas).
+ * This keeps Ninjask and Shedinja distinct even though they share a PID.
+ * Evolution checks keep replaced species out of the inferred box.
  */
 export const applyPartyInference = (state: PartyInferenceState, party: SavePokemon[]): void => {
   const newKeys = new Set<string>();
 
   for (const mon of party) {
-    const key = getMonIdentity(mon);
+    const key = getRosterMonIdentity(mon);
     newKeys.add(key);
     state.lastSeenParty.set(key, mon);
     state.inferredBox.delete(key);
@@ -217,9 +215,9 @@ export const reconcileBoxFromSave = (
   saveParty: SavePokemon[],
   liveParty: SavePokemon[] | null
 ): void => {
-  const saveBoxKeys = new Set(saveBox.map(getMonIdentity));
-  const savePartyKeys = new Set(saveParty.map(getMonIdentity));
-  const liveKeys = liveParty ? new Set(liveParty.map(getMonIdentity)) : savePartyKeys;
+  const saveBoxKeys = new Set(saveBox.map(getRosterMonIdentity));
+  const savePartyKeys = new Set(saveParty.map(getRosterMonIdentity));
+  const liveKeys = liveParty ? new Set(liveParty.map(getRosterMonIdentity)) : savePartyKeys;
 
   // A live read is authoritative: a rental present there is still owned.
   if (liveParty) {
@@ -249,7 +247,7 @@ export const reconcileBoxFromSave = (
 
   const rebuilt = new Map<string, SavePokemon>();
   for (const mon of saveBox) {
-    const key = getMonIdentity(mon);
+    const key = getRosterMonIdentity(mon);
     if (state.returnedRentals.has(key)) continue;
     rebuilt.set(key, mon as unknown as SavePokemon);
   }
@@ -259,7 +257,7 @@ export const reconcileBoxFromSave = (
   // A same-PID evolution is not a departure: the new species is already in the
   // live party, while the old species no longer exists anywhere.
   for (const mon of saveParty) {
-    const key = getMonIdentity(mon);
+    const key = getRosterMonIdentity(mon);
     if (liveKeys.has(key)) continue;
     if (liveParty && evolvedInto(mon, liveParty, state)) continue;
     if (isRentalSpeciesId(mon.species_id)) {

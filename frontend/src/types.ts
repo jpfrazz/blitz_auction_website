@@ -349,6 +349,8 @@ export interface PokemonIvs {
 export interface HallOfFamePokemon {
   name: string;
   icon: string;
+  /** Actual ability recorded in the Hall of Fame save. */
+  ability?: string | null;
   /** Lifetime KO count captured from the save at the time of the Hall of Fame. */
   ko_count?: number | null;
   /** IVs captured from the save at the time of the Hall of Fame. */
