@@ -81,6 +81,7 @@ const RPS_CHAMPION_REQUIRED_WINS = 10;
 const IMPATIENT_SPEND_TARGET = 20000;
 const OLD_FAITHFUL_REQUIRED_WINS = 10;
 const EEVEE_POKEDEX_ID = 133;
+const EXPLOSION_MOVE_ID = 153;
 const WISHIWASHI_POKEDEX_ID = 746;
 const SCHOOLIN_ON_EM_MIN_KOS = 11;
 const TRUE_LOVE_SHARED_RACES = 10;
@@ -473,6 +474,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'BigYear.png',
   },
   {
+    id: 'noble-sacrifice',
+    name: 'Noble Sacrifice',
+    description: 'Enter the Hall of Fame with a fainted Pok?mon who knows Explosion.',
+    icon: 'NobleSacrifice.png',
+  },
+  {
     id: 'fear-me',
     name: 'Fear Me',
     description: 'Enter the Hall of Fame with 2 Pokemon who have Intimidate',
@@ -543,6 +550,18 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Traitor',
     description: 'Ban your most drafted Pokémon in a 1v1, then champ a race',
     icon: 'Traitor.png',
+  },
+  {
+    id: 'narrow-victory',
+    name: 'Narrow Victory',
+    description: 'Champ a race in which another player champed less than 1 minute after you',
+    icon: 'NarrowVictory.png',
+  },
+  {
+    id: 'we-saved-hoenn',
+    name: 'We Saved Hoenn!',
+    description: 'Defeat Archie or Maxie in a race where another player defeats the other',
+    icon: 'WeSavedHoenn.png',
   },
   {
     id: 'vanilla-gamer',
@@ -1564,6 +1583,11 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     ),
     // Casual runs count here too.
     'against-all-odds': allWinningTeams.some(hasSingleDigitIvHallOfFameMon),
+    'noble-sacrifice': allWinningTeams.some((team) =>
+      (team.hall_of_fame_team ?? []).some(
+        (mon) => mon.fainted === true && mon.moves?.includes(EXPLOSION_MOVE_ID),
+      ),
+    ),
     'fear-me': allWinningTeams.some(({ hall_of_fame_team }) =>
       hall_of_fame_team?.length === 6 &&
       hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
@@ -1591,6 +1615,8 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'around-the-world': wonWithEveryPoolPokemon(ctx),
     traitor: bannedMostDraftedAndBeatGame(ctx),
     'topsy-turvy': beatGameWithOpponentSignature(ctx),
+    'narrow-victory': ctx.matchHistory.some((team) => team.close_champion_finish === true),
+    'we-saved-hoenn': ctx.matchHistory.some((team) => team.shared_hoenn_boss_wins === true),
     // Only the eighth gym win is needed; casual runs do not count.
     'vanilla-gamer': nonCasualMatchHistory.some((team) =>
       defeatedVanillaGymsInOrder(ctx.bossBattleHistory.get(team.team_id) ?? []),

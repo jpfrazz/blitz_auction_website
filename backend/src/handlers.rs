@@ -175,6 +175,8 @@ pub struct MatchHistoryTeam {
     pub pre_match_mmr: Option<i32>,
     pub hall_of_fame_team: Option<Vec<HallOfFamePokemon>>,
     pub run_stats: Vec<RunMonStat>,
+    pub shared_hoenn_boss_wins: bool,
+    pub close_champion_finish: bool,
     /// Returned rentals, plus any still in the party/PC at the last save.
     pub rental_stats: Vec<RentalStat>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -1309,9 +1311,47 @@ pub async fn get_match_history_by_user_id(
         "SELECT t.team_id, t.user_id, t.guest_id, t.draft_id,
                 d.ranked, d.draft_type, (SELECT COUNT(*)::INT FROM teams team_counts WHERE team_counts.draft_id = t.draft_id) AS team_count,
                 t.money_remaining, t.placement,
-                t.pre_match_mmr, t.hall_of_fame_team, t.save_data, t.updated_at, d.created_at
+                t.pre_match_mmr, t.hall_of_fame_team, t.save_data, t.updated_at, d.created_at,
+                EXISTS (
+                    SELECT 1
+                    FROM boss_battle_history own_win
+                    JOIN boss_battle_history other_win ON other_win.draft_id = own_win.draft_id
+                    JOIN teams opponent ON opponent.team_id = other_win.team_id
+                        AND opponent.draft_id = other_win.draft_id
+                    LEFT JOIN guests opponent_guest ON opponent_guest.user_id = opponent.guest_id
+                    WHERE own_win.team_id = t.team_id
+                        AND own_win.draft_id = t.draft_id
+                        AND NOT own_win.is_loss
+                        AND NOT other_win.is_loss
+                        AND COALESCE(opponent.user_id, opponent_guest.discord_user_id, opponent.guest_id)
+                            <> COALESCE(t.user_id, player_guest.discord_user_id, t.guest_id)
+                        AND ((own_win.trainer_id = 34 AND other_win.trainer_id = 601)
+                          OR (own_win.trainer_id = 601 AND other_win.trainer_id = 34))
+                ) AS shared_hoenn_boss_wins,
+                EXISTS (
+                    SELECT 1
+                    FROM boss_battle_history other_win
+                    JOIN teams opponent ON opponent.team_id = other_win.team_id
+                        AND opponent.draft_id = other_win.draft_id
+                    LEFT JOIN guests opponent_guest ON opponent_guest.user_id = opponent.guest_id
+                    WHERE other_win.draft_id = t.draft_id
+                        AND other_win.trainer_id IN (804, 656)
+                        AND NOT other_win.is_loss
+                        AND COALESCE(opponent.user_id, opponent_guest.discord_user_id, opponent.guest_id)
+                            <> COALESCE(t.user_id, player_guest.discord_user_id, t.guest_id)
+                    GROUP BY other_win.team_id
+                    HAVING MIN(other_win.hours::bigint * 3600 + other_win.minutes * 60 + other_win.seconds)
+                        - (
+                            SELECT MIN(own_win.hours::bigint * 3600 + own_win.minutes * 60 + own_win.seconds)
+                            FROM boss_battle_history own_win
+                            WHERE own_win.team_id = t.team_id AND own_win.draft_id = t.draft_id
+                                AND own_win.trainer_id IN (804, 656)
+                                AND NOT own_win.is_loss
+                        ) BETWEEN 1 AND 59
+                ) AS close_champion_finish
          FROM teams t
           JOIN drafts d ON d.draft_id = t.draft_id
+          LEFT JOIN guests player_guest ON player_guest.user_id = t.guest_id
                  WHERE (t.user_id = ANY($1) OR t.guest_id = ANY($1))
             AND d.state = 'COMPLETED'
          ORDER BY d.created_at DESC",
@@ -1382,6 +1422,12 @@ pub async fn get_match_history_by_user_id(
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
             hall_of_fame_team,
             run_stats,
+            shared_hoenn_boss_wins: row
+                .try_get("shared_hoenn_boss_wins")
+                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
+            close_champion_finish: row
+                .try_get("close_champion_finish")
+                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
             rental_stats,
             updated_at: row
                 .try_get("updated_at")
@@ -2601,8 +2647,8 @@ pub async fn update_admin_hall_of_fame_team(
         .take(6)
         .collect();
 
-    // The admin editor only sends names and icons. Keep the KO counts and IVs
-    // that were captured with the original team so that data survives an edit.
+    // The admin editor only sends names and icons. Preserve metadata for
+    // Pok?mon that still match the original team by slot and name.
     let mut had_hall_of_fame_team = false;
     if let Some(existing_row) = sqlx::query("SELECT hall_of_fame_team FROM teams WHERE team_id = $1")
         .bind(team_id)
@@ -2623,6 +2669,12 @@ pub async fn update_admin_hall_of_fame_team(
                     .filter(|old| old.name.eq_ignore_ascii_case(&mon.name));
                 if mon.ability.is_none() {
                     mon.ability = old.and_then(|old| old.ability.clone());
+                }
+                if mon.moves.is_none() {
+                    mon.moves = old.and_then(|old| old.moves.clone());
+                }
+                if mon.fainted.is_none() {
+                    mon.fainted = old.and_then(|old| old.fainted);
                 }
                 if mon.ko_count.is_none() {
                     mon.ko_count = old.and_then(|old| old.ko_count);
@@ -3707,12 +3759,14 @@ pub async fn post_player_save(
             let catalog = pokemon::get_pokemon_data(&Vec::new()).unwrap_or_default();
             let party_matches = hall_of_fame_team.len() == save_data.party.len();
             for (index, mon) in hall_of_fame_team.iter_mut().enumerate() {
-                mon.ability = if party_matches {
-                    let saved = &save_data.party[index];
+                let saved = party_matches.then(|| &save_data.party[index]);
+                mon.ability = saved.and_then(|saved| {
                     hall_of_fame_ability(saved.species_id, saved.ability_num, &catalog)
-                } else {
-                    None
-                };
+                });
+                mon.moves = saved.map(|saved| {
+                    saved.moves.iter().copied().filter(|&id| id != 0).collect()
+                });
+                mon.fainted = saved.map(|saved| saved.hp == 0);
             }
             let hall_of_fame_value = serde_json::to_value(&hall_of_fame_team).map_err(|e| {
                 (

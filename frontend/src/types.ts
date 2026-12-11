@@ -351,6 +351,9 @@ export interface HallOfFamePokemon {
   icon: string;
   /** Actual ability recorded in the Hall of Fame save. */
   ability?: string | null;
+  /** Move IDs and fainted status recorded in the Hall of Fame save. */
+  moves?: number[] | null;
+  fainted?: boolean | null;
   /** Lifetime KO count captured from the save at the time of the Hall of Fame. */
   ko_count?: number | null;
   /** IVs captured from the save at the time of the Hall of Fame. */
@@ -397,6 +400,10 @@ export interface MatchHistoryTeam {
   pre_match_mmr: number | null;
   hall_of_fame_team?: HallOfFamePokemon[] | null;
   run_stats?: RunMonStat[] | null;
+  /** The player and another racer defeated different Hoenn bosses (Archie and Maxie). */
+  shared_hoenn_boss_wins?: boolean;
+  /** Another player recorded a champion finish 1–59 seconds after this player. */
+  close_champion_finish?: boolean;
   /** Returned rentals plus any still held at the final save. */
   rental_stats?: RentalStat[] | null;
   updated_at: string;

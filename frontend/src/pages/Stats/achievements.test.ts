@@ -363,6 +363,37 @@ describe('computePlayerAchievements', () => {
       .has('against-all-odds')).toBe(true);
   });
 
+  it('awards Narrow Victory when one of the profile races has a close champion finish', () => {
+    const race = team({ team_id: 1, draft_id: 'close-finish' });
+    expect(earnedIds(baseContext({ matchHistory: [race] }))).not.toContain('narrow-victory');
+    expect(earnedIds(baseContext({
+      matchHistory: [{ ...race, close_champion_finish: true }],
+    }))).toContain('narrow-victory');
+  });
+
+  it('awards We Saved Hoenn! from a qualifying race without requiring a Hall of Fame finish', () => {
+    const race = team({ team_id: 1, draft_id: 'hoenn-race', shared_hoenn_boss_wins: true });
+    expect(earnedIds(baseContext({ matchHistory: [race] }))).toContain('we-saved-hoenn');
+    expect(earnedIds(baseContext({
+      matchHistory: [{ ...race, shared_hoenn_boss_wins: false }],
+    }))).not.toContain('we-saved-hoenn');
+  });
+
+  it('awards Noble Sacrifice when the same Hall of Fame Pok?mon is fainted and knows Explosion', () => {
+    const electrode = { ...hofMon('Electrode'), fainted: true, moves: [153] };
+    const earnedFor = (...hall_of_fame_team: HallOfFamePokemon[]) =>
+      earnedIds(baseContext({
+        matchHistory: [team({ team_id: 1, draft_id: 'noble-sacrifice-race', hall_of_fame_team })],
+      })).has('noble-sacrifice');
+
+    expect(earnedFor(electrode)).toBe(true);
+    expect(earnedFor({ ...electrode, fainted: false },
+      { ...hofMon('Pikachu'), fainted: true, moves: [85] })).toBe(false);
+    expect(earnedFor({ ...electrode, moves: [730] })).toBe(false);
+    expect(earnedFor({ ...electrode, moves: undefined })).toBe(false);
+    expect(earnedFor({ ...electrode, fainted: undefined })).toBe(false);
+  });
+
   it('awards Fear Me for two recorded Intimidate users on the same six-Pok?mon team', () => {
     const growlithe = { ...hofMon('Growlithe'), ability: 'Intimidate' };
     const shinx = { ...hofMon('Shinx'), ability: 'Intimidate' };
