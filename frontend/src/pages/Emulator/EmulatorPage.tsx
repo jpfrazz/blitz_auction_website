@@ -1035,6 +1035,8 @@ const EmulatorPage: React.FC = () => {
   // Ready to Race state
   const [readyPlayers, setReadyPlayers] = useState<Set<string>>(new Set());
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [raceStartDeadline, setRaceStartDeadline] = useState<number | null>(null);
+  const [raceReadinessLoaded, setRaceReadinessLoaded] = useState(false);
   const readyRaceButtonRef = useRef<HTMLButtonElement>(null);
   const [readyRaceTipHover, setReadyRaceTipHover] = useState(false);
   const [raceStarted, setRaceStarted] = useState(false);
@@ -1376,6 +1378,12 @@ const EmulatorPage: React.FC = () => {
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const wsUrl = `${protocol}://${window.location.host}/api/ws/${draftId}`;
+    setReadyPlayers(new Set());
+    setRaceStarted(false);
+    setRaceStartDeadline(null);
+    setCountdown(null);
+    setRaceReadinessLoaded(false);
+    reconnectCountRef.current = 0;
     const maxReconnectAttempts = 5;
     const baseReconnectInterval = 1000;
 
@@ -1385,6 +1393,7 @@ const EmulatorPage: React.FC = () => {
 
       ws.onopen = () => {
         reconnectCountRef.current = 0;
+        ws.send(JSON.stringify({ type: 'GetRaceReadiness' }));
         // Tell the server this socket is a live player so the lobby knows we're
         // here. Re-sent on every reconnect so a drop-and-rejoin registers again.
         const uid = currentUserIdRef.current;
@@ -1394,6 +1403,7 @@ const EmulatorPage: React.FC = () => {
       }
 
       ws.onmessage = (event) => {
+        if (wsRef.current !== ws) return;
         try {
           const msg = JSON.parse(event.data as string);
           if (msg.type === 'PresenceSnapshot') {
@@ -1541,22 +1551,17 @@ const EmulatorPage: React.FC = () => {
               return { ...prev, teams: updatedTeams };
             });
           }
-          // Ready to Race
-          if (msg.type === 'ReadyToRace') {
-            const { user_id } = msg.data as { user_id: string };
-            setReadyPlayers(prev => {
-              const next = new Set(prev);
-              next.add(user_id);
-              return next;
-            });
-          }
-          if (msg.type === 'ReadyToRaceCancelled') {
-            const { user_id } = msg.data as { user_id: string };
-            setReadyPlayers(prev => {
-              const next = new Set(prev);
-              next.delete(user_id);
-              return next;
-            });
+          if (msg.type === 'RaceReadiness') {
+            const { ready_user_ids, milliseconds_until_start } = msg.data as {
+              ready_user_ids: string[];
+              milliseconds_until_start: number | null;
+            };
+            setReadyPlayers(new Set(ready_user_ids));
+            setRaceReadinessLoaded(true);
+            if (milliseconds_until_start !== null) {
+              setRaceStarted(true);
+              setRaceStartDeadline(performance.now() + milliseconds_until_start);
+            }
           }
         } catch {
           // ignore parse errors
@@ -1564,8 +1569,9 @@ const EmulatorPage: React.FC = () => {
       };
 
       // reconnect if ws is disconnected unintentionally
-      ws.onclose = (event) => {
-        if (event.wasClean) return;
+      ws.onclose = () => {
+        if (wsRef.current !== ws) return;
+        setRaceReadinessLoaded(false);
 
         if (reconnectCountRef.current < maxReconnectAttempts) {
           const delay = baseReconnectInterval * Math.pow(2, reconnectCountRef.current);
@@ -3201,50 +3207,32 @@ const EmulatorPage: React.FC = () => {
 
   // ── Ready to Race ──────────────────────────────────────────────────────────
   const handleToggleReady = useCallback(() => {
-    if (!currentUserId || !currentUsername) return;
-    const isReady = readyPlayers.has(currentUserId);
+    if (!currentUserId || !raceReadinessLoaded || raceStarted) return;
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
 
-    if (isReady) {
-      ws.send(JSON.stringify({ type: 'ReadyToRaceCancelled', data: { user_id: currentUserId } }));
-      setReadyPlayers(prev => {
-        const next = new Set(prev);
-        next.delete(currentUserId);
-        return next;
-      });
-    } else {
-      ws.send(JSON.stringify({ type: 'ReadyToRace', data: { user_id: currentUserId, user_name: currentUsername } }));
-      setReadyPlayers(prev => {
-        const next = new Set(prev);
-        next.add(currentUserId);
-        return next;
-      });
-    }
-  }, [currentUserId, currentUsername, readyPlayers]);
+    const type = readyPlayers.has(currentUserId) ? 'ReadyToRaceCancelled' : 'ReadyToRace';
+    ws.send(JSON.stringify({ type }));
+  }, [currentUserId, raceReadinessLoaded, raceStarted, readyPlayers]);
 
-  // Countdown timer
   useEffect(() => {
-    if (countdown === null || countdown <= 0) return;
-    const timer = setTimeout(() => {
-      if (countdown <= 1) {
-        setCountdown(0);
-      } else {
-        setCountdown(countdown - 1);
+    if (raceStartDeadline === null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const remaining = raceStartDeadline - performance.now();
+      if (remaining <= -1000) {
+        setCountdown(null);
+        setReadyPlayers(new Set());
+        return;
       }
-    }, 1000);
+      const seconds = Math.max(0, Math.ceil(remaining / 1000));
+      setCountdown(seconds);
+      const nextChange = seconds > 0 ? remaining - (seconds - 1) * 1000 : remaining + 1000;
+      timer = setTimeout(tick, Math.max(1, nextChange));
+    };
+    tick();
     return () => clearTimeout(timer);
-  }, [countdown]);
-
-  // Clear "Go!" after 1 second
-  useEffect(() => {
-    if (countdown !== 0) return;
-    const timer = setTimeout(() => {
-      setCountdown(null);
-      setReadyPlayers(new Set());
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [countdown]);
+  }, [raceStartDeadline]);
 
   useEffect(() => {
     if (!romUrl) {
@@ -3283,7 +3271,7 @@ const EmulatorPage: React.FC = () => {
   }, [romUrl, draftId]);
 
   // ── Other-player sidebar ─────────────────────────────────────────────────
-  // Full sorted list for readiness check (no cap)
+  // Full sorted list for the player sidebar.
   const allPlayerEntries = Object.entries(otherSaves)
     .sort(([, a], [, b]) => {
       const badgesA = a.save?.badge_count ?? 0;
@@ -3308,25 +3296,6 @@ const EmulatorPage: React.FC = () => {
   const anyPlayerHasBadge =
     (mySaveData?.badge_count ?? 0) >= 1 ||
     allPlayerEntries.some(([, { save }]) => (save?.badge_count ?? 0) >= 1);
-
-  // Once the race has started (any player has a badge), clear every "ready"
-  // state so nobody stays highlighted green in the sidebar for the whole run.
-  useEffect(() => {
-    if (anyPlayerHasBadge && readyPlayers.size > 0) {
-      setReadyPlayers(new Set());
-    }
-  }, [anyPlayerHasBadge, readyPlayers]);
-
-  // Start countdown when all players are ready
-  useEffect(() => {
-    if (countdown !== null) return;
-    if (allPlayerEntries.length === 0) return;
-    const allReady = allPlayerEntries.every(([uid]) => readyPlayers.has(uid));
-    if (allReady && allPlayerEntries.length > 1) {
-      setCountdown(10);
-      setRaceStarted(true);
-    }
-  }, [readyPlayers, allPlayerEntries, countdown]);
 
   // Sorting helper: Active -> Boxed -> Fainted (at end)
   const sortPokemon = useCallback((uid: string, mons: any[]) => {
@@ -3793,6 +3762,7 @@ const EmulatorPage: React.FC = () => {
                         <button
                           ref={readyRaceButtonRef}
                           className={`ready-race-button ${readyPlayers.has(currentUserId ?? '') ? 'ready' : ''}`}
+                          disabled={!currentUserId || !raceReadinessLoaded}
                           onClick={handleToggleReady}
                           onMouseEnter={() => setReadyRaceTipHover(true)}
                           onMouseLeave={() => setReadyRaceTipHover(false)}
@@ -3947,7 +3917,7 @@ const EmulatorPage: React.FC = () => {
                                   mapName={isCurrentUser ? undefined : mapName}
                                   inBattle={isCurrentUser ? myInBattle : !!inBattle}
                                   enemyParty={isCurrentUser ? myEnemyParty : enemyParty}
-                                  isReady={readyPlayers.has(uid)}
+                                  isReady={!anyPlayerHasBadge && readyPlayers.has(uid)}
                                   sortPokemon={sortPokemon}
                                   isMonFainted={isMonFainted}
                                   isPlayerDisconnected={isPlayerDisconnected}

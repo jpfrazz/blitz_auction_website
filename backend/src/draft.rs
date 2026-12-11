@@ -45,8 +45,84 @@ pub struct Draft {
     /// spectators, unlike the spectator roster below (teams moved out of a
     /// player slot while the draft is pending).
     pub spectator_count: Arc<AtomicUsize>,
+    race_readiness: std::sync::Mutex<RaceReadiness>,
     pub created_at: chrono::DateTime<Utc>,
     actor_sender: mpsc::Sender<DraftCommand>,
+}
+
+#[derive(Debug, Default)]
+struct RaceReadiness {
+    ready_players: HashSet<String>,
+    starts_at: Option<Instant>,
+}
+
+impl RaceReadiness {
+    fn snapshot(&self) -> ServerMessage {
+        let ready_user_ids = if self.starts_at.is_some_and(|start| start <= Instant::now()) {
+            Vec::new()
+        } else {
+            self.ready_players.iter().cloned().collect()
+        };
+        ServerMessage::RaceReadiness {
+            ready_user_ids,
+            milliseconds_until_start: self.starts_at.map(|start| {
+                let now = Instant::now();
+                if start >= now {
+                    start.duration_since(now).as_millis() as i64
+                } else {
+                    -(now.duration_since(start).as_millis() as i64)
+                }
+            }),
+        }
+    }
+
+    fn set_ready(&mut self, roster: &HashSet<String>, user_id: &str, ready: bool) -> bool {
+        if self.starts_at.is_some() || !roster.contains(user_id) {
+            return false;
+        }
+        let changed = if ready {
+            self.ready_players.insert(user_id.to_string())
+        } else {
+            self.ready_players.remove(user_id)
+        };
+        if roster.len() > 1 && roster.is_subset(&self.ready_players) {
+            self.starts_at = Some(Instant::now() + Duration::from_secs(10));
+            return true;
+        }
+        changed
+    }
+}
+
+#[cfg(test)]
+mod race_readiness_tests {
+    use super::*;
+
+    #[test]
+    fn readiness_requires_the_roster_and_locks_at_countdown() {
+        let roster = HashSet::from(["alice".to_string(), "bob".to_string()]);
+        let mut race = RaceReadiness::default();
+
+        assert!(!race.set_ready(&roster, "spectator", true));
+        assert!(race.set_ready(&roster, "alice", true));
+        assert!(race.set_ready(&roster, "alice", false));
+        assert!(race.set_ready(&roster, "bob", true));
+        assert!(race.starts_at.is_none());
+        assert!(race.set_ready(&roster, "alice", true));
+        assert!(!race.set_ready(&roster, "bob", false));
+
+        let ServerMessage::RaceReadiness { ready_user_ids, milliseconds_until_start } = race.snapshot() else {
+            panic!("expected a readiness snapshot");
+        };
+        assert_eq!(ready_user_ids.len(), 2);
+        assert!(milliseconds_until_start.is_some_and(|remaining| remaining > 0 && remaining <= 10_000));
+
+        race.starts_at = Some(Instant::now() - Duration::from_secs(2));
+        let ServerMessage::RaceReadiness { ready_user_ids, milliseconds_until_start } = race.snapshot() else {
+            panic!("expected a readiness snapshot");
+        };
+        assert!(ready_user_ids.is_empty());
+        assert!(milliseconds_until_start.is_some_and(|remaining| remaining <= -2000));
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -762,6 +838,7 @@ impl Draft {
             broadcast_tx,
             actor_sender,
             presence: Arc::new(DashMap::new()),
+            race_readiness: std::sync::Mutex::new(RaceReadiness::default()),
             spectator_presence: Arc::new(DashMap::new()),
             spectator_count: Arc::new(AtomicUsize::new(0)),
             created_at,
@@ -1046,6 +1123,24 @@ impl Draft {
                 format!("failed to wait for actor response, {}", e),
             )
         })?
+    }
+
+    pub fn race_readiness_snapshot(&self) -> ServerMessage {
+        self.race_readiness.lock().unwrap().snapshot()
+    }
+
+    pub async fn set_race_ready(&self, user_id: &str, ready: bool) {
+        let Ok(draft) = self.get(Some(user_id.to_string())).await else {
+            return;
+        };
+        if draft.draft_state != DraftState::COMPLETED {
+            return;
+        }
+        let roster = draft.teams.into_iter().map(|team| team.user_id).collect();
+        let mut race = self.race_readiness.lock().unwrap();
+        if race.set_ready(&roster, user_id, ready) {
+            let _ = self.broadcast_tx.send(race.snapshot());
+        }
     }
 
     pub async fn get(&self, viewer_id: Option<String>) -> Result<DraftResponse, AppError> {

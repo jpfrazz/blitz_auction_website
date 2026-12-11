@@ -369,12 +369,9 @@ pub enum ServerMessage {
         pokedex_id: u32,
         form: Option<String>,
     },
-    ReadyToRace {
-        user_id: String,
-        user_name: String,
-    },
-    ReadyToRaceCancelled {
-        user_id: String,
+    RaceReadiness {
+        ready_user_ids: Vec<String>,
+        milliseconds_until_start: Option<i64>,
     },
     /// Snapshot of the player emulator connections currently online for this
     /// draft, sent once when a WebSocket first connects so a freshly loaded

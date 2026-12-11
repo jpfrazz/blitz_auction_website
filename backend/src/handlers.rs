@@ -5996,7 +5996,12 @@ async fn handle_websocket(
 
     loop {
         tokio::select! {
-            Ok(msg) = rx.recv() => {
+            event = rx.recv() => {
+                let msg = match event {
+                    Ok(msg) => msg,
+                    Err(broadcast::error::RecvError::Lagged(_)) => draft.race_readiness_snapshot(),
+                    Err(broadcast::error::RecvError::Closed) => break,
+                };
                 // DraftUpdate snapshots are scoped per viewer so a player's own
                 // hidden booster pick/ban can be shown immediately without
                 // leaking it to other sockets.
@@ -6005,6 +6010,7 @@ async fn handle_websocket(
                         Ok(scoped) => ServerMessage::DraftUpdate(scoped),
                         Err(_) => ServerMessage::DraftUpdate(original),
                     },
+                    ServerMessage::RaceReadiness { .. } => draft.race_readiness_snapshot(),
                     other => other,
                 };
                 match serde_json::to_string(&outgoing) {
@@ -6086,26 +6092,16 @@ async fn handle_websocket(
                                     }
                                 }
                             }
-                            if msg_type == "ReadyToRace" {
-                                if let Some(data) = client_msg.get("data") {
-                                    if let (Some(user_id), Some(user_name)) = (
-                                        data.get("user_id").and_then(|v| v.as_str()),
-                                        data.get("user_name").and_then(|v| v.as_str())
-                                    ) {
-                                        let _ = tx.send(ServerMessage::ReadyToRace {
-                                            user_id: user_id.to_string(),
-                                            user_name: user_name.to_string(),
-                                        });
+                            if msg_type == "GetRaceReadiness" {
+                                if let Ok(json_text) = serde_json::to_string(&draft.race_readiness_snapshot()) {
+                                    if socket.send(Message::Text(json_text.into())).await.is_err() {
+                                        break;
                                     }
                                 }
                             }
-                            if msg_type == "ReadyToRaceCancelled" {
-                                if let Some(data) = client_msg.get("data") {
-                                    if let Some(user_id) = data.get("user_id").and_then(|v| v.as_str()) {
-                                        let _ = tx.send(ServerMessage::ReadyToRaceCancelled {
-                                            user_id: user_id.to_string(),
-                                        });
-                                    }
+                            if matches!(msg_type, "ReadyToRace" | "ReadyToRaceCancelled") {
+                                if let Some(user_id) = viewer_id.as_deref() {
+                                    draft.set_race_ready(user_id, msg_type == "ReadyToRace").await;
                                 }
                             }
                         }
