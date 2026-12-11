@@ -5,11 +5,11 @@
         min-width: 940px;
     }
 
-    // "Sales" and "Picks" no longer need room for "Total", so keep these
-    // columns from taking back the reclaimed width when the table expands.
-    // Keep the compact Wins/Win % columns narrow for the same reason.
+    // Keep the count and win columns compact.
     table th:nth-child(6),
     table td:nth-child(6),
+    table th:nth-child(8),
+    table td:nth-child(8),
     table th:nth-child(9),
     table td:nth-child(9),
     table th:nth-child(11),
@@ -19,11 +19,16 @@
         width: 5rem;
     }
 
-    // The long "AVG 1v1 PICK" header leaves the short numeric cells looking
-    // roomy, so tighten only this column's right padding.
+    table th:nth-child(7),
+    table th:nth-child(8),
+    table th:nth-child(9) {
+        white-space: normal;
+    }
+
     table th:nth-child(7),
     table td:nth-child(7) {
-        padding-right: 0.2rem;
+        width: 5rem;
+        padding-inline: 0.2rem;
     }
 
     .pokemon-stats-controls {
@@ -39,7 +44,7 @@
         background-color: rgba(255, 255, 255, 0.03);
     }
 
-    table tbody tr:hover td:not(:nth-child(1)):not(:nth-child(5)):not(:nth-child(8)) {
+    table tbody tr:hover td:not(:nth-child(1)):not(:nth-child(5)) {
         background-color: color-mix(in srgb, var(--eb-primary) 18%, transparent);
         transition: background-color 0.1s ease;
     }

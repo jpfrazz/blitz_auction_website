@@ -155,3 +155,18 @@ export function buildBoosterPickStats(
   });
   return stats;
 }
+
+/** Convert draft-wide order to the pick/ban sequence within a pack. */
+export function boosterPackHistorySlot(auction: StatsAuction, players: 3 | 4): number | null {
+  if (auction.action === 'LEFTOVER') return 8 + players + 1;
+  const { draft_order: order, action } = auction;
+  if (action === 'BAN' && order < 0) {
+    const round = Math.ceil(-order / players);
+    return round <= players ? round * 2 : null;
+  }
+  if (action === 'PICK' && order > 0) {
+    const round = Math.ceil(order / players);
+    return round <= 8 ? round + Math.min(round - 1, players) : null;
+  }
+  return null;
+}

@@ -1,5 +1,6 @@
 import {
   averagePickNumber,
+  boosterPackHistorySlot,
   boosterPickSlot,
   buildBoosterPickMap,
   buildBoosterPickStats,
@@ -111,4 +112,18 @@ describe('booster average pick tracking', () => {
       movement: -6,
     });
   });
+});
+
+test.each([
+  [3, 11, 12],
+  [4, 12, 13],
+] as const)('maps %i-player booster outcomes to pack slots', (players, lastPick, unpicked) => {
+  expect(boosterPackHistorySlot(boosterAuction('draft', 'PICK', players), players)).toBe(1);
+  expect(boosterPackHistorySlot(boosterAuction('draft', 'BAN', -players), players)).toBe(2);
+  expect(boosterPackHistorySlot(boosterAuction('draft', 'PICK', players + 1), players)).toBe(3);
+  expect(boosterPackHistorySlot(boosterAuction('draft', 'BAN', -(players * players)), players)).toBe(players * 2);
+  expect(boosterPackHistorySlot(boosterAuction('draft', 'PICK', players * 8), players)).toBe(lastPick);
+  for (const order of [players * 8 + 1, players * 8 + 5]) {
+    expect(boosterPackHistorySlot(boosterAuction('draft', 'LEFTOVER', order), players)).toBe(unpicked);
+  }
 });

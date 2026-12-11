@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { StatsPageResponse } from '../../types';
 import { casualOneVOneDraftIds, isOneVOneBan, oneVOneLeftoverOrders, oneVOnePickSlot } from './oneVOneHistory';
+import { boosterPackHistorySlot, casualBoosterDraftIds } from './boosterHistory';
 import { resolvePokemonIdentity } from '../../shared/utils/pokemonIdentity';
 import {
   BAN_COLOR,
@@ -74,15 +75,17 @@ interface PokemonHistoryChartProps {
   pokemonName: string;
   stats: StatsPageResponse;
   cutoffDate?: string;
+  boosterPlayers?: 3 | 4;
 }
 
-// Tracks the pick/ban slot of a pokemon across every played 1v1 draft.
-// Mirrors the Sale History chart formatting, including its tooltip layout.
-const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokemonKey, stats, cutoffDate }) => {
+const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokemonKey, stats, cutoffDate, boosterPlayers }) => {
+  const unpickedSlot = boosterPlayers ? 9 + boosterPlayers : 29;
   const chartData = useMemo(() => {
     const cutoff = cutoffDate ? new Date(cutoffDate).getTime() : 0;
     const leftoverOrders = oneVOneLeftoverOrders(stats.auctions ?? []);
-    const casualDrafts = casualOneVOneDraftIds(stats.auctions ?? []);
+    const casualDrafts = boosterPlayers
+      ? casualBoosterDraftIds(stats.auctions ?? [], stats.teams ?? [])
+      : casualOneVOneDraftIds(stats.auctions ?? []);
 
     // Map of players for easy name lookup
     const playersMap = new Map<string, string>();
@@ -92,16 +95,18 @@ const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokem
       }
     });
 
-    // Only 1v1 drafts that were actually played (produced a save) count.
-    const played1v1DraftIds = new Set<string>();
+    const playedDraftIds = new Set<string>();
+    const teamCounts = new Map<string, number>();
     (stats.teams ?? []).forEach(t => {
-      if (t.has_save && !casualDrafts.has(t.draft_id)) played1v1DraftIds.add(t.draft_id);
+      teamCounts.set(t.draft_id, (teamCounts.get(t.draft_id) ?? 0) + 1);
+      if (t.has_save && !casualDrafts.has(t.draft_id)) playedDraftIds.add(t.draft_id);
     });
 
     const events = (stats.auctions ?? [])
       .filter(a => {
-        if (a.draft_type !== '1v1') return false;
-        if (!played1v1DraftIds.has(a.draft_id)) return false;
+        if (a.draft_type !== (boosterPlayers ? 'booster' : '1v1')) return false;
+        if (!playedDraftIds.has(a.draft_id)) return false;
+        if (boosterPlayers && teamCounts.get(a.draft_id) !== boosterPlayers) return false;
         if (resolvePokemonIdentity(a.name, a.form || '').key !== pokemonKey) return false;
         if (cutoff > 0) {
           const ts = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -110,14 +115,16 @@ const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokem
         return true;
       })
       .map(a => {
-        const pickNumber = oneVOnePickSlot(a, leftoverOrders);
+        const pickNumber = boosterPlayers
+          ? boosterPackHistorySlot(a, boosterPlayers)
+          : a.action === 'LEFTOVER' ? 29 : oneVOnePickSlot(a, leftoverOrders);
 
         const actorKey = a.winning_user_id || '';
         const actorName = actorKey ? playersMap.get(actorKey) || null : null;
 
         return {
           pickNumber,
-          isBan: isOneVOneBan(a, pickNumber),
+          isBan: boosterPlayers ? a.action !== 'PICK' : isOneVOneBan(a, pickNumber),
           date: a.created_at ? new Date(a.created_at).getTime() : 0,
           formattedDate: a.created_at ? new Date(a.created_at).toLocaleDateString() : 'Unknown',
           draftId: a.draft_id,
@@ -130,8 +137,7 @@ const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokem
 
     if (events.length === 0) return null;
 
-    // Bans / 29s are real 1v1 outcomes, so they count toward the outlier
-    // fences and can be flagged as outliers themselves.
+    // Include bans and unpicked outcomes when calculating the outlier bounds.
     const picksForBounds = events.map(e => e.pickNumber as number);
     let lowerBound: number | null = null;
     let upperBound: number | null = null;
@@ -168,14 +174,16 @@ const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokem
     if (xAxisTicks.length === 0 && data.length > 0) xAxisTicks.push(1);
 
     return { data, lowerBound, upperBound, xAxisTicks };
-  }, [pokemonKey, stats, cutoffDate]);
+  }, [pokemonKey, stats, cutoffDate, boosterPlayers, unpickedSlot]);
 
-  if (!chartData || chartData.data.length === 0) return null;
+  if (!chartData) return <p>No pick history available.</p>;
 
   const { data, lowerBound, upperBound, xAxisTicks } = chartData;
-  const maxSlot = Math.max(29, ...data.map((point) => point.pickNumber));
-  const yMax = Math.ceil((maxSlot - 1) / 4) * 4 + 1;
-  const yTicks = Array.from({ length: (yMax - 1) / 4 + 1 }, (_, index) => 1 + index * 4);
+  const maxSlot = Math.max(unpickedSlot, ...data.map(point => point.pickNumber));
+  const tickStep = boosterPlayers ? 2 : 4;
+  const yMax = boosterPlayers ? maxSlot : Math.ceil((maxSlot - 1) / tickStep) * tickStep + 1;
+  const yTicks = Array.from({ length: Math.floor((yMax - 1) / tickStep) + 1 }, (_, index) => 1 + index * tickStep);
+  if (yTicks[yTicks.length - 1] !== yMax) yTicks.push(yMax);
 
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -208,7 +216,7 @@ const PokemonPickHistoryChartBody: React.FC<PokemonHistoryChartProps> = ({ pokem
           strokeWidth={0}
           dot={(props: any) => {
             const { cx, cy, payload } = props;
-            const fill = getPickHistoryDotColor(Boolean(payload.isBan), Boolean(payload.isOutlier));
+            const fill = getPickHistoryDotColor(Boolean(payload.isBan), Boolean(payload.isOutlier && !(boosterPlayers && payload.isBan)));
             return (
               <circle key={`dot-${payload.pointNumber}`} cx={cx} cy={cy} r={4} fill={fill} stroke="none" />
             );

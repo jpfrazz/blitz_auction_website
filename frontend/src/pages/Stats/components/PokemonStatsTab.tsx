@@ -6,13 +6,13 @@ import { TbSettings, TbRefresh } from 'react-icons/tb';
 import '../Stats.scss';
 import './PokemonStatsTab.scss';
 import { casualOneVOneDraftIds, oneVOneLeftoverOrders, oneVOnePickSlot } from '../oneVOneHistory';
-import { casualBoosterDraftIds } from '../boosterHistory';
+import { buildBoosterPickMap, casualBoosterDraftIds } from '../boosterHistory';
 import { resolvePokemonIdentity } from '../../../shared/utils/pokemonIdentity';
 import { buildRunStatLineage } from '../../../utils/runStatLineage';
 import { computeAverageKosByPokemonKey, computeWinOpportunitiesByPokemonKey, computeWinningPicksByPokemonKey } from '../costBreakdownKos';
 import { reportRankingSnapshot } from '../../../shared/api/updates';
 
-type SortKey = 'rank' | 'name' | 'avgWinningBid' | 'minBid' | 'maxBid' | 'priceVariance' | 'bidsWon' | 'recentMovement' | 'priceMovement' | 'avgOneVOnePick' | 'total1v1Picks' | 'pickMovement' | 'avgKOs' | 'wins' | 'winPercentage';
+type SortKey = 'rank' | 'name' | 'avgWinningBid' | 'minBid' | 'maxBid' | 'priceVariance' | 'bidsWon' | 'recentMovement' | 'priceMovement' | 'avgOneVOnePick' | 'total1v1Picks' | 'totalBoosterPicks' | 'avgKOs' | 'wins' | 'winPercentage';
 
 interface PokemonAggregate {
   key: string;
@@ -29,7 +29,7 @@ interface PokemonAggregate {
   priceMovement: number;
   avgOneVOnePick: number | null;
   total1v1Picks: number;
-  pickMovement: number;
+  totalBoosterPicks: number;
   avgKOs: number | null;
   wins: number;
   winPercentage: number | null;
@@ -65,21 +65,21 @@ const excludedPokemonNames = new Set([
 function buildOneVOnePickMap(
   auctions: StatsAuction[] | undefined,
   playedDraftIds: Set<string>,
-  excludeDraftIds: Set<string>,
-): Map<string, number[]> {
-  const map = new Map<string, number[]>();
+): Map<string, { slots: number[]; picks: number }> {
+  const map = new Map<string, { slots: number[]; picks: number }>();
   const leftoverOrders = oneVOneLeftoverOrders(auctions ?? []);
   (auctions ?? []).forEach((a) => {
     if (a.draft_type !== '1v1') return;
     if (!playedDraftIds.has(a.draft_id)) return;
-    if (excludeDraftIds.has(a.draft_id)) return;
 
     const slot = oneVOnePickSlot(a, leftoverOrders);
     if (slot === null) return;
 
     const { key } = resolvePokemonIdentity(a.name, a.form || '');
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(slot);
+    const history = map.get(key) ?? { slots: [], picks: 0 };
+    history.slots.push(slot);
+    if (a.action === 'PICK') history.picks += 1;
+    map.set(key, history);
   });
   return map;
 }
@@ -274,41 +274,16 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
   }, [stats?.teams, casual1v1DraftIds]);
 
   const oneVOnePickMap = useMemo(
-    () => buildOneVOnePickMap(stats?.auctions, played1v1DraftIds, new Set()),
+    () => buildOneVOnePickMap(stats?.auctions, played1v1DraftIds),
     [stats?.auctions, played1v1DraftIds],
   );
 
-  // Newest-first timeline of the played 1v1 drafts, for picking out the ones
-  // that fall inside the lookback window.
-  const oneVOneDraftTimeline = useMemo(() => {
-    const tsMap = new Map<string, number>();
-    (stats?.auctions ?? []).forEach((a) => {
-      if (a.draft_type !== '1v1') return;
-      if (!played1v1DraftIds.has(a.draft_id)) return;
-      const ts = a.created_at ? new Date(a.created_at).getTime() : 0;
-      const prev = tsMap.get(a.draft_id) ?? 0;
-      if (ts > prev) tsMap.set(a.draft_id, ts);
-    });
-    return Array.from(tsMap.entries())
-      .map(([id, ts]) => ({ id, ts }))
-      .sort((x, y) => y.ts - x.ts);
-  }, [stats?.auctions, played1v1DraftIds]);
-
-  const recent1v1DraftIds = useMemo(() => {
-    const depth = Math.max(0, parseInt(lookbackWindow) || 0);
-    const recent = new Set<string>();
-    for (let i = 0; i < depth && i < oneVOneDraftTimeline.length; i++) {
-      recent.add(oneVOneDraftTimeline[i].id);
-    }
-    return recent;
-  }, [oneVOneDraftTimeline, lookbackWindow]);
-
-  // Pick slots excluding the drafts inside the lookback window, used as the
-  // baseline for the "Pick +/-" movement column.
-  const oneVOneHistoricPickMap = useMemo(
-    () => buildOneVOnePickMap(stats?.auctions, played1v1DraftIds, recent1v1DraftIds),
-    [stats?.auctions, played1v1DraftIds, recent1v1DraftIds],
-  );
+  const boosterPickMap = useMemo(() => {
+    const played = new Set((stats?.teams ?? [])
+      .filter(team => team.has_save && !casualBoosterIds.has(team.draft_id))
+      .map(team => team.draft_id));
+    return buildBoosterPickMap(stats?.auctions, played);
+  }, [stats?.auctions, stats?.teams, casualBoosterIds]);
 
   const typeLookup = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -530,19 +505,11 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
 
       const priceVariance = max - min;
 
-      const picks = oneVOnePickMap.get(entry.key) || [];
+      const oneVOneHistory = oneVOnePickMap.get(entry.key);
+      const picks = oneVOneHistory?.slots ?? [];
       const avgOneVOnePick = picks.length > 0
         ? picks.reduce((acc, p) => acc + p, 0) / picks.length
         : null;
-
-      const historicPicks = oneVOneHistoricPickMap.get(entry.key) || [];
-      const historicAvgPick = historicPicks.length > 0
-        ? historicPicks.reduce((acc, p) => acc + p, 0) / historicPicks.length
-        : null;
-
-      const pickMovement = avgOneVOnePick !== null && historicAvgPick !== null
-        ? avgOneVOnePick - historicAvgPick
-        : 0;
 
       const wins = winsByKey.get(entry.key) ?? 0;
       const winOpportunities = winOpportunitiesByKey.get(entry.key) ?? 0;
@@ -561,8 +528,8 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
         recentMovement: 0,
         priceMovement: 0,
         avgOneVOnePick,
-        total1v1Picks: picks.length,
-        pickMovement,
+        total1v1Picks: oneVOneHistory?.picks ?? 0,
+        totalBoosterPicks: boosterPickMap.get(entry.key)?.length ?? 0,
         avgKOs: avgKOsByKey.get(entry.key) ?? null,
         wins,
         winPercentage: winOpportunities > 0 ? wins / winOpportunities : null,
@@ -589,7 +556,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
       p.priceMovement = histData ? p.avgWinningBid - histData.avg : 0;
     });
     return results;
-  }, [sortedAuctions, stats?.legacy, recentDraftInfo, typeLookup, oneVOnePickMap, oneVOneHistoricPickMap, avgKOsByKey, winsByKey, winOpportunitiesByKey]);
+  }, [sortedAuctions, stats?.legacy, recentDraftInfo, typeLookup, oneVOnePickMap, boosterPickMap, avgKOsByKey, winsByKey, winOpportunitiesByKey]);
 
   // Report the all-time ranking so the backend can detect cost-ranking moves
   // and persist them in the Blitz Updates feed. Filtered/cutoff views are
@@ -836,13 +803,13 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                     Sales {sortConfig.key === 'bidsWon' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
                   <th className="sortable" onClick={() => handleSort('avgOneVOnePick')}>
-                    AVG 1v1 PICK {sortConfig.key === 'avgOneVOnePick' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                  </th>
-                  <th className="sortable" onClick={() => handleSort('pickMovement')}>
-                    Pick +/- {sortConfig.key === 'pickMovement' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    Avg 1v1 Pick {sortConfig.key === 'avgOneVOnePick' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
                   <th className="sortable" onClick={() => handleSort('total1v1Picks')}>
-                    Picks {sortConfig.key === 'total1v1Picks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    1v1 Picks {sortConfig.key === 'total1v1Picks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                  </th>
+                  <th className="sortable" onClick={() => handleSort('totalBoosterPicks')}>
+                    Booster Picks {sortConfig.key === 'totalBoosterPicks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
                   <th className="sortable" onClick={() => handleSort('avgKOs')} title="Average KOs from completed runs that beat Steven or Wally">
                     AVG KOS {sortConfig.key === 'avgKOs' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
@@ -916,18 +883,8 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                     </td>
                     <td>{entry.bidsWon}</td>
                     <td>{entry.avgOneVOnePick !== null ? parseFloat(entry.avgOneVOnePick.toFixed(1)).toLocaleString() : '-'}</td>
-                    <td style={{
-                      backgroundColor: entry.pickMovement > 0 ? 'rgba(255, 0, 0, 0.15)' : entry.pickMovement < 0 ? 'rgba(0, 255, 0, 0.15)' : 'rgba(79, 195, 247, 0.15)',
-                      fontWeight: entry.pickMovement !== 0 ? 'bold' : 'normal',
-                      color: entry.pickMovement > 0 ? '#f44336' : entry.pickMovement < 0 ? '#4caf50' : '#4fc3f7'
-                    }}>
-                      {entry.pickMovement > 0
-                        ? `↑ ${entry.pickMovement.toFixed(1)}`
-                        : entry.pickMovement < 0
-                          ? `↓ ${Math.abs(entry.pickMovement).toFixed(1)}`
-                          : '-'}
-                    </td>
                     <td>{entry.total1v1Picks}</td>
+                    <td>{entry.totalBoosterPicks}</td>
                     <td>{entry.avgKOs !== null ? parseFloat(entry.avgKOs.toFixed(1)).toLocaleString() : '-'}</td>
                     <td>{entry.wins}</td>
                     <td>{entry.winPercentage !== null ? `${(entry.winPercentage * 100).toFixed(1)}%` : '-'}</td>
@@ -955,7 +912,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                 })}
                 {filteredPokemonSummary.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="empty-cell">No pokemon stats available.</td>
+                    <td colSpan={12} className="empty-cell">No pokemon stats available.</td>
                   </tr>
                 )}
               </tbody>
