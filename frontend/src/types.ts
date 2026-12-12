@@ -404,6 +404,8 @@ export interface MatchHistoryTeam {
   shared_hoenn_boss_wins?: boolean;
   /** Another player recorded a champion finish 1–59 seconds after this player. */
   close_champion_finish?: boolean;
+  /** Another Hall of Fame finisher defeated the alternate boss in all five slots. */
+  opposite_hall_of_fame_lineup?: boolean;
   /** Returned rentals plus any still held at the final save. */
   rental_stats?: RentalStat[] | null;
   updated_at: string;

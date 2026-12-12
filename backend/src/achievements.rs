@@ -66,6 +66,7 @@ pub(crate) const VALID_ACHIEVEMENT_IDS: &[&str] = &[
     "vanilla-gamer",
     "we-saved-hoenn",
     "narrow-victory",
+    "polar-opposites",
     "loyal-customer",
     "copycat",
     "hat-trick",

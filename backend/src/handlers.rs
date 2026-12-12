@@ -177,6 +177,7 @@ pub struct MatchHistoryTeam {
     pub run_stats: Vec<RunMonStat>,
     pub shared_hoenn_boss_wins: bool,
     pub close_champion_finish: bool,
+    pub opposite_hall_of_fame_lineup: bool,
     /// Returned rentals, plus any still in the party/PC at the last save.
     pub rental_stats: Vec<RentalStat>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -1300,6 +1301,72 @@ async fn linked_account_ids(state: &ServerState, user_id: &str) -> Result<Vec<St
     Ok(account_ids)
 }
 
+// The two bosses that can appear in each Elite Four slot and the Champion slot.
+const POLAR_BOSS_PAIRS: [(i32, i32); 5] =
+    [(261, 807), (262, 810), (263, 806), (264, 811), (804, 656)];
+
+#[derive(sqlx::FromRow)]
+struct HallOfFameBossLineup {
+    team_id: i64,
+    draft_id: Uuid,
+    player_id: String,
+    defeated: Vec<i32>,
+}
+
+fn has_opposite_lineup(own: &HallOfFameBossLineup, other: &HallOfFameBossLineup) -> bool {
+    own.player_id != other.player_id
+        && own.draft_id == other.draft_id
+        && POLAR_BOSS_PAIRS.iter().all(|(left, right)| {
+            matches!(
+                (
+                    own.defeated.contains(left),
+                    own.defeated.contains(right),
+                    other.defeated.contains(left),
+                    other.defeated.contains(right),
+                ),
+                (true, false, false, true) | (false, true, true, false)
+            )
+        })
+}
+
+#[cfg(test)]
+mod polar_opposites_tests {
+    use super::*;
+
+    #[test]
+    fn requires_distinct_players_in_one_draft_and_opposite_bosses_in_every_slot() {
+        let own = HallOfFameBossLineup {
+            team_id: 1,
+            draft_id: Uuid::new_v4(),
+            player_id: "own".to_string(),
+            defeated: vec![261, 810, 263, 811, 804],
+        };
+        let mut other = HallOfFameBossLineup {
+            team_id: 2,
+            draft_id: own.draft_id,
+            player_id: "other".to_string(),
+            defeated: vec![807, 262, 806, 264, 656],
+        };
+        assert!(has_opposite_lineup(&own, &other));
+        assert!(has_opposite_lineup(&other, &own));
+
+        other.defeated[4] = 804;
+        assert!(!has_opposite_lineup(&own, &other));
+        other.defeated.pop();
+        assert!(!has_opposite_lineup(&own, &other));
+        other.defeated.push(656);
+        other.defeated.push(261);
+        assert!(!has_opposite_lineup(&own, &other));
+        other.defeated.pop();
+
+        other.player_id = own.player_id.clone();
+        assert!(!has_opposite_lineup(&own, &other));
+        other.player_id = "other".to_string();
+        other.draft_id = Uuid::new_v4();
+        assert!(!has_opposite_lineup(&own, &other));
+    }
+}
+
 #[debug_handler]
 pub async fn get_match_history_by_user_id(
     State(state): State<ServerState>,
@@ -1371,6 +1438,31 @@ pub async fn get_match_history_by_user_id(
     let auctions_by_draft =
         get_user_won_auctions_for_drafts(&state, &draft_ids, &account_ids).await?;
 
+    let boss_ids: Vec<i32> = POLAR_BOSS_PAIRS.iter().flat_map(|&(left, right)| [left, right]).collect();
+    let lineups = sqlx::query_as::<_, HallOfFameBossLineup>(
+        "SELECT t.team_id, t.draft_id,
+                COALESCE(t.user_id, guest.discord_user_id, t.guest_id) AS player_id,
+                ARRAY_AGG(DISTINCT battle.trainer_id) AS defeated
+         FROM teams t
+         JOIN boss_battle_history battle ON battle.team_id = t.team_id AND battle.draft_id = t.draft_id
+         LEFT JOIN guests guest ON guest.user_id = t.guest_id
+         WHERE t.draft_id = ANY($1)
+           AND (t.user_id IS NOT NULL OR t.guest_id IS NOT NULL)
+           AND jsonb_array_length(COALESCE(t.hall_of_fame_team, '[]'::jsonb)) > 0
+           AND NOT battle.is_loss
+           AND battle.trainer_id = ANY($2)
+         GROUP BY t.team_id, t.draft_id, t.user_id, guest.discord_user_id, t.guest_id",
+    )
+    .bind(&draft_ids)
+    .bind(&boss_ids)
+    .fetch_all(&state.db_pool)
+    .await
+    .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let mut lineups_by_draft: HashMap<Uuid, Vec<HallOfFameBossLineup>> = HashMap::new();
+    for lineup in lineups {
+        lineups_by_draft.entry(lineup.draft_id).or_default().push(lineup);
+    }
+
     let mut history: Vec<MatchHistoryTeam> = Vec::with_capacity(team_rows.len());
     for row in team_rows {
         let draft_uuid: Uuid = row
@@ -1390,10 +1482,18 @@ pub async fn get_match_history_by_user_id(
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
         let run_stats = build_run_stats(save_value.clone());
         let rental_stats = build_rental_stats(save_value);
+        let team_id = row
+            .try_get("team_id")
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        let opposite_hall_of_fame_lineup = lineups_by_draft.get(&draft_uuid).is_some_and(|lineups| {
+            lineups.iter().find(|lineup| lineup.team_id == team_id).is_some_and(|own| {
+                lineups.iter().any(|other| has_opposite_lineup(own, other))
+            })
+        });
+
         history.push(MatchHistoryTeam {
-            team_id: row
-                .try_get("team_id")
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
+            team_id,
+            opposite_hall_of_fame_lineup,
             user_id: row
                 .try_get("user_id")
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,

@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(63);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(63);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(63);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(64);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(64);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(64);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -361,6 +361,14 @@ describe('computePlayerAchievements', () => {
       .has('against-all-odds')).toBe(true);
     expect(earnedFor([race([hofMonWithIvs(ivs(5))], { draft_id: 'casual-1v1', draft_type: '1v1' })], true)
       .has('against-all-odds')).toBe(true);
+  });
+
+  it('awards Polar Opposites from a qualifying Hall of Fame matchup', () => {
+    const race = team({ team_id: 1, draft_id: 'opposite-lineups' });
+    expect(earnedIds(baseContext({ matchHistory: [race] }))).not.toContain('polar-opposites');
+    expect(earnedIds(baseContext({
+      matchHistory: [{ ...race, opposite_hall_of_fame_lineup: true }],
+    }))).toContain('polar-opposites');
   });
 
   it('awards Narrow Victory when one of the profile races has a close champion finish', () => {

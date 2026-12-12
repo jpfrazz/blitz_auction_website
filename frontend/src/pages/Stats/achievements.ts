@@ -553,6 +553,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'Traitor.png',
   },
   {
+    id: 'polar-opposites',
+    name: 'Polar Opposites',
+    description: 'Champ a race in which another winning player faced the opposite Elite Four and Champion lineup',
+    icon: 'PolarOpposites.png',
+  },
+  {
     id: 'narrow-victory',
     name: 'Narrow Victory',
     description: 'Champ a race in which another player champed less than 1 minute after you',
@@ -1616,6 +1622,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'around-the-world': wonWithEveryPoolPokemon(ctx),
     traitor: bannedMostDraftedAndBeatGame(ctx),
     'topsy-turvy': beatGameWithOpponentSignature(ctx),
+    'polar-opposites': ctx.matchHistory.some((team) => team.opposite_hall_of_fame_lineup === true),
     'narrow-victory': ctx.matchHistory.some((team) => team.close_champion_finish === true),
     'we-saved-hoenn': ctx.matchHistory.some((team) => team.shared_hoenn_boss_wins === true),
     // Only the eighth gym win is needed; casual runs do not count.
