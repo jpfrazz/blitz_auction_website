@@ -100,22 +100,6 @@ function onMiniIconError(
   }
 }
 
-function getPlacementLabel(placement: number | null, isRanked: boolean): string {
-  if (!isRanked || placement === null) {
-    return 'Normal';
-  }
-
-  const suffix = placement % 10 === 1 && placement % 100 !== 11
-    ? 'st'
-    : placement % 10 === 2 && placement % 100 !== 12
-      ? 'nd'
-      : placement % 10 === 3 && placement % 100 !== 13
-        ? 'rd'
-        : 'th';
-
-  return `Ranked: ${placement}${suffix}`;
-}
-
 function getPlacementClass(placement: number | null, isRanked: boolean): string {
   if (!isRanked || placement === null || placement > 3) {
     return 'normal';
@@ -1639,13 +1623,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                   const isCasual = isCasualTeam(team);
                   const listAuctions = is1v1 || isBooster ? auctions.filter(a => a.action === 'PICK') : auctions;
                   const isRanked = team.pre_match_mmr !== null || team.placement !== null;
-                  const result = is1v1
-                    ? (casual1v1DraftIds.has(team.draft_id) ? 'Casual 1v1' : '1v1')
-                    : isBooster
-                      ? (casualBoosterIds.has(team.draft_id) ? 'Casual Booster' : 'Booster')
-                      : isCasual
-                        ? 'Casual'
-                        : getPlacementLabel(team.placement, isRanked);
+                  const result = is1v1 ? '1v1' : isBooster ? 'Booster' : 'Auction';
                   const resultClass = getPlacementClass(team.placement, isRanked);
                   const isExpanded = expandedTeamId === team.team_id;
                   const battles = bossBattleHistory.get(team.team_id);
