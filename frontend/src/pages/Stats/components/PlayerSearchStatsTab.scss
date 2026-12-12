@@ -167,6 +167,11 @@
         text-align: left;
         color: inherit;
         transition: background-color 0.15s ease;
+
+        .suggestion-player-name {
+            font-size: 1.1rem;
+        }
+
         &:hover {
             background: rgba(255, 255, 255, 0.08);
         }

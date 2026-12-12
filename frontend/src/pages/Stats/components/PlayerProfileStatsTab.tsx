@@ -30,6 +30,7 @@ import {
 import { fetchLeaderboard, fetchSeason2Leaderboard } from '../../../shared/api/users';
 import { fetchPokemonList } from '../../../shared/api/pokemon';
 import {
+  achievementCatalogQueryKey,
   fetchManualAchievements,
   setManualAchievement,
 } from '../../../shared/api/achievements';
@@ -1055,7 +1056,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
   // for achievements that appear after it.
   const lastReportedAchievementsRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!selectedUserId || playerAchievements.length === 0) return;
+    if (!selectedUserId || playerAchievements.length === 0 || !manualAchievementsQuery.isSuccess) return;
 
     const earnedIds = playerAchievements
       .filter((achievement) => achievement.earned)
@@ -1074,10 +1075,11 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
         icon: achievement.icon,
         earned: achievement.earned,
       })),
-    }).catch((error) => {
+    }).then(() => queryClient.invalidateQueries({ queryKey: achievementCatalogQueryKey })).catch((error) => {
+      if (lastReportedAchievementsRef.current === signature) lastReportedAchievementsRef.current = null;
       console.error('[PlayerProfileStatsTab] failed to report achievement snapshot:', error);
     });
-  }, [selectedUserId, selectedPlayer, playerAchievements]);
+  }, [selectedUserId, selectedPlayer, playerAchievements, manualAchievementsQuery.isSuccess, queryClient]);
 
   const handleToggleAchievement = async (achievement: PlayerAchievement) => {
     if (!selectedUserId || achievementSavingIds.has(achievement.id)) return;
@@ -1090,6 +1092,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
         ['manual-achievements', selectedUserId],
         (current) => new Map(current ?? []).set(achievement.id, nextEarned),
       );
+      void queryClient.invalidateQueries({ queryKey: achievementCatalogQueryKey });
     } catch (error) {
       console.error('[PlayerProfileStatsTab] Error updating achievement:', error);
       setAchievementEditError('Could not update achievements. Please try again.');

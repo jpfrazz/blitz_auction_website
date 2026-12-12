@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { PlayerAchievement } from '../achievements';
+import type { AchievementDefinition, PlayerAchievement } from '../achievements';
 import './AchievementsPanel.scss';
 
 interface AchievementsPanelProps {
@@ -8,6 +8,34 @@ interface AchievementsPanelProps {
   savingIds?: Set<string>;
   editError?: string | null;
   onToggleAchievement?: (achievement: PlayerAchievement) => void;
+}
+
+export function AchievementBadgeContents({
+  achievement,
+  showName,
+  showDescription,
+}: {
+  achievement: AchievementDefinition & { descriptionFooter?: string };
+  showName: boolean;
+  showDescription: boolean;
+}) {
+  return (
+    <>
+      <img src={`/Achievements/${achievement.icon}`} alt="" loading="lazy" />
+      <span className="player-achievement-copy" hidden={!showName}>
+        <span className="player-achievement-name">{achievement.name}</span>
+        <span
+          className={`player-achievement-description${showDescription ? ' is-visible' : ''}`}
+          aria-hidden={!showDescription}
+        >
+          {achievement.description}
+          {achievement.descriptionFooter && (
+            <><br /><span>{achievement.descriptionFooter}</span></>
+          )}
+        </span>
+      </span>
+    </>
+  );
 }
 
 const AchievementsPanel: React.FC<AchievementsPanelProps> = ({
@@ -37,9 +65,7 @@ const AchievementsPanel: React.FC<AchievementsPanelProps> = ({
         aria-expanded={adminOpen}
         title="Add or remove achievements"
         onClick={() => setAdminOpen((open) => !open)}
-      >
-        +
-      </button>
+      />
       {adminOpen && (
         <div className="player-achievement-admin-menu">
           <div className="player-achievement-admin-heading">Manually set achievements</div>
@@ -86,33 +112,19 @@ const AchievementsPanel: React.FC<AchievementsPanelProps> = ({
             title={achievement.name}
             onClick={() => toggle(achievement.id)}
           >
-            <img src={`/Achievements/${achievement.icon}`} alt="" />
-            <span className="player-achievement-copy" hidden={!showCopy}>
-              <span className="player-achievement-name">{achievement.name}</span>
-              <span
-                className={`player-achievement-description${expanded ? ' is-visible' : ''}`}
-                aria-hidden={!expanded}
-              >
-                {achievement.description}
-                {achievement.descriptionFooter && (
-                  <><br /><span>{achievement.descriptionFooter}</span></>
-                )}
-              </span>
-            </span>
+            <AchievementBadgeContents achievement={achievement} showName={showCopy} showDescription={expanded} />
           </button>
         );
       })}
       {earned.length > 0 && (
         <button
           type="button"
-          className="player-achievement-toggle"
+          className={`player-achievement-toggle${showNames ? ' is-minus' : ''}`}
           aria-label={showNames ? 'Hide achievement names' : 'Show achievement names'}
           aria-pressed={showNames}
           title={showNames ? 'Hide achievement names' : 'Show achievement names'}
           onClick={() => setShowNames((visible) => !visible)}
-        >
-          {showNames ? '−' : '+'}
-        </button>
+        />
       )}
       {adminControl}
     </div>

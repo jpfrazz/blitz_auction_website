@@ -178,6 +178,8 @@ impl Server {
             .route("/hall-of-fame-teams", get(handlers::get_hall_of_fame))
             .route("/updates", get(updates::get_blitz_updates))
             .route("/updates/achievements", post(updates::report_achievements))
+            .route("/achievements/catalog", get(achievements::get_achievement_counts))
+            .route("/achievements/catalog/{achievement_id}", get(achievements::get_achievement_players))
             .route("/updates/rankings", post(updates::report_rankings))
             .route("/avatar/{user_id}", get(handlers::get_user_avatar))
             .route(

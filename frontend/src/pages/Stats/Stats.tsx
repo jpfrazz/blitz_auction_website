@@ -11,6 +11,7 @@ import PlayerProfileStatsTab from './components/PlayerProfileStatsTab';
 import TierListTab from './components/TierListTab';
 import RaceResultsTab from './components/RaceResultsTab';
 import HallOfFameStatsTab from './components/HallOfFameStatsTab';
+import AchievementCatalogTab from './components/AchievementCatalogTab';
 import { casualOneVOneDraftIds } from './oneVOneHistory';
 import { casualBoosterDraftIds } from './boosterHistory';
 import { isDraftBreakdownDraftVisible } from './draftBreakdownFilters';
@@ -19,13 +20,14 @@ import { fetchCurrentUser } from '../../shared/api/draftData';
 import { resolvePokemonIdentity } from '../../shared/utils/pokemonIdentity';
 import './Stats.scss';
 
-type StatsTab = 'pokemon' | 'drafts' | 'player-search' | 'hall-of-fame' | 'tier-list';
+type StatsTab = 'pokemon' | 'drafts' | 'player-search' | 'hall-of-fame' | 'achievements' | 'tier-list';
 
 const TAB_BY_SEGMENT: Record<string, StatsTab> = {
   'Pokemon': 'pokemon',
   'Drafts': 'drafts',
   'PlayerProfiles': 'player-search',
   'HallOfFame': 'hall-of-fame',
+  'Achievements': 'achievements',
   'TierList': 'tier-list',
 };
 
@@ -216,6 +218,11 @@ const Stats: React.FC = () => {
     };
   }, [expandedDraftId, draftSortMode]);
 
+  const activeTab: StatsTab = username
+    ? 'player-search'
+    : (TAB_BY_SEGMENT[tabSegment ?? ''] ?? (searchParams.get('tab') === 'player-search' ? 'player-search' : 'pokemon'));
+  const isAchievementCatalog = activeTab === 'achievements';
+
   // Profile routes fetch a scoped payload inside PlayerProfileStatsTab; the
   // global grid is only needed for the list/other tabs. React Query keeps it
   // cached so navigating back from a profile is instant.
@@ -239,11 +246,11 @@ const Stats: React.FC = () => {
       await preloadIcons(iconNames.slice(0, PRELOAD_ICON_COUNT), PRELOAD_ICON_BUDGET_MS);
       return data;
     },
-    enabled: !isProfileRoute,
+    enabled: !isProfileRoute && !isAchievementCatalog,
   });
   const stats = statsQuery.data ?? null;
-  const loading = statsQuery.isLoading;
-  const error = statsQuery.isError ? 'Failed to load stats data.' : null;
+  const loading = !isAchievementCatalog && statsQuery.isLoading;
+  const error = !isAchievementCatalog && statsQuery.isError ? 'Failed to load stats data.' : null;
 
   const playersById = useMemo(() => {
     console.log('[Stats] Building playersById map from', stats?.players?.length ?? 0, 'players');
@@ -654,10 +661,6 @@ const Stats: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const activeTab: StatsTab = username
-    ? 'player-search'
-    : (TAB_BY_SEGMENT[tabSegment ?? ''] ?? (searchParams.get('tab') === 'player-search' ? 'player-search' : 'pokemon'));
-
   // Legacy /Stats/Username URLs redirect to the Player Profiles route.
   if (tabSegment && !TAB_BY_SEGMENT[tabSegment]) {
     return <Navigate to={`/Stats/PlayerProfiles/${encodeURIComponent(tabSegment)}`} replace />;
@@ -695,6 +698,13 @@ const Stats: React.FC = () => {
             onClick={() => navigate('/Stats/HallOfFame')}
           >
             Hall of Fame
+          </button>
+          <button
+            className={`tab-chip ${activeTab === 'achievements' ? 'active' : ''}`}
+            type="button"
+            onClick={() => navigate('/Stats/Achievements')}
+          >
+            Achievements
           </button>
           <button
             className={`tab-chip ${activeTab === 'tier-list' ? 'active' : ''}`}
@@ -1100,6 +1110,8 @@ const Stats: React.FC = () => {
             currentUsername={currentUser?.username ?? null}
           />
         )}
+
+        {isAchievementCatalog && <AchievementCatalogTab />}
 
         {activeTab === 'tier-list' && (
           <TierListTab 

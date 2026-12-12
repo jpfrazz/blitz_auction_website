@@ -333,6 +333,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'BacktoBack.png',
   },
   {
+    id: 'hat-trick',
+    name: 'Hat Trick',
+    description: 'Champ in three consecutive races: a 1v1, Booster, and Auction Draft',
+    icon: 'HatTrick.png',
+  },
+  {
     id: 'impressive-host',
     name: 'Impressive Host',
     description: 'Host and win your own auction draft race',
@@ -477,6 +483,18 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'InfinitePotential.png',
   },
   {
+    id: 'copycat',
+    name: 'Copycat',
+    description: 'Enter the Hall of Fame with a team somebody else has already won with',
+    icon: 'Copycat.png',
+  },
+  {
+    id: 'loyal-customer',
+    name: 'Loyal Customer',
+    description: 'Rent 3 Pokémon from the Slateport Black Market in a single run',
+    icon: 'LoyalCustomer.png',
+  },
+  {
     id: 'criminal',
     name: 'Criminal',
     description: 'Enter the Hall of Fame with a stolen Pokémon',
@@ -539,7 +557,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'horsing-around',
     name: 'Horsing Around',
-    description: 'Enter the Hall of Fame with 3 members of the Horse Council',
+    description: 'Enter the Hall of Fame with 3 members of the Horse Council on your team',
     icon: 'HorsingAround.png',
   },
   {
@@ -637,24 +655,6 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Early Bird',
     description: 'Play a race in March or April 2026',
     icon: 'EarlyBird.png',
-  },
-  {
-    id: 'loyal-customer',
-    name: 'Loyal Customer',
-    description: 'Rent 3 Pokémon from the Slateport Black Market in a single run',
-    icon: 'LoyalCustomer.png',
-  },
-  {
-    id: 'copycat',
-    name: 'Copycat',
-    description: 'Enter the Hall of Fame with a team somebody else has already won with',
-    icon: 'Copycat.png',
-  },
-  {
-    id: 'hat-trick',
-    name: 'Hat Trick',
-    description: 'Champ in three consecutive races: a 1v1, Booster, and Auction Draft',
-    icon: 'HatTrick.png',
   },
 ];
 

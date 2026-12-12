@@ -205,7 +205,7 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
                       onError={onAvatarError}
                     />
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{player.global_name || player.user_name}</span>
+                      <span className="suggestion-player-name" style={{ fontWeight: 'bold' }}>{player.global_name || player.user_name}</span>
                       <span style={{ fontSize: '0.95rem', opacity: 0.7 }}>{player.gamesPlayed} games</span>
                     </div>
                   </button>

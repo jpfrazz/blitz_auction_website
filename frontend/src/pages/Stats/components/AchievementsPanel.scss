@@ -125,6 +125,7 @@
     flex: none;
     display: inline-grid;
     place-items: center;
+    box-sizing: border-box;
     width: 28px;
     height: 28px;
     padding: 0;
@@ -132,9 +133,28 @@
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.28);
     color: $eb-primary;
-    font-size: 1.4rem;
-    line-height: 1;
     cursor: pointer;
+
+    &::before,
+    &::after {
+        content: '';
+        grid-area: 1 / 1;
+        background: currentColor;
+    }
+
+    &::before {
+        width: 12px;
+        height: 2px;
+    }
+
+    &::after {
+        width: 2px;
+        height: 12px;
+    }
+
+    &.is-minus::after {
+        display: none;
+    }
 
     &:hover,
     &:focus-visible {

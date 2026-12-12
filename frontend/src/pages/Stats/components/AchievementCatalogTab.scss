@@ -1,0 +1,127 @@
+@import '../../../shared/style/theme.scss';
+
+.achievement-catalog {
+    box-sizing: border-box;
+
+    .achievement-catalog-list,
+    .achievement-catalog-players {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .achievement-catalog-list {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .achievement-catalog-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(3.5rem, auto) auto;
+        align-items: center;
+        gap: clamp(0.4rem, 1.5vw, 1rem);
+        width: 100%;
+        padding: 0.35rem 0.55rem;
+        border: 1px solid $eb-border;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.18);
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+
+        &:hover,
+        &:focus-visible,
+        &[aria-expanded='true'] {
+            border-color: $eb-primary;
+        }
+
+        .player-achievement-badge {
+            width: 100%;
+            max-width: none;
+            border-color: transparent;
+            background: transparent;
+            cursor: inherit;
+        }
+
+        .player-achievement-name {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .player-achievement-description {
+            max-width: none;
+        }
+
+        &.achievement-catalog-unearned {
+            img {
+                filter: grayscale(1) brightness(0.6);
+                opacity: 0.65;
+            }
+
+            .player-achievement-name {
+                color: $eb-text-muted;
+            }
+
+            .player-achievement-description {
+                color: #9c9c9c;
+            }
+
+            .player-achievement-toggle {
+                border-color: #777;
+                color: $eb-text-muted;
+            }
+        }
+    }
+
+    .achievement-catalog-count {
+        display: grid;
+        text-align: right;
+        line-height: 1.15;
+        color: $eb-text-muted;
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            color: $eb-text;
+            font-size: 1.15rem;
+        }
+    }
+
+    .achievement-catalog-drop {
+        padding: 0.75rem;
+        border: 1px solid $eb-border;
+        border-top: 0;
+        border-radius: 0 0 6px 6px;
+        background: rgba(0, 0, 0, 0.15);
+
+        > p {
+            margin: 0;
+            color: $eb-text-muted;
+        }
+    }
+
+    .racer-pagination {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-bottom: 0.65rem;
+    }
+
+    .achievement-catalog-players {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+        gap: 0.5rem;
+
+        .suggestion-item {
+            text-decoration: none;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        img {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+}
