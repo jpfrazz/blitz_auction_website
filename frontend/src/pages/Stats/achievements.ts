@@ -47,6 +47,7 @@ export interface AchievementContext {
   matchHistory: MatchHistoryTeam[];
   /** Winning races from the stats chart, narrowed to this player's teams. */
   winningRaces: WinningRace[];
+  pokemonPoolProgress?: { won: number; total: number };
   /** Recorded champion wins for all players in the profile's drafts. */
   allWinningRaces?: WinningRace[];
   bossBattleHistory: Map<number, BossBattleHistoryEntry[]>;
@@ -616,6 +617,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Infinite Wisdom',
     description: 'Coach in a Little Cup Race',
     icon: 'InfiniteWisdom.png',
+  },
+  {
+    id: 'halfway-round',
+    name: 'Halfway Round',
+    description: 'Win with half the Pokémon in the pool',
+    icon: 'HalfwayRound.png',
   },
   {
     id: 'around-the-world',
@@ -1921,6 +1928,9 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'stream-legend': ctx.identityIds.has(STREAM_LEGEND_USER_ID),
     'close-combatant': winningTeams.some(hasMultipleCloseCombatMons),
     'rps-champion': (ctx.player.rps_wins ?? 0) >= RPS_CHAMPION_REQUIRED_WINS,
+    'halfway-round': Boolean(ctx.pokemonPoolProgress &&
+      ctx.pokemonPoolProgress.total > 0 &&
+      ctx.pokemonPoolProgress.won >= Math.ceil(ctx.pokemonPoolProgress.total / 2)),
     'around-the-world': wonWithEveryPoolPokemon(ctx),
     traitor: bannedMostDraftedAndBeatGame(ctx),
     'topsy-turvy': beatGameWithOpponentSignature(ctx),

@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(75);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(75);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(75);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(76);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(76);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(76);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
       id: 'how',
       name: '...How?',
@@ -2052,6 +2052,17 @@ describe('computePlayerAchievements', () => {
   it.each(['Smeargle', 'Smeargle-Decorator'])('awards Artisan for %s', (name) => {
     const matchHistory = [team({ team_id: 1, draft_id: 'artisan', hall_of_fame_team: [hofMon(name)] })];
     expect(earnedIds(baseContext({ matchHistory, validDraftIds: new Set(['artisan']) })).has('artisan')).toBe(true);
+  });
+
+  it.each([
+    [0, 0, false],
+    [115, 231, false],
+    [116, 231, true],
+    [116, 234, false],
+    [117, 234, true],
+  ])('checks Halfway Round at %i wins out of %i', (won, total, expected) => {
+    const context = baseContext({ pokemonPoolProgress: { won, total } });
+    expect(earnedIds(context).has('halfway-round')).toBe(expected);
   });
 
   describe('Around the World', () => {

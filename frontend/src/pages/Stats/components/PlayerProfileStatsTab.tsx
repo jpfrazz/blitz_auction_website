@@ -1001,6 +1001,33 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     [stats?.winning_races, playerTeamIds],
   );
 
+  const winsByKey = useMemo(
+    () =>
+      computeWinningPicksByPokemonKey(
+        playerWinningRaces,
+        stats?.auctions ?? [],
+        stats?.teams ?? [],
+        stats?.players ?? [],
+        validDraftIds,
+        casual1v1DraftIds,
+        casualBoosterIds,
+      ),
+    [
+      playerWinningRaces,
+      stats?.auctions,
+      stats?.teams,
+      stats?.players,
+      validDraftIds,
+      casual1v1DraftIds,
+      casualBoosterIds,
+    ],
+  );
+
+  const pokemonPoolProgress = useMemo(() => {
+    const pool = profile?.global_pokemon_keys ?? [];
+    return { won: pool.filter(({ key }) => winsByKey.has(key)).length, total: pool.length };
+  }, [profile?.global_pokemon_keys, winsByKey]);
+
   const opponentSignatureKeys = useMemo(
     () => new Map(Object.entries(profile?.one_v_one_opponent_signatures ?? {})),
     [profile?.one_v_one_opponent_signatures],
@@ -1013,6 +1040,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
       identityIds: selectedPlayerIdentityIds,
       matchHistory: displayMatchHistory,
       winningRaces: playerWinningRaces,
+      pokemonPoolProgress,
       allWinningRaces: stats?.winning_races,
       bossBattleHistory,
       hallOfFame: achievementSources.hallOfFame,
@@ -1040,6 +1068,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     stats?.players,
     stats?.winning_races,
     playerWinningRaces,
+    pokemonPoolProgress,
     bossBattleHistory,
     validDraftIds,
     casual1v1DraftIds,
@@ -1121,28 +1150,6 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     const rounds = wins + losses;
     return rounds > 0 ? Math.round((wins / rounds) * 100) : null;
   }, [selectedPlayer]);
-
-  const winsByKey = useMemo(
-    () =>
-      computeWinningPicksByPokemonKey(
-        playerWinningRaces,
-        stats?.auctions ?? [],
-        stats?.teams ?? [],
-        stats?.players ?? [],
-        validDraftIds,
-        casual1v1DraftIds,
-        casualBoosterIds,
-      ),
-    [
-      playerWinningRaces,
-      stats?.auctions,
-      stats?.teams,
-      stats?.players,
-      validDraftIds,
-      casual1v1DraftIds,
-      casualBoosterIds,
-    ],
-  );
 
   interface AllPokemonRow {
     key: string;
@@ -1460,6 +1467,15 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                             >
                               <FiChevronDown aria-hidden="true" />
                             </button>
+                          </div>
+                          <div className="player-draft-overview-kicker-group">
+                            <span
+                              className="player-draft-overview-kicker"
+                              title="Distinct Pokémon drafted in competitive races where you beat Steven or Wally, out of the draft pool"
+                            >
+                              Wins with
+                            </span>
+                            <h3>{pokemonPoolProgress.total > 0 ? `${pokemonPoolProgress.won} / ${pokemonPoolProgress.total}` : '---'}</h3>
                           </div>
                           <div className="player-draft-overview-kicker-group">
                             <span className="player-draft-overview-kicker">

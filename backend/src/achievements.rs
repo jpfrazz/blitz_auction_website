@@ -71,6 +71,7 @@ pub(crate) const VALID_ACHIEVEMENT_IDS: &[&str] = &[
     "infinite-wisdom",
     "traitor",
     "around-the-world",
+    "halfway-round",
     "true-nuzlocker",
     "against-all-odds",
     "topsy-turvy",
