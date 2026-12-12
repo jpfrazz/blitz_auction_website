@@ -2802,7 +2802,7 @@ pub async fn update_admin_hall_of_fame_team(
         .collect();
 
     // The admin editor only sends names and icons. Preserve metadata for
-    // Pok?mon that still match the original team by slot and name.
+    // Pokemon that still match the original team by slot and name.
     let mut had_hall_of_fame_team = false;
     if let Some(existing_row) = sqlx::query("SELECT hall_of_fame_team FROM teams WHERE team_id = $1")
         .bind(team_id)

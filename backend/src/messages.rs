@@ -126,7 +126,7 @@ pub struct HallOfFamePokemon {
     /// Move IDs from the Hall of Fame save, excluding empty slots.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<Vec<u16>>,
-    /// Whether the Pok?mon had zero HP at the time of the Hall of Fame save.
+    /// Whether the Pokemon had zero HP at the time of the Hall of Fame save.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fainted: Option<bool>,
     /// Lifetime KO count from the save at the time of the Hall of Fame.

@@ -406,7 +406,7 @@ export interface MatchHistoryTeam {
   close_champion_finish?: boolean;
   /** Another Hall of Fame finisher defeated the alternate boss in all five slots. */
   opposite_hall_of_fame_lineup?: boolean;
-  /** Accepted bids and distinct Pok?mon forms bid on in this auction draft. */
+  /** Accepted bids and distinct Pokemon forms bid on in this auction draft. */
   auction_bid_stats?: { total_bids: number; distinct_pokemon: number } | null;
   /** Returned rentals plus any still held at the final save. */
   rental_stats?: RentalStat[] | null;

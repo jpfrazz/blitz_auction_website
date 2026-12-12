@@ -363,7 +363,7 @@ describe('computePlayerAchievements', () => {
       .has('against-all-odds')).toBe(true);
   });
 
-  it('checks auction champion bid totals and distinct Pok?mon for Say Less and Bidding Addict', () => {
+  it('checks auction champion bid totals and distinct Pokemon for Say Less and Bidding Addict', () => {
     const race = team({
       team_id: 1,
       draft_id: 'auction-bids',
@@ -448,7 +448,7 @@ describe('computePlayerAchievements', () => {
     }))).not.toContain('we-saved-hoenn');
   });
 
-  it('awards Noble Sacrifice when the same Hall of Fame Pok?mon is fainted and knows Explosion', () => {
+  it('awards Noble Sacrifice when the same Hall of Fame Pokemon is fainted and knows Explosion', () => {
     const electrode = { ...hofMon('Electrode'), fainted: true, moves: [153] };
     const earnedFor = (...hall_of_fame_team: HallOfFamePokemon[]) =>
       earnedIds(baseContext({
@@ -463,7 +463,7 @@ describe('computePlayerAchievements', () => {
     expect(earnedFor({ ...electrode, fainted: undefined })).toBe(false);
   });
 
-  it('awards Fear Me for two recorded Intimidate users on the same six-Pok?mon team', () => {
+  it('awards Fear Me for two recorded Intimidate users on the same six-Pokemon team', () => {
     const growlithe = { ...hofMon('Growlithe'), ability: 'Intimidate' };
     const shinx = { ...hofMon('Shinx'), ability: 'Intimidate' };
     const others = ['Pikachu', 'Ditto', 'Mudkip', 'Smeargle'].map(hofMon);
@@ -1016,7 +1016,7 @@ describe('computePlayerAchievements', () => {
       [statsTeam(999, 'race-0', null, stranger.user_id)],
       { allPlayers: [partner, stranger, guest] },
     ).find(({ id }) => id === 'true-love');
-    expect(trueLove).toMatchObject({ earned: true, descriptionFooter: 'Your True Love: Partner (10)' });
+    expect(trueLove).toMatchObject({ earned: true, descriptionFooter: 'True Love: Partner (10)' });
   });
 
   it('detects two Hall of Fame wins on the same day', () => {

@@ -341,7 +341,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'worth-every-penny',
     name: 'Worth Every Penny',
-    description: 'Win a Pokemon in auction for at least $2000 more than its average price',
+    description: 'Win a Pokémon in auction for at least $2000 more than its average price',
     icon: 'WorthEveryPenny.png',
   },
   {
@@ -353,7 +353,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'bidding-addict',
     name: 'Bidding Addict',
-    description: 'Champ an auction race in which you bid on more than 30 Pok?mon.',
+    description: 'Champ an auction race in which you bid on more than 30 Pokemon.',
     icon: 'BiddingAddict.png',
   },
   {
@@ -395,13 +395,13 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'blessed-by-kagami',
     name: 'Blessed by Kagami',
-    description: 'Champ a race in which you draft 2 water types and 2 grass types.',
+    description: 'Champ a race in which you draft 2 water and 2 grass types.',
     icon: 'BlessedbyKagami.png',
   },
   {
     id: 'type-loyalist',
     name: 'Type Loyalist',
-    description: 'Champ a race in which you draft 4 Pokemon of the same type',
+    description: 'Champ a race in which you draft 4 Pokémon of the same type',
     icon: 'TypeLoyalist.png',
   },
   {
@@ -437,7 +437,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'hard-carried',
     name: 'Hard Carried',
-    description: 'Champ a race in which one Pokemon earns at least 20 KOs',
+    description: 'Champ a race in which one Pokémon earns at least 20 KOs',
     icon: 'HardCarried.png',
   },
   {
@@ -461,7 +461,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'criminal',
     name: 'Criminal',
-    description: 'Enter the Hall of Fame with a stolen Pokemon',
+    description: 'Enter the Hall of Fame with a stolen Pokémon',
     icon: 'Criminal.png',
   },
   {
@@ -503,13 +503,13 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'noble-sacrifice',
     name: 'Noble Sacrifice',
-    description: 'Enter the Hall of Fame with a fainted Pok?mon who knows Explosion.',
+    description: 'Enter the Hall of Fame with a fainted Pokémon who knows Explosion.',
     icon: 'NobleSacrifice.png',
   },
   {
     id: 'fear-me',
     name: 'Fear Me',
-    description: 'Enter the Hall of Fame with 2 Pokemon who have Intimidate',
+    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
     icon: 'Fear Me.png',
   },
   {
@@ -527,7 +527,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'elite-mind',
     name: 'Elite Mind',
-    description: 'Win a run in which you defeat all four Battle Frontier Brains consecutively',
+    description: 'Champ a race in which you defeat all four Battle Frontier Brains consecutively',
     icon: 'EliteMind.png',
   },
   {
@@ -599,7 +599,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'we-saved-hoenn',
     name: 'We Saved Hoenn!',
-    description: 'Defeat Archie or Maxie in a race where another player defeats the other',
+    description: 'Defeat Archie or Maxie in a race where a competitor defeats the other',
     icon: 'WeSavedHoenn.png',
   },
   {
@@ -1757,7 +1757,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
   return ACHIEVEMENT_DEFINITIONS.map((definition) => ({
     ...definition,
     ...(definition.id === 'true-love' && trueLove
-      ? { descriptionFooter: `Your True Love: ${trueLove.name} (${trueLove.raceCount})` }
+      ? { descriptionFooter: `True Love: ${trueLove.name} (${trueLove.raceCount})` }
       : {}),
     earned: ctx.manualOverrides.has(definition.id)
       ? Boolean(ctx.manualOverrides.get(definition.id))
