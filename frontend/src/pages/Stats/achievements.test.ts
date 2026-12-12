@@ -632,6 +632,25 @@ describe('computePlayerAchievements', () => {
       race(2, [hofMon('Growlithe'), shinx, ...others]))).toBe(false);
   });
 
+  it('awards Fear Me for two distinct listed species in one Hall of Fame snapshot without abilities', () => {
+    const race = (id: number, ...names: string[]) => team({
+      team_id: id,
+      draft_id: `fear-me-species-${id}`,
+      hall_of_fame_team: names.map(hofMon),
+    });
+    const earns = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ matchHistory })).has('fear-me');
+    const others = [
+      'Mabosstiff', 'Incineroar', 'Wyrdeer', 'Staraptor', 'Scrafty', 'Granbull',
+      'Krookodile', 'Stoutland', 'Luxray', 'Mawile', 'Mightyena', 'Hitmontop', 'Arcanine',
+    ];
+
+    for (const name of others) expect(earns(race(1, 'Arbok', name))).toBe(true);
+    expect(earns(race(1, 'Staraptor', 'Staraptor-Mega'))).toBe(false);
+    expect(earns(race(1, 'Arbok', 'Growlithe'))).toBe(false);
+    expect(earns(race(1, 'Arbok'), race(2, 'Mabosstiff'))).toBe(false);
+  });
+
   it('awards Blitz Winner for beating the game in a competitive or casual run', () => {
     const won = (draftId: string) => team({
       team_id: 1,

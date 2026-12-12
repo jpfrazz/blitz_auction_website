@@ -560,7 +560,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'fear-me',
     name: 'Fear Me',
-    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
+    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate or 2 of Mabosstiff, Incineroar, Wyrdeer, Staraptor, Scrafty, Granbull, Krookodile, Stoutland, Luxray, Mawile, Mightyena, Hitmontop, Arcanine, and Arbok',
     icon: 'Fear Me.png',
   },
   {
@@ -703,6 +703,11 @@ function hallOfFameSpeciesKeys(ids: number[]): Map<string, number> {
 const HORSE_COUNCIL_KEYS = hallOfFameSpeciesKeys([78, 750, 219, 523, 691, 230]);
 // Magcargo, Camerupt, Flygon, and Abomasnow.
 const SINISTER_HOODED_GAMER_KEYS = hallOfFameSpeciesKeys([219, 323, 330, 460]);
+// Mabosstiff, Incineroar, Wyrdeer, Staraptor, Scrafty, Granbull, Krookodile,
+// Stoutland, Luxray, Mawile, Mightyena, Hitmontop, Arcanine, and Arbok.
+const FEAR_ME_SPECIES_KEYS = hallOfFameSpeciesKeys([
+  1331, 727, 899, 398, 560, 210, 553, 508, 405, 303, 262, 237, 59, 24,
+]);
 
 const ROTOM_APPLIANCE_FORM_KEYS = ['Heat', 'Wash', 'Mow', 'Frost', 'Fan']
   .map((form) => normalizeName(`Rotom-${form}`));
@@ -1885,10 +1890,12 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'weird-flex-but-okay': allWinningTeams.some((team) =>
       (team.hall_of_fame_team ?? []).some((mon) => mon.moves?.filter((move) => move > 0).length === 1),
     ),
-    'fear-me': allWinningTeams.some(({ hall_of_fame_team }) =>
-      hall_of_fame_team?.length === 6 &&
-      hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
-    ),
+    'fear-me': allWinningTeams.some((team) => {
+      if (countHallOfFameSpecies(team, FEAR_ME_SPECIES_KEYS) >= 2) return true;
+      const hallOfFame = team.hall_of_fame_team;
+      return hallOfFame?.length === 6 &&
+        hallOfFame.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2;
+    }),
     'takes-two-to-tango': allWinningTeams.some(hasTwoDancingHallOfFameMons),
     'horsing-around': allWinningTeams.some((team) => countHallOfFameSpecies(team, HORSE_COUNCIL_KEYS) >= 3),
     'sinister-hooded-gamer': allWinningTeams.some((team) =>
