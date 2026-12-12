@@ -117,7 +117,7 @@ const CATALOG_EARNERS: &str = r#"
         FROM manual_achievements
         WHERE earned AND ($1::text IS NULL OR achievement_id = $1)
     ), earners AS (
-        SELECT c.achievement_id, c.user_id,
+        SELECT c.achievement_id, c.user_id, u.user_id IS NOT NULL AS is_registered,
                COALESCE(NULLIF(BTRIM(u.global_name), ''), u.user_name, g.user_name) AS display_name
         FROM candidates c
         LEFT JOIN users u ON u.user_id = c.user_id
@@ -177,7 +177,7 @@ pub async fn get_achievement_players(
     }
 
     let query = format!(
-        "{CATALOG_EARNERS} SELECT user_id, display_name FROM earners
+        "{CATALOG_EARNERS} SELECT user_id, display_name FROM earners WHERE is_registered
          ORDER BY LOWER(display_name), display_name, user_id LIMIT $2 OFFSET $3"
     );
     let mut players = sqlx::query_as::<_, AchievementPlayer>(&query)

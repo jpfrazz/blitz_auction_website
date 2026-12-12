@@ -56,7 +56,7 @@ function AchievementPlayers({ achievementId }: { achievementId: string }) {
           </button>
         </nav>
       )}
-      {players.length === 0 ? <p>No players on this page.</p> : (
+      {players.length === 0 ? <p>No registered players on this page.</p> : (
         <ul className="achievement-catalog-players">
           {players.map(({ user_id: userId, display_name: name }) => (
             <li key={userId}>
@@ -124,7 +124,7 @@ export default function AchievementCatalogTab() {
               </button>
               {expanded && (
                 <div className="achievement-catalog-drop" id={panelId}>
-                  {count === 0 ? <p>No earners yet</p> : (
+                  {count === 0 ? <p>No earners yet...</p> : (
                     <AchievementPlayers key={definition.id} achievementId={definition.id} />
                   )}
                 </div>
