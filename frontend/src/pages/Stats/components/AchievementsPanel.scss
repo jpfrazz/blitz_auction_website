@@ -3,53 +3,22 @@
 .player-achievements {
     position: relative;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-}
-
-// Hidden collapsed badges used to measure how many fit on a row. They are
-// separate from the visible rows so expanding a badge can't change the count.
-.player-achievements-measure {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    box-sizing: border-box;
-    width: 100%;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.player-achievement-row {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-width: 0;
-    overflow: visible;
-}
-
-.player-achievement {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    min-width: 0;
-    max-width: 100%;
 }
 
 .player-achievement-badge {
     display: inline-grid;
-    grid-template-columns: 44px auto;
-    align-items: start;
+    grid-template-columns: 44px minmax(0, 1fr);
+    flex: 0 0 auto;
+    align-items: center;
     column-gap: 0.5rem;
     box-sizing: border-box;
-    width: fit-content;
+    width: max-content;
     max-width: min(26rem, 100%);
     height: 52px;
     padding: 0.3rem 0.6rem;
@@ -71,11 +40,17 @@
         object-fit: contain;
     }
 
+    &.is-icon-only {
+        grid-template-columns: 44px;
+        place-content: center;
+        width: 52px;
+        padding: 3px;
+    }
+
     &.is-expanded {
-        width: max-content;
+        flex-grow: 1;
         height: auto;
         min-height: 52px;
-        align-items: center;
     }
 
     &:hover,
@@ -91,29 +66,37 @@
     }
 }
 
+.player-achievements:not(.has-names) .player-achievement-badge.is-expanded {
+    min-width: min(14rem, 100%);
+}
+
 .player-achievement-copy {
     display: grid;
     grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-    align-self: start;
     min-width: 0;
     color: #fff;
+
+    &[hidden] {
+        display: none;
+    }
 }
 
 .player-achievement-name {
     color: #fff;
     justify-self: start;
     white-space: nowrap;
-    transform: translateY(14px);
-    transition: transform 0.18s ease;
-}
-
-.player-achievement-badge.is-expanded .player-achievement-name {
-    transform: translateY(0);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .player-achievement-description {
-    width: 0;
+    // The badge title determines the flex line. The description fills the space
+    // the badge receives after line wrapping without changing its base width.
+    contain: inline-size;
+    width: 100%;
     min-width: 0;
     max-width: 15rem;
     max-height: 0;
@@ -127,18 +110,19 @@
     overflow-wrap: anywhere;
 
     &.is-visible {
-        width: auto;
-        max-height: 8rem;
+        max-height: none;
         opacity: 1;
     }
 }
 
 .player-achievement-admin {
+    flex: none;
     position: relative;
     display: inline-flex;
 }
 
-.player-achievement-admin-toggle {
+.player-achievement-toggle {
+    flex: none;
     display: inline-grid;
     place-items: center;
     width: 28px;

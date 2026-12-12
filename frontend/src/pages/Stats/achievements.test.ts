@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(67);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(67);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(67);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(69);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(69);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(69);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -381,6 +381,47 @@ describe('computePlayerAchievements', () => {
     expect(awards({ total_bids: 45, distinct_pokemon: 31 })).toContain('bidding-addict');
     expect(awards({ total_bids: 31, distinct_pokemon: 31 }, { draft_type: 'booster' })).not.toContain('bidding-addict');
     expect(awards({ total_bids: 9, distinct_pokemon: 4 }, { hall_of_fame_team: null })).not.toContain('say-less');
+  });
+
+  it('awards Nobody Left Behind only when every player in an auction of at least eight champs', () => {
+    const wins = Array.from({ length: 9 }, (_, index) => ({
+      team_id: index + 1,
+      draft_id: 'full-lobby',
+      user_id: `player-${index + 1}`,
+      guest_id: null,
+      draft_type: 'auction',
+    }));
+    const earns = (team_count: number, allWinningRaces: typeof wins, draft_type = 'auction') =>
+      earnedIds(baseContext({
+        matchHistory: [team({ team_id: 1, draft_id: 'full-lobby', team_count, draft_type })],
+        allWinningRaces,
+      })).has('nobody-left-behind');
+    const eightWinners = wins.slice(0, 8);
+
+    expect(earns(8, eightWinners)).toBe(true);
+    expect(earns(9, wins)).toBe(true);
+    expect(earns(9, eightWinners)).toBe(false);
+    expect(earns(7, wins.slice(0, 7))).toBe(false);
+    expect(earns(8, [...wins.slice(0, 7), wins[0]])).toBe(false);
+    expect(earns(8, wins.slice(1))).toBe(false);
+    expect(earns(8, [...wins.slice(0, 7), { ...wins[7], draft_id: 'other-lobby' }])).toBe(false);
+    expect(earns(8, eightWinners, 'booster')).toBe(false);
+  });
+
+  it('awards Horsing Around for three different Horse Council members on one Hall of Fame team', () => {
+    const race = (team_id: number, ...names: string[]) => team({
+      team_id,
+      draft_id: `horse-council-${team_id}`,
+      hall_of_fame_team: names.map(hofMon),
+    });
+    const earns = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ matchHistory })).has('horsing-around');
+
+    expect(earns(race(1, 'Rapidash', 'Mudsdale', 'Magcargo'))).toBe(true);
+    expect(earns(race(1, 'Zebstrika', 'Dragalge', 'Kingdra'))).toBe(true);
+    expect(earns(race(1, 'Rapidash-Galar', 'Dragalge-Mega', 'Kingdra'))).toBe(true);
+    expect(earns(race(1, 'Rapidash', 'Rapidash-Galar', 'Mudsdale'))).toBe(false);
+    expect(earns(race(1, 'Mudsdale', 'Magcargo', 'Ponyta'), race(2, 'Kingdra'))).toBe(false);
   });
 
   it('awards Polar Opposites from a qualifying Hall of Fame matchup', () => {

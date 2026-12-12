@@ -44,6 +44,8 @@ export interface AchievementContext {
   matchHistory: MatchHistoryTeam[];
   /** Winning races from the stats chart, narrowed to this player's teams. */
   winningRaces: WinningRace[];
+  /** Recorded champion wins for all players in the profile's drafts. */
+  allWinningRaces?: WinningRace[];
   bossBattleHistory: Map<number, BossBattleHistoryEntry[]>;
   hallOfFame: AdminHallOfFameEligibleEntry[];
   /** Ids appearing on either the season 1 or season 2 leaderboard. */
@@ -355,6 +357,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'BiddingAddict.png',
   },
   {
+    id: 'nobody-left-behind',
+    name: 'Nobody Left Behind',
+    description: 'Champ an 8+ player auction race in which all 8 players champ',
+    icon: 'NobodyLeftBehind.png',
+  },
+  {
     id: 'stingy',
     name: 'Stingy',
     description: "Champ a race in which you don't spend more than $2000 on a single Pokémon",
@@ -505,6 +513,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'Fear Me.png',
   },
   {
+    id: 'horsing-around',
+    name: 'Horsing Around',
+    description: 'Enter the Hall of Fame with 3 members of the Horse Council',
+    icon: 'HorsingAround.png',
+  },
+  {
     id: 'night-owl',
     name: 'Night Owl',
     description: 'Enter the Hall of Fame with at least 2 Pokémon who evolve only at night on your team',
@@ -628,6 +642,15 @@ const WALLY_MON_POOL = new Set([
   'Gallade', 'Roserade', 'Garchomp', 'Talonflame', 'Azumarill', 'Magnezone',
 ].map(normalizeName));
 const WALLY_REQUIRED_MONS = 3;
+
+// Rapidash, Mudsdale, Magcargo, Zebstrika, Dragalge, and Kingdra.
+const HORSE_COUNCIL = new Set([78, 750, 219, 523, 691, 230]);
+const HORSE_COUNCIL_KEYS = new Map<string, number>();
+for (const { baseId, name, icon } of Object.values(SPECIES_BY_ID)) {
+  if (!HORSE_COUNCIL.has(baseId)) continue;
+  HORSE_COUNCIL_KEYS.set(normalizeName(name), baseId);
+  HORSE_COUNCIL_KEYS.set(normalizeName(icon), baseId);
+}
 
 const ROTOM_APPLIANCE_FORM_KEYS = ['Heat', 'Wash', 'Mow', 'Frost', 'Fan']
   .map((form) => normalizeName(`Rotom-${form}`));
@@ -801,6 +824,16 @@ function hasTwoNightEvolutionMons(team: MatchHistoryTeam): boolean {
     else if (NIGHT_OWL_KEYS.has(iconKey)) matching.add(iconKey);
   });
   return matching.size >= 2;
+}
+
+function hasThreeHorseCouncilMembers(team: MatchHistoryTeam): boolean {
+  const members = new Set<number>();
+  for (const mon of team.hall_of_fame_team ?? []) {
+    const member = HORSE_COUNCIL_KEYS.get(normalizeName(mon.name)) ??
+      HORSE_COUNCIL_KEYS.get(normalizeName(mon.icon));
+    if (member !== undefined) members.add(member);
+  }
+  return members.size >= 3;
 }
 
 function didBeatGame(
@@ -1513,6 +1546,22 @@ function wonThreeConsecutiveRaceTypes(
   return false;
 }
 
+function champedWithEntireAuctionLobby(ctx: AchievementContext): boolean {
+  const winnersByDraft = new Map<string, Set<number>>();
+  for (const race of ctx.allWinningRaces ?? []) {
+    if (race.draft_type !== 'auction') continue;
+    const winners = winnersByDraft.get(race.draft_id) ?? new Set<number>();
+    winners.add(race.team_id);
+    winnersByDraft.set(race.draft_id, winners);
+  }
+
+  return ctx.matchHistory.some((team) => {
+    if (team.draft_type !== 'auction' || team.team_count < 8) return false;
+    const winners = winnersByDraft.get(team.draft_id);
+    return winners?.size === team.team_count && winners.has(team.team_id);
+  });
+}
+
 /** Derive every earned achievement for a player from data already on the stats page. */
 export function computePlayerAchievements(ctx: AchievementContext): PlayerAchievement[] {
   const casualBoosterIds = ctx.casualBoosterDraftIds ?? new Set<string>();
@@ -1594,6 +1643,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'bidding-addict': winningAuctionTeams.some((team) =>
       (team.auction_bid_stats?.distinct_pokemon ?? 0) > 30,
     ),
+    'nobody-left-behind': champedWithEntireAuctionLobby(ctx),
     'stingy': winningTeams.some(
       (team) => team.draft_type !== '1v1' && neverSpentOverTwoThousandOnOnePokemon(team),
     ),
@@ -1658,6 +1708,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       hall_of_fame_team?.length === 6 &&
       hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
     ),
+    'horsing-around': allWinningTeams.some(hasThreeHorseCouncilMembers),
     'good-as-new': hasAllHallOfFameKeys(allWinningTeams, GOOD_AS_NEW_KEYS),
     'rainbow-warrior': hasAllHallOfFameKeys(allWinningTeams, EEVEELUTION_ICONS),
     'appliance-master': hasAllHallOfFameKeys(allWinningTeams, ROTOM_APPLIANCE_FORM_KEYS),
