@@ -254,7 +254,7 @@ describe('achievement definitions', () => {
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'traitor')).toEqual({
       id: 'traitor',
       name: 'Traitor',
-      description: 'Ban your most drafted Pokémon in a 1v1, then champ a race',
+      description: 'Ban your most drafted Pokémon in a 1v1, then champ',
       icon: 'Traitor.png',
     });
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'true-nuzlocker')).toEqual({
@@ -643,6 +643,7 @@ describe('computePlayerAchievements', () => {
     const others = [
       'Mabosstiff', 'Incineroar', 'Wyrdeer', 'Staraptor', 'Scrafty', 'Granbull',
       'Krookodile', 'Stoutland', 'Luxray', 'Mawile', 'Mightyena', 'Hitmontop', 'Arcanine',
+      'Salamence', 'Masquerain',
     ];
 
     for (const name of others) expect(earns(race(1, 'Arbok', name))).toBe(true);
@@ -2046,6 +2047,11 @@ describe('computePlayerAchievements', () => {
     expect(earned.has('artisan')).toBe(true);
     expect(earned.has('rainbow-warrior')).toBe(true);
     expect(earned.has('big-year')).toBe(true);
+  });
+
+  it.each(['Smeargle', 'Smeargle-Decorator'])('awards Artisan for %s', (name) => {
+    const matchHistory = [team({ team_id: 1, draft_id: 'artisan', hall_of_fame_team: [hofMon(name)] })];
+    expect(earnedIds(baseContext({ matchHistory, validDraftIds: new Set(['artisan']) })).has('artisan')).toBe(true);
   });
 
   describe('Around the World', () => {

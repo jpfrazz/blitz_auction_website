@@ -699,14 +699,15 @@ function hallOfFameSpeciesKeys(ids: number[]): Map<string, number> {
   return keys;
 }
 
+const ARTISAN_SPECIES_KEYS = hallOfFameSpeciesKeys([235]);
 // Rapidash, Mudsdale, Magcargo, Zebstrika, Dragalge, and Kingdra.
 const HORSE_COUNCIL_KEYS = hallOfFameSpeciesKeys([78, 750, 219, 523, 691, 230]);
 // Magcargo, Camerupt, Flygon, and Abomasnow.
 const SINISTER_HOODED_GAMER_KEYS = hallOfFameSpeciesKeys([219, 323, 330, 460]);
 // Mabosstiff, Incineroar, Wyrdeer, Staraptor, Scrafty, Granbull, Krookodile,
-// Stoutland, Luxray, Mawile, Mightyena, Hitmontop, Arcanine, and Arbok.
+// Stoutland, Luxray, Mawile, Mightyena, Hitmontop, Arcanine, Arbok, Salamence, and Masquerain.
 const FEAR_ME_SPECIES_KEYS = hallOfFameSpeciesKeys([
-  1331, 727, 899, 398, 560, 210, 553, 508, 405, 303, 262, 237, 59, 24,
+  1331, 727, 899, 398, 560, 210, 553, 508, 405, 303, 262, 237, 59, 24, 373, 284,
 ]);
 
 const ROTOM_APPLIANCE_FORM_KEYS = ['Heat', 'Wash', 'Mow', 'Frost', 'Fan']
@@ -1869,9 +1870,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     how: ctx.matchHistory.some(earnedKoWithLedian),
     'old-faithful': wonTenRacesWithSameDraftPick(winningTeams),
     artisan: winningTeams.some((team) =>
-      (team.hall_of_fame_team ?? []).some(
-        (mon) => normalizeName(mon.name) === 'smeargle' || normalizeName(mon.icon) === 'smeargle',
-      ),
+      countHallOfFameSpecies(team, ARTISAN_SPECIES_KEYS) > 0,
     ),
     'infinite-potential': allWinningTeams.some((team) =>
       hasNotFullyEvolvedHallOfFameMon(team, notFullyEvolvedKeys),

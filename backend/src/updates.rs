@@ -259,21 +259,7 @@ pub async fn report_achievements(
         .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
 
     match existing {
-        None => {
-            sqlx::query(
-                r#"
-                INSERT INTO achievement_earned_snapshots (user_id, earned_ids)
-                VALUES ($1, $2)
-                ON CONFLICT (user_id) DO UPDATE SET earned_ids = EXCLUDED.earned_ids, updated_at = now()
-                "#,
-            )
-            .bind(&payload.user_id)
-            .bind(&earned_value)
-            .execute(&state.db_pool)
-            .await
-            .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
-            return Ok(());
-        }
+        None => {}
         Some(row) => {
             let previous: Vec<String> = row
                 .get::<Value, _>("earned_ids")
@@ -320,17 +306,29 @@ pub async fn report_achievements(
                     eprintln!("[blitz-updates] failed to record achievement: {error}");
                 }
             }
-
-            sqlx::query(
-                "UPDATE achievement_earned_snapshots SET earned_ids = $1, updated_at = now() WHERE user_id = $2",
-            )
-            .bind(&earned_value)
-            .bind(&payload.user_id)
-            .execute(&state.db_pool)
-            .await
-            .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
         }
     }
+
+    // Merge against the stored row so partial or concurrent reports cannot revoke achievements.
+    sqlx::query(
+        r#"
+        INSERT INTO achievement_earned_snapshots (user_id, earned_ids)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id) DO UPDATE SET
+            earned_ids = (
+                SELECT COALESCE(jsonb_agg(DISTINCT earned.id), '[]'::jsonb)
+                FROM jsonb_array_elements(
+                    achievement_earned_snapshots.earned_ids || EXCLUDED.earned_ids
+                ) AS earned(id)
+            ),
+            updated_at = now()
+        "#,
+    )
+    .bind(&payload.user_id)
+    .bind(&earned_value)
+    .execute(&state.db_pool)
+    .await
+    .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
 
     Ok(())
 }

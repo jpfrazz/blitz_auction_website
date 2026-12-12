@@ -1,4 +1,4 @@
-// Node 22+ and Chrome. Visits the same public profiles a browser user would.
+// Node 22+ and Chrome. Visits registered profiles and reports earned achievements.
 // Example: node scripts/refresh-achievement-profiles.cjs https://emeraldblitz.com
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -9,8 +9,8 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const chrome = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const args = process.argv.slice(2);
-const skipGuests = args.includes('--skip-guests');
 const fresh = args.includes('--fresh');
+// Keep accepting --skip-guests for existing invocations.
 const [target, maxProfiles] = args.filter((arg) => arg !== '--skip-guests' && arg !== '--fresh');
 const limit = maxProfiles ? Number(maxProfiles) : Infinity;
 const throttleMs = 400;
@@ -65,10 +65,9 @@ function connect(url, onEvent) {
 
 async function main() {
   assert(target && (limit === Infinity || (Number.isInteger(limit) && limit > 0)),
-    'Usage: node scripts/refresh-achievement-profiles.cjs <site-origin> [max-profiles] [--skip-guests] [--fresh]');
+    'Usage: node scripts/refresh-achievement-profiles.cjs <site-origin> [max-profiles] [--fresh]');
   const origin = new URL(target).origin;
-  const accountScope = skipGuests ? '-registered' : '';
-  const checkpoint = path.join(os.tmpdir(), `blitz-achievements-${encodeURIComponent(origin)}${accountScope}.json`);
+  const checkpoint = path.join(os.tmpdir(), `blitz-achievements-${encodeURIComponent(origin)}-registered.json`);
   const done = new Set(fresh ? [] : JSON.parse(await fs.readFile(checkpoint, 'utf8').catch((error) => {
     if (error.code !== 'ENOENT') throw error;
     return '[]';
@@ -122,12 +121,12 @@ async function main() {
         const id = team.user_id ?? team.guest_id;
         if (id) races.set(id, (races.get(id) ?? 0) + 1);
       }
-      return players.filter(player => !player.linked_user_id && (!${skipGuests} || !player.is_guest))
+      return players.filter(player => !player.linked_user_id && !player.is_guest)
         .sort((a, b) => (races.get(b.user_id) ?? 0) - (races.get(a.user_id) ?? 0))
         .map(player => ({ id: player.user_id, name: player.global_name || player.user_name || player.user_id }));
     })()`);
     const remaining = players.filter((player) => !done.has(player.id));
-    console.log(`${players.length} ${skipGuests ? 'registered ' : ''}profiles at ${origin}; ${players.length - remaining.length} already verified.`);
+    console.log(`${players.length} registered profiles at ${origin}; ${players.length - remaining.length} already verified.`);
     let visited = 0;
     let failures = 0;
     for (const player of remaining.slice(0, limit)) {
