@@ -85,6 +85,12 @@ const IMPATIENT_SPEND_TARGET = 20000;
 const OLD_FAITHFUL_REQUIRED_WINS = 10;
 const EEVEE_POKEDEX_ID = 133;
 const EXPLOSION_MOVE_ID = 153;
+// Swords Dance, Petal Dance, Feather Dance, Teeter Dance, Dragon Dance,
+// Quiver Dance, and Clangorous Soul.
+const DANCING_MOVE_IDS = new Set<number>([14, 80, 297, 298, 349, 483, 703]);
+// Form changes stored as evolution links but not real evolutions: Smeargle,
+// Castform, Rotom, Wishiwashi, and Minior.
+const FORM_CHANGE_ONLY_POKEDEX_IDS = new Set([235, 351, 479, 746, 774]);
 const WISHIWASHI_POKEDEX_ID = 746;
 const SCHOOLIN_ON_EM_MIN_KOS = 11;
 const TRUE_LOVE_SHARED_RACES = 10;
@@ -347,19 +353,19 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'say-less',
     name: 'Say Less',
-    description: 'Champ an auction race in which you place fewer than 10 bids.',
+    description: 'Champ an auction race in which you place fewer than 10 bids',
     icon: 'SayLess.png',
   },
   {
     id: 'bidding-addict',
     name: 'Bidding Addict',
-    description: 'Champ an auction race in which you bid on more than 30 Pokemon.',
+    description: 'Champ an auction race in which you bid on more than 30 Pokemon',
     icon: 'BiddingAddict.png',
   },
   {
     id: 'nobody-left-behind',
     name: 'Nobody Left Behind',
-    description: 'Champ an 8+ player auction race in which all 8 players champ',
+    description: 'Play in an 8+ player auction race in which all 8 players champ',
     icon: 'NobodyLeftBehind.png',
   },
   {
@@ -395,7 +401,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'blessed-by-kagami',
     name: 'Blessed by Kagami',
-    description: 'Champ a race in which you draft 2 water and 2 grass types.',
+    description: 'Champ a race in which you draft 2 water and 2 grass types',
     icon: 'BlessedbyKagami.png',
   },
   {
@@ -447,6 +453,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'SchoolinOnEm.png',
   },
   {
+    id: 'how',
+    name: '...How?',
+    description: 'Earn a KO with Ledian',
+    icon: 'How.png',
+  },
+  {
     id: 'old-faithful',
     name: 'Old Faithful',
     description: 'Champ 10 races with the same Pokémon',
@@ -457,6 +469,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Artisan',
     description: 'Enter the Hall of Fame with Smeargle',
     icon: 'Artisan.png',
+  },
+  {
+    id: 'infinite-potential',
+    name: 'Infinite Potential',
+    description: "Enter the Hall of Fame with a Pokémon who isn't fully evolved",
+    icon: 'InfinitePotential.png',
   },
   {
     id: 'criminal',
@@ -503,7 +521,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'noble-sacrifice',
     name: 'Noble Sacrifice',
-    description: 'Enter the Hall of Fame with a fainted Pokémon who knows Explosion.',
+    description: 'Enter the Hall of Fame with a fainted Pokémon who knows Explosion',
     icon: 'NobleSacrifice.png',
   },
   {
@@ -511,6 +529,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Fear Me',
     description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
     icon: 'Fear Me.png',
+  },
+  {
+    id: 'takes-two-to-tango',
+    name: 'Takes Two to Tango',
+    description: 'Enter the Hall of Fame with 2 Pokémon who know dancing moves',
+    icon: 'MasterDancer.png',
   },
   {
     id: 'horsing-around',
@@ -685,6 +709,20 @@ Object.values(SPECIES_BY_ID).forEach((info) => {
   WISHIWASHI_NAME_KEYS.add(normalizeName(info.icon));
 });
 
+const LEDIAN_POKEDEX_ID = 166;
+const LEDIAN_ROM_IDS = new Set<number>([
+  LEDIAN_POKEDEX_ID,
+  ...Object.entries(SPECIES_BY_ID)
+    .filter(([, info]) => info.baseId === LEDIAN_POKEDEX_ID)
+    .map(([id]) => Number(id)),
+]);
+const LEDIAN_NAME_KEYS = new Set<string>(['ledian']);
+Object.values(SPECIES_BY_ID).forEach((info) => {
+  if (info.baseId !== LEDIAN_POKEDEX_ID) return;
+  LEDIAN_NAME_KEYS.add(normalizeName(info.name));
+  LEDIAN_NAME_KEYS.add(normalizeName(info.icon));
+});
+
 function didBeatWally(
   team: MatchHistoryTeam,
   bossBattleHistory: Map<number, BossBattleHistoryEntry[]>,
@@ -730,6 +768,23 @@ function didWishiwashiEarnOverTenKos(team: MatchHistoryTeam): boolean {
         (WISHIWASHI_NAME_KEYS.has(normalizeName(mon.name)) ||
           WISHIWASHI_NAME_KEYS.has(normalizeName(mon.icon))) &&
         hasEnoughKos(mon.ko_count),
+    )
+  );
+}
+
+/** Ledian is not draftable, but it can still appear in a save and land a KO. */
+function earnedKoWithLedian(team: MatchHistoryTeam): boolean {
+  const hasKo = (kos: number | null | undefined) => (kos ?? 0) > 0;
+
+  return (
+    (team.run_stats ?? []).some(
+      (mon) => LEDIAN_ROM_IDS.has(mon.species_id) && hasKo(mon.ko_count),
+    ) ||
+    (team.hall_of_fame_team ?? []).some(
+      (mon) =>
+        (LEDIAN_NAME_KEYS.has(normalizeName(mon.name)) ||
+          LEDIAN_NAME_KEYS.has(normalizeName(mon.icon))) &&
+        hasKo(mon.ko_count),
     )
   );
 }
@@ -824,6 +879,12 @@ function hasTwoNightEvolutionMons(team: MatchHistoryTeam): boolean {
     else if (NIGHT_OWL_KEYS.has(iconKey)) matching.add(iconKey);
   });
   return matching.size >= 2;
+}
+
+function hasTwoDancingHallOfFameMons(team: MatchHistoryTeam): boolean {
+  return (team.hall_of_fame_team ?? []).filter((mon) =>
+    (mon.moves ?? []).some((moveId) => DANCING_MOVE_IDS.has(moveId)),
+  ).length >= 2;
 }
 
 function hasThreeHorseCouncilMembers(team: MatchHistoryTeam): boolean {
@@ -1292,6 +1353,45 @@ function pokemonFormKey(id: number, form?: string | null): string {
   return `${id}:${normalizedForm === 'base' ? '' : normalizedForm}`;
 }
 
+/**
+ * Species that can still evolve, resolved from the Pokedex's evolution links.
+ * Mega forms are transformations rather than evolutions, so they must not make
+ * their parent look unevolved.
+ */
+function getNotFullyEvolvedIdentityKeys(pokemon: Pokemon[]): Set<string> {
+  const byFormKey = new Map<string, Pokemon>();
+  pokemon.forEach((mon) => {
+    byFormKey.set(pokemonFormKey(mon.pokedex_id ?? mon.id, mon.form), mon);
+  });
+
+  const keys = new Set<string>();
+  pokemon.forEach((mon) => {
+    if (!mon.evolves_from_id) return;
+    const form = (mon.form ?? '').trim().toLowerCase();
+    if (form === 'mega' || form === 'mega x' || form === 'mega y') return;
+
+    const parentId = Number(mon.evolves_from_id);
+    if (!Number.isInteger(parentId)) return;
+    const parent = byFormKey.get(pokemonFormKey(parentId, mon.evolves_from_form));
+    if (!parent) return;
+    if (FORM_CHANGE_ONLY_POKEDEX_IDS.has(parent.pokedex_id ?? parent.id)) return;
+
+    keys.add(normalizeName(parent.form ? `${parent.name}-${parent.form}` : parent.name));
+  });
+  return keys;
+}
+
+function hasNotFullyEvolvedHallOfFameMon(
+  team: MatchHistoryTeam,
+  notFullyEvolvedKeys: Set<string>,
+): boolean {
+  return (team.hall_of_fame_team ?? []).some((mon) =>
+    [mon.icon, mon.name].some(
+      (value) => Boolean(value) && notFullyEvolvedKeys.has(normalizeName(value)),
+    ),
+  );
+}
+
 function hasTwoWaterAndGrassPicks(team: MatchHistoryTeam, pokemonByForm: Map<string, Pokemon>): boolean {
   let water = 0;
   let grass = 0;
@@ -1609,6 +1709,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     [pokemonFormKey(mon.pokedex_id ?? mon.id, mon.form), mon],
   ));
   const pokemonLookup = pokemonByName(ctx.pokemon);
+  const notFullyEvolvedKeys = getNotFullyEvolvedIdentityKeys(ctx.pokemon);
 
   const trueLove = getMostPlayedOpponent(ctx);
   const earned: Record<string, boolean> = {
@@ -1686,11 +1787,16 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       return koCounts.some((kos) => kos >= 20);
     }),
     'schoolin-on-em': winningTeams.some(didWishiwashiEarnOverTenKos),
+    // A Ledian KO can happen in any save, even one that never became a win.
+    how: ctx.matchHistory.some(earnedKoWithLedian),
     'old-faithful': wonTenRacesWithSameDraftPick(winningTeams),
     artisan: winningTeams.some((team) =>
       (team.hall_of_fame_team ?? []).some(
         (mon) => normalizeName(mon.name) === 'smeargle' || normalizeName(mon.icon) === 'smeargle',
       ),
+    ),
+    'infinite-potential': allWinningTeams.some((team) =>
+      hasNotFullyEvolvedHallOfFameMon(team, notFullyEvolvedKeys),
     ),
     criminal: winningTeams.some((team) =>
       (team.hall_of_fame_team ?? []).some(
@@ -1708,6 +1814,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       hall_of_fame_team?.length === 6 &&
       hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
     ),
+    'takes-two-to-tango': allWinningTeams.some(hasTwoDancingHallOfFameMons),
     'horsing-around': allWinningTeams.some(hasThreeHorseCouncilMembers),
     'good-as-new': hasAllHallOfFameKeys(allWinningTeams, GOOD_AS_NEW_KEYS),
     'rainbow-warrior': hasAllHallOfFameKeys(allWinningTeams, EEVEELUTION_ICONS),

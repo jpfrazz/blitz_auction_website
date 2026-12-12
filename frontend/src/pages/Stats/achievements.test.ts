@@ -224,9 +224,27 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(69);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(69);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(69);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(72);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(72);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(72);
+    expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
+      id: 'how',
+      name: '...How?',
+      description: 'Earn a KO with Ledian',
+      icon: 'How.png',
+    });
+    expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'infinite-potential')).toEqual({
+      id: 'infinite-potential',
+      name: 'Infinite Potential',
+      description: "Enter the Hall of Fame with a Pokémon who isn't fully evolved",
+      icon: 'InfinitePotential.png',
+    });
+    expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'takes-two-to-tango')).toEqual({
+      id: 'takes-two-to-tango',
+      name: 'Takes Two to Tango',
+      description: 'Enter the Hall of Fame with 2 Pokémon who know dancing moves',
+      icon: 'MasterDancer.png',
+    });
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -461,6 +479,40 @@ describe('computePlayerAchievements', () => {
     expect(earnedFor({ ...electrode, moves: [730] })).toBe(false);
     expect(earnedFor({ ...electrode, moves: undefined })).toBe(false);
     expect(earnedFor({ ...electrode, fainted: undefined })).toBe(false);
+  });
+
+  it('awards Takes Two to Tango for two dancing Pokemon on the same Hall of Fame team', () => {
+    const dancer = (name: string, moveId: number): HallOfFamePokemon => ({
+      ...hofMon(name),
+      moves: [moveId],
+    });
+    const race = (id: number, hall_of_fame_team: HallOfFamePokemon[]) =>
+      team({ team_id: id, draft_id: `takes-two-to-tango-${id}`, hall_of_fame_team });
+    const earnedFor = (matchHistory: MatchHistoryTeam[], valid = true) => earnedIds(baseContext({
+      matchHistory,
+      validDraftIds: valid ? new Set(matchHistory.map((entry) => entry.draft_id)) : new Set(),
+    })).has('takes-two-to-tango');
+
+    // Every listed dance move counts.
+    [14, 80, 297, 298, 349, 483, 703].forEach((moveId) => {
+      expect(earnedFor([race(1, [dancer('Oricorio', moveId), hofMon('Pikachu')])])).toBe(false);
+      expect(earnedFor([race(1, [dancer('Oricorio', moveId), dancer('Pikachu', 14)])])).toBe(true);
+    });
+    // The same dance move on two Pokemon still counts.
+    expect(earnedFor([race(1, [dancer('Oricorio', 349), dancer('Altaria', 349)])])).toBe(true);
+    // Other dance moves and missing move data do not count.
+    expect(earnedFor([race(1, [dancer('Oricorio', 240), dancer('Pikachu', 240)])])).toBe(false);
+    expect(earnedFor([race(1, [dancer('Oricorio', 14), hofMon('Pikachu')])])).toBe(false);
+    // Both dancers must share one Hall of Fame team.
+    expect(earnedFor([
+      race(1, [dancer('Oricorio', 14)]),
+      race(2, [dancer('Pikachu', 349)]),
+    ])).toBe(false);
+    // Casual runs count as Hall of Fame entries too.
+    expect(earnedFor(
+      [race(1, [dancer('Oricorio', 14), dancer('Pikachu', 349)])],
+      false,
+    )).toBe(true);
   });
 
   it('awards Fear Me for two recorded Intimidate users on the same six-Pokemon team', () => {
@@ -1591,6 +1643,59 @@ describe('computePlayerAchievements', () => {
     // Only competitive wins count.
     expect(earnedFor([race({ runKos: 11 })], { valid: false }).has('schoolin-on-em')).toBe(false);
     expect(earnedFor([race({ runKos: 11, won: false })]).has('schoolin-on-em')).toBe(false);
+  });
+
+  it('awards ...How? for a Ledian KO in any save', () => {
+    const race = (
+      options: {
+        speciesId?: number;
+        runKos?: number | null;
+        hofKos?: number;
+        hofName?: string;
+        hofIcon?: string;
+      } = {},
+    ) => team({
+      team_id: 1,
+      draft_id: `how-${options.speciesId ?? 166}-${options.runKos ?? 0}`,
+      run_stats: [{
+        species_id: options.speciesId ?? 166,
+        personality: 1,
+        ko_count: options.runKos ?? 0,
+        total_turns: null,
+        level: 50,
+        fainted: false,
+      }],
+      hall_of_fame_team: options.hofKos === undefined ? null : [{
+        name: options.hofName ?? 'Ledian',
+        icon: options.hofIcon ?? 'ledian',
+        ko_count: options.hofKos ?? 0,
+      }],
+    });
+    const earnedFor = (races: MatchHistoryTeam[], valid = true) => earnedIds(baseContext({
+      matchHistory: races,
+      validDraftIds: valid ? new Set(races.map((entry) => entry.draft_id)) : new Set(),
+    }));
+
+    expect(earnedFor([race({ runKos: 1 })]).has('how')).toBe(true);
+    expect(earnedFor([race({ runKos: 0 })]).has('how')).toBe(false);
+    expect(earnedFor([race({ runKos: null })]).has('how')).toBe(false);
+
+    // Hall of Fame KO counts also qualify.
+    expect(earnedFor([race({ runKos: 0, hofKos: 1 })]).has('how')).toBe(true);
+    expect(earnedFor([race({ runKos: 0, hofKos: 0 })]).has('how')).toBe(false);
+
+    // Name or icon alone identifies Ledian.
+    expect(earnedFor([race({ runKos: 0, hofKos: 1, hofName: 'Unknown', hofIcon: 'ledian' })])
+      .has('how')).toBe(true);
+    expect(earnedFor([race({ runKos: 0, hofKos: 1, hofName: 'Ledian', hofIcon: 'unknown' })])
+      .has('how')).toBe(true);
+
+    // Other species do not count.
+    expect(earnedFor([race({ speciesId: 167, runKos: 1 })]).has('how')).toBe(false);
+
+    // Casual and unfinished saves count for this collection achievement.
+    expect(earnedFor([race({ runKos: 1 })], false).has('how')).toBe(true);
+    expect(earnedFor([team({ team_id: 2, draft_id: 'empty' })]).has('how')).toBe(false);
   });
 
   it('awards Old Faithful for 10 non-casual wins with the same draft pick', () => {
@@ -2843,6 +2948,118 @@ describe('computePlayerAchievements', () => {
     // Non-winning runs do not contribute.
     expect(earnedFor([{ ...winningTeam(1, [corsola]), hall_of_fame_team: [] }])
       .has('good-as-new')).toBe(false);
+  });
+
+  it('awards Infinite Potential for a Hall of Fame Pokemon that can still evolve', () => {
+    const mon = (
+      id: number,
+      name: string,
+      overrides: Partial<Pokemon> = {},
+    ): Pokemon => ({ id, pokedex_id: id, name, ...overrides });
+
+    const pokemon: Pokemon[] = [
+      mon(25, 'Pikachu'),
+      mon(26, 'Raichu', { evolves_from_id: '25' }),
+      mon(133, 'Eevee'),
+      mon(134, 'Vaporeon', { evolves_from_id: '133' }),
+      // Mega forms are transformations, not evolutions.
+      mon(359, 'Absol'),
+      mon(359, 'Absol', { form: 'Mega', evolves_from_id: '359', mega: 'Mega' }),
+      // This evolution link only belongs to Galarian Meowth.
+      mon(52, 'Meowth'),
+      mon(52, 'Meowth', { form: 'Galar' }),
+      mon(863, 'Perrserker', { evolves_from_id: '52', evolves_from_form: 'Galar' }),
+    ];
+
+    const winningTeam = (teamId: number, hallOfFameTeam: HallOfFamePokemon[]) =>
+      team({
+        team_id: teamId,
+        draft_id: `d${teamId}`,
+        hall_of_fame_team: hallOfFameTeam,
+      });
+    const earnedFor = (
+      teams: MatchHistoryTeam[],
+      options: { validDraftIds?: Set<string> } = {},
+    ) => earnedIds(baseContext({
+      matchHistory: teams,
+      pokemon,
+      validDraftIds: options.validDraftIds ?? new Set(teams.map((entry) => entry.draft_id)),
+    }));
+
+    expect(earnedFor([winningTeam(1, [hofMon('Pikachu')])]).has('infinite-potential')).toBe(true);
+    expect(earnedFor([winningTeam(1, [hofMon('Raichu')])]).has('infinite-potential')).toBe(false);
+    expect(earnedFor([winningTeam(1, [hofMon('Eevee')])]).has('infinite-potential')).toBe(true);
+    expect(earnedFor([winningTeam(1, [hofMon('Vaporeon')])]).has('infinite-potential')).toBe(false);
+
+    // Any single still-evolving Pokemon on the team is enough.
+    expect(earnedFor([winningTeam(1, [hofMon('Raichu'), hofMon('Pikachu')])])
+      .has('infinite-potential')).toBe(true);
+
+    // Name or icon alone identifies the Hall of Fame mon.
+    expect(earnedFor([winningTeam(1, [{ name: 'Unknown', icon: 'pikachu', ko_count: null }])])
+      .has('infinite-potential')).toBe(true);
+    expect(earnedFor([winningTeam(1, [{ name: 'Pikachu', icon: 'unknown', ko_count: null }])])
+      .has('infinite-potential')).toBe(true);
+
+    // Mega-only children do not make their base form count as unevolved.
+    expect(earnedFor([winningTeam(1, [hofMon('Absol')])]).has('infinite-potential')).toBe(false);
+
+    // Regional evolution links are form-aware.
+    expect(earnedFor([winningTeam(1, [
+      { name: 'Meowth-Galar', icon: 'meowth-galar', ko_count: null },
+    ])]).has('infinite-potential')).toBe(true);
+    expect(earnedFor([winningTeam(1, [hofMon('Meowth')])]).has('infinite-potential')).toBe(false);
+    expect(earnedFor([winningTeam(1, [hofMon('Perrserker')])]).has('infinite-potential')).toBe(false);
+
+    // Casual runs count as Hall of Fame entries too.
+    expect(earnedFor(
+      [winningTeam(1, [hofMon('Pikachu')])],
+      { validDraftIds: new Set() },
+    ).has('infinite-potential')).toBe(true);
+
+    // Non-winning teams do not contribute.
+    expect(earnedFor([team({ team_id: 1, draft_id: 'd1', hall_of_fame_team: [] })])
+      .has('infinite-potential')).toBe(false);
+  });
+
+  it('does not count form-change species as not fully evolved', () => {
+    const formChanges = [
+      { id: 235, name: 'Smeargle', form: 'Decorator' },
+      { id: 351, name: 'Castform', form: 'Sunny' },
+      { id: 479, name: 'Rotom', form: 'Heat' },
+      { id: 746, name: 'Wishiwashi', form: 'School' },
+      { id: 774, name: 'Minior', form: 'Core' },
+    ];
+    const pokemon: Pokemon[] = [];
+    formChanges.forEach(({ id, name, form }) => {
+      pokemon.push({ id, pokedex_id: id, name });
+      pokemon.push({ id, pokedex_id: id, name, form, evolves_from_id: String(id) });
+    });
+    // Corsola's on-death transformation is still an evolution in this game's data.
+    pokemon.push({ id: 222, pokedex_id: 222, name: 'Corsola' });
+    pokemon.push({
+      id: 222,
+      pokedex_id: 222,
+      name: 'Corsola',
+      form: 'Galar',
+      evolves_from_id: '222',
+    });
+
+    const earnedFor = (mons: HallOfFamePokemon[]) => earnedIds(baseContext({
+      matchHistory: [team({ team_id: 1, draft_id: 'd1', hall_of_fame_team: mons })],
+      pokemon,
+      validDraftIds: new Set(['d1']),
+    })).has('infinite-potential');
+
+    formChanges.forEach(({ name, form }) => {
+      expect(earnedFor([hofMon(name)])).toBe(false);
+      expect(earnedFor([{
+        name: `${name}-${form}`,
+        icon: `${name.toLowerCase()}-${form.toLowerCase()}`,
+        ko_count: null,
+      }])).toBe(false);
+    });
+    expect(earnedFor([hofMon('Corsola')])).toBe(true);
   });
 
   it('awards Night Owl for two night-evolving Pokémon on one Hall of Fame team', () => {
