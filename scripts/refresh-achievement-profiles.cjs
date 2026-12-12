@@ -10,7 +10,8 @@ const { setTimeout: delay } = require('node:timers/promises');
 const chrome = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const args = process.argv.slice(2);
 const skipGuests = args.includes('--skip-guests');
-const [target, maxProfiles] = args.filter((arg) => arg !== '--skip-guests');
+const fresh = args.includes('--fresh');
+const [target, maxProfiles] = args.filter((arg) => arg !== '--skip-guests' && arg !== '--fresh');
 const limit = maxProfiles ? Number(maxProfiles) : Infinity;
 const throttleMs = 400;
 const reportPath = '/api/updates/achievements';
@@ -64,11 +65,11 @@ function connect(url, onEvent) {
 
 async function main() {
   assert(target && (limit === Infinity || (Number.isInteger(limit) && limit > 0)),
-    'Usage: node scripts/refresh-achievement-profiles.cjs <site-origin> [max-profiles] [--skip-guests]');
+    'Usage: node scripts/refresh-achievement-profiles.cjs <site-origin> [max-profiles] [--skip-guests] [--fresh]');
   const origin = new URL(target).origin;
   const accountScope = skipGuests ? '-registered' : '';
   const checkpoint = path.join(os.tmpdir(), `blitz-achievements-${encodeURIComponent(origin)}${accountScope}.json`);
-  const done = new Set(JSON.parse(await fs.readFile(checkpoint, 'utf8').catch((error) => {
+  const done = new Set(fresh ? [] : JSON.parse(await fs.readFile(checkpoint, 'utf8').catch((error) => {
     if (error.code !== 'ENOENT') throw error;
     return '[]';
   })));

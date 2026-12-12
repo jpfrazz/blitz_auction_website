@@ -3914,6 +3914,10 @@ pub async fn post_player_save(
             let party_matches = hall_of_fame_team.len() == save_data.party.len();
             for (index, mon) in hall_of_fame_team.iter_mut().enumerate() {
                 let saved = party_matches.then(|| &save_data.party[index]);
+                if saved.is_some_and(|saved| saved.species_id == 474) {
+                    mon.name = "Porygon-Z".to_string();
+                    mon.icon = "porygon-z".to_string();
+                }
                 mon.ability = saved.and_then(|saved| {
                     hall_of_fame_ability(saved.species_id, saved.ability_num, &catalog)
                 });

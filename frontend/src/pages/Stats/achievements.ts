@@ -560,7 +560,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'fear-me',
     name: 'Fear Me',
-    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
+    description: 'Enter the Hall of Fame with multiple Pokémon who have Intimidate on your team',
     icon: 'Fear Me.png',
   },
   {
@@ -1459,11 +1459,12 @@ function hasNotFullyEvolvedHallOfFameMon(
   team: MatchHistoryTeam,
   notFullyEvolvedKeys: Set<string>,
 ): boolean {
-  return (team.hall_of_fame_team ?? []).some((mon) =>
-    [mon.icon, mon.name].some(
-      (value) => Boolean(value) && notFullyEvolvedKeys.has(normalizeName(value)),
-    ),
-  );
+  return (team.hall_of_fame_team ?? []).some((mon) => {
+    const keys = [normalizeName(mon.icon ?? ''), normalizeName(mon.name ?? '')];
+    // Older snapshots used Porygon's name with Porygon-Z's icon.
+    if (keys.includes('porygonz')) return false;
+    return keys.some((key) => notFullyEvolvedKeys.has(key));
+  });
 }
 
 function hasTwoWaterAndGrassPicks(team: MatchHistoryTeam, pokemonByForm: Map<string, Pokemon>): boolean {

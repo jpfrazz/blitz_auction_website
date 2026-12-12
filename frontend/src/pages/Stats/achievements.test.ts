@@ -3182,6 +3182,24 @@ describe('computePlayerAchievements', () => {
     expect(earnedFor([hofMon('Corsola')])).toBe(true);
   });
 
+  it('excludes mislabeled Porygon-Z from Infinite Potential and preserves legitimate wins', () => {
+    const pokemon: Pokemon[] = [
+      { id: 137, name: 'Porygon' },
+      { id: 233, name: 'Porygon2', evolves_from_id: '137' },
+      { id: 474, name: 'Porygon-Z', evolves_from_id: '233' },
+    ];
+    const race = (team_id: number, ...hall_of_fame_team: HallOfFamePokemon[]) =>
+      team({ team_id, draft_id: `porygon-${team_id}`, hall_of_fame_team });
+    const earns = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ pokemon, matchHistory })).has('infinite-potential');
+    const mislabeled = { ...hofMon('Porygon'), icon: 'porygon-z' };
+
+    expect(earns(race(1, mislabeled))).toBe(false);
+    expect(earns(race(1, hofMon('Porygon-Z')))).toBe(false);
+    expect(earns(race(1, mislabeled, hofMon('Porygon2')))).toBe(true);
+    expect(earns(race(1, mislabeled), race(2, hofMon('Porygon')))).toBe(true);
+  });
+
   it('awards Night Owl for two night-evolving Pokémon on one Hall of Fame team', () => {
     const nightMons: HallOfFamePokemon[] = [
       { name: 'Decidueye', icon: 'decidueye', ko_count: null },

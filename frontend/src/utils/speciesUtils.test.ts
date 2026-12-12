@@ -1,4 +1,17 @@
-import { getEnemyIconName, getIconName } from './speciesUtils';
+import { createResolveMetadata, getEnemyIconName, getIconName } from './speciesUtils';
+
+it('resolves Porygon-Z as its own evolution even when only Porygon metadata is available', () => {
+  const catalog = new Map([
+    [137, [{ name: 'Porygon' }]],
+    [474, [{ name: 'Porygon Z', ability1: 'Adaptability' }]],
+  ]);
+  expect(createResolveMetadata(catalog, {})(474)).toMatchObject({
+    name: 'Porygon-Z', ability1: 'Adaptability', pokedex_id: 474,
+  });
+  catalog.delete(474);
+  expect(createResolveMetadata(catalog, {})(474).name).toBe('Porygon-Z');
+  expect(createResolveMetadata(catalog, {})(137).name).toBe('Porygon');
+});
 
 describe('getEnemyIconName', () => {
   it('keeps the regular Ninetales-Alola sprite for Glacia', () => {

@@ -169,6 +169,14 @@ export const createResolveMetadata = (
       return { name: 'Egg', abilities: ['Unknown'] };
     }
 
+    // The ROM groups Porygon-Z with Porygon for form lookup, but it is
+    // a separate evolution with its own catalog entry and display name.
+    if (speciesId === 474) {
+      const metadata = pokemonById.get(474)?.find((mon) => !mon.form)
+        ?? pokemonById.get(137)?.find((mon) => mon.form?.toLowerCase() === 'z');
+      return { abilities: ['Unknown'], ...metadata, name: info.name, pokedex_id: speciesId };
+    }
+
     // Plusle and Minun share a combined database entry at dex 311
     if (speciesId === 311 || speciesId === 312) {
       const combinedEntry = pokemonById.get(311)?.[0];

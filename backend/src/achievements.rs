@@ -97,35 +97,25 @@ pub struct ManualAchievementUpdate {
 
 const CATALOG_PAGE_SIZE: i64 = 48;
 
-// A registered profile is the canonical profile for its linked guests.
-// Prefer the registered profile's snapshot once one exists, since it
-// already includes the guest's race history.
+// Use registered profiles' own snapshots and overrides for both catalog views.
 const CATALOG_EARNERS: &str = r#"
     WITH candidates AS (
-        SELECT COALESCE(guest.discord_user_id, snapshot.user_id) AS user_id,
-               earned.achievement_id
+        SELECT snapshot.user_id, earned.achievement_id
         FROM achievement_earned_snapshots snapshot
-        LEFT JOIN guests guest ON guest.user_id = snapshot.user_id
         CROSS JOIN LATERAL jsonb_array_elements_text(snapshot.earned_ids) AS earned(achievement_id)
         WHERE ($1::text IS NULL OR earned.achievement_id = $1)
-          AND NOT EXISTS (
-              SELECT 1 FROM achievement_earned_snapshots registered
-              WHERE registered.user_id = guest.discord_user_id
-          )
         UNION
         SELECT user_id, achievement_id
         FROM manual_achievements
         WHERE earned AND ($1::text IS NULL OR achievement_id = $1)
     ), earners AS (
-        SELECT c.achievement_id, c.user_id, u.user_id IS NOT NULL AS is_registered,
-               COALESCE(NULLIF(BTRIM(u.global_name), ''), u.user_name, g.user_name) AS display_name
+        SELECT c.achievement_id, c.user_id,
+               COALESCE(NULLIF(BTRIM(u.global_name), ''), u.user_name) AS display_name
         FROM candidates c
-        LEFT JOIN users u ON u.user_id = c.user_id
-        LEFT JOIN guests g ON g.user_id = c.user_id AND g.discord_user_id IS NULL
+        JOIN users u ON u.user_id = c.user_id
         LEFT JOIN manual_achievements override
             ON override.user_id = c.user_id AND override.achievement_id = c.achievement_id
-        WHERE (u.user_id IS NOT NULL OR g.user_id IS NOT NULL)
-          AND COALESCE(override.earned, TRUE)
+        WHERE COALESCE(override.earned, TRUE)
     )
 "#;
 
@@ -177,7 +167,7 @@ pub async fn get_achievement_players(
     }
 
     let query = format!(
-        "{CATALOG_EARNERS} SELECT user_id, display_name FROM earners WHERE is_registered
+        "{CATALOG_EARNERS} SELECT user_id, display_name FROM earners
          ORDER BY LOWER(display_name), display_name, user_id LIMIT $2 OFFSET $3"
     );
     let mut players = sqlx::query_as::<_, AchievementPlayer>(&query)
