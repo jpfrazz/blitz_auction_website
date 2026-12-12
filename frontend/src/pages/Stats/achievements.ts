@@ -19,7 +19,10 @@ import { computeWinningPicksByPokemonKey } from './costBreakdownKos';
 import { computePersonalBestSeconds, isChampionWin, isNonCasualRace } from './raceEligibility';
 import { isOneVOneBan, oneVOneLeftoverOrders, oneVOnePickSlot } from './oneVOneHistory';
 import { isRentalPokemonName, isRentalSpeciesId } from './rentalPool';
-import { isActuallyNicknamed } from '../../utils/speciesUtils';
+import { getIconName, isActuallyNicknamed } from '../../utils/speciesUtils';
+import { findEggHatchStats, isEggAuction } from '../../utils/eggHatchStats';
+import { buildRunStatLineage, type RunStatLineage } from '../../utils/runStatLineage';
+import { getRunStatsByIcon, getRunStatsForPick } from '../../utils/runStatSummary';
 
 export interface AchievementDefinition {
   id: string;
@@ -341,13 +344,13 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'impressive-host',
     name: 'Impressive Host',
-    description: 'Host and win your own auction draft race',
+    description: 'Host and win your own auction race',
     icon: 'ImpressiveHost.png',
   },
   {
     id: 'moneyballer',
     name: 'Moneyballer',
-    description: 'Get an RMV of over $25,000 in a competitive draft',
+    description: 'Get an RMV of over $25,000 in a competitive auction',
     icon: 'Moneyballer.png',
   },
   {
@@ -401,7 +404,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'the-chosen-one',
     name: 'The Chosen One',
-    description: 'Win a 1v1 in which you first pick Mudkip',
+    description: 'Win a 1v1 or booster in which you first pick Mudkip',
     icon: 'ChosenOne.png',
   },
   {
@@ -451,6 +454,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Hard Carried',
     description: 'Champ a race in which one Pokémon earns at least 20 KOs',
     icon: 'HardCarried.png',
+  },
+  {
+    id: 'dark-horse-mvp',
+    name: 'Dark Horse MVP',
+    description: 'Champ a race in which your last pick of a 1v1 or booster earned MVP',
+    icon: 'DarkHorseMVP.png',
   },
   {
     id: 'schoolin-on-em',
@@ -543,6 +552,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'NobleSacrifice.png',
   },
   {
+    id: 'weird-flex-but-okay',
+    name: 'Weird Flex',
+    description: 'Enter the Hall of Fame with a Pokémon that knows only one move',
+    icon: 'WeirdFlex.png',
+  },
+  {
     id: 'fear-me',
     name: 'Fear Me',
     description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
@@ -559,6 +574,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'Horsing Around',
     description: 'Enter the Hall of Fame with 3 members of the Horse Council on your team',
     icon: 'HorsingAround.png',
+  },
+  {
+    id: 'sinister-hooded-gamer',
+    name: 'Sinister Hooded Gamer',
+    description: 'Enter the Hall of Fame with 2 of Magcargo, Camerupt, Abomasnow, or Flygon on your team',
+    icon: 'SinisterHoodedGamer.png',
   },
   {
     id: 'night-owl',
@@ -667,14 +688,21 @@ const WALLY_MON_POOL = new Set([
 ].map(normalizeName));
 const WALLY_REQUIRED_MONS = 3;
 
-// Rapidash, Mudsdale, Magcargo, Zebstrika, Dragalge, and Kingdra.
-const HORSE_COUNCIL = new Set([78, 750, 219, 523, 691, 230]);
-const HORSE_COUNCIL_KEYS = new Map<string, number>();
-for (const { baseId, name, icon } of Object.values(SPECIES_BY_ID)) {
-  if (!HORSE_COUNCIL.has(baseId)) continue;
-  HORSE_COUNCIL_KEYS.set(normalizeName(name), baseId);
-  HORSE_COUNCIL_KEYS.set(normalizeName(icon), baseId);
+function hallOfFameSpeciesKeys(ids: number[]): Map<string, number> {
+  const allowed = new Set(ids);
+  const keys = new Map<string, number>();
+  for (const { baseId, name, icon } of Object.values(SPECIES_BY_ID)) {
+    if (!allowed.has(baseId)) continue;
+    keys.set(normalizeName(name), baseId);
+    keys.set(normalizeName(icon), baseId);
+  }
+  return keys;
 }
+
+// Rapidash, Mudsdale, Magcargo, Zebstrika, Dragalge, and Kingdra.
+const HORSE_COUNCIL_KEYS = hallOfFameSpeciesKeys([78, 750, 219, 523, 691, 230]);
+// Magcargo, Camerupt, Flygon, and Abomasnow.
+const SINISTER_HOODED_GAMER_KEYS = hallOfFameSpeciesKeys([219, 323, 330, 460]);
 
 const ROTOM_APPLIANCE_FORM_KEYS = ['Heat', 'Wash', 'Mow', 'Frost', 'Fan']
   .map((form) => normalizeName(`Rotom-${form}`));
@@ -753,6 +781,57 @@ function hasAllHallOfFameKeys(teams: MatchHistoryTeam[], keys: string[]): boolea
     });
   });
   return keys.every((key) => seen.has(key));
+}
+
+function personalPicksInDraftOrder(team: MatchHistoryTeam): StatsAuction[] {
+  return (team.pokemon_drafted ?? [])
+    .filter((pick) => pick.action === 'PICK' && (
+      (team.user_id != null && pick.winning_user_id === team.user_id) ||
+      (team.guest_id != null && pick.winning_guest_id === team.guest_id)
+    ))
+    .sort((a, b) => a.draft_order - b.draft_order || a.auction_id - b.auction_id);
+}
+
+function lastPickEarnedMvp(team: MatchHistoryTeam, lineage: RunStatLineage): boolean {
+  const picks = personalPicksInDraftOrder(team);
+  const lastPick = picks[picks.length - 1];
+  if (!lastPick) return false;
+
+  const runStats = team.run_stats ?? [];
+  const hallOfFame = team.hall_of_fame_team ?? [];
+  const mostKos = Math.max(
+    0,
+    ...runStats.map((mon) => mon.ko_count ?? 0),
+    ...(team.rental_stats ?? []).map((mon) => mon.ko_count ?? 0),
+    ...hallOfFame.map((mon) => mon.ko_count ?? 0),
+  );
+  if (mostKos <= 0) return false;
+
+  if (isEggAuction(lastPick)) {
+    return findEggHatchStats(runStats, picks, lineage)?.summary.koCount === mostKos;
+  }
+
+  const pickName = ({ name, form }: StatsAuction) =>
+    form && form.toLowerCase() !== 'base' ? `${name}-${form}` : name;
+  const earlierPickIcons = new Set(picks.slice(0, -1).map((pick) => getIconName(pickName(pick))));
+  const lastPickName = pickName(lastPick);
+  const lastPickIcon = getIconName(lastPickName);
+  if (earlierPickIcons.has(lastPickIcon)) return false;
+
+  if (runStats.some((mon) => {
+    if (mon.ko_count !== mostKos) return false;
+    const savedSpecies = SPECIES_BY_ID[mon.species_id];
+    const speciesId = savedSpecies?.form.startsWith('Mega') ? savedSpecies.baseId : mon.species_id;
+    const monIcon = getIconName(SPECIES_BY_ID[speciesId]?.name ?? '', speciesId);
+    if (earlierPickIcons.has(monIcon)) return false;
+    // Resolve each MVP candidate separately so multiple Pokémon in one
+    // evolution line, or a two-Pokémon pick, never have their KOs added.
+    return getRunStatsForPick(getRunStatsByIcon([{ ...mon, species_id: speciesId }], lineage), lastPickName) !== undefined;
+  })) return true;
+
+  return hallOfFame.some((mon) =>
+    mon.ko_count === mostKos && (mon.icon === lastPickIcon || getIconName(mon.name) === lastPickIcon),
+  );
 }
 
 function didWishiwashiEarnOverTenKos(team: MatchHistoryTeam): boolean {
@@ -887,14 +966,13 @@ function hasTwoDancingHallOfFameMons(team: MatchHistoryTeam): boolean {
   ).length >= 2;
 }
 
-function hasThreeHorseCouncilMembers(team: MatchHistoryTeam): boolean {
+function countHallOfFameSpecies(team: MatchHistoryTeam, keys: Map<string, number>): number {
   const members = new Set<number>();
   for (const mon of team.hall_of_fame_team ?? []) {
-    const member = HORSE_COUNCIL_KEYS.get(normalizeName(mon.name)) ??
-      HORSE_COUNCIL_KEYS.get(normalizeName(mon.icon));
+    const member = keys.get(normalizeName(mon.name)) ?? keys.get(normalizeName(mon.icon));
     if (member !== undefined) members.add(member);
   }
-  return members.size >= 3;
+  return members.size;
 }
 
 function didBeatGame(
@@ -1017,16 +1095,7 @@ function hasSingleDigitIvHallOfFameMon(team: MatchHistoryTeam): boolean {
 }
 
 function firstPickIsMudkip(team: MatchHistoryTeam): boolean {
-  const picks = (team.pokemon_drafted ?? []).filter((auction) => {
-    if (team.draft_type !== '1v1') return true;
-    return auction.action === 'PICK';
-  });
-  if (picks.length === 0) return false;
-
-  const firstOrder = Math.min(...picks.map((auction) => auction.draft_order));
-  return picks.some(
-    (auction) => auction.draft_order === firstOrder && auction.pokedex_id === MUDKIP_POKEDEX_ID,
-  );
+  return personalPicksInDraftOrder(team)[0]?.pokedex_id === MUDKIP_POKEDEX_ID;
 }
 
 /**
@@ -1704,6 +1773,10 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     didBeatGame(team, ctx.bossBattleHistory),
   );
   const winningAuctionTeams = allWinningTeams.filter((team) => team.draft_type === 'auction');
+  const competitivePickWins = winningTeams.filter(
+    (team) => team.draft_type === '1v1' || team.draft_type === 'booster',
+  );
+  const pickLineage = competitivePickWins.length > 0 ? buildRunStatLineage(ctx.pokemon) : null;
   const pokemonById = new Map(ctx.pokemon.map((mon) => [mon.id, mon]));
   const pokemonByForm = new Map(ctx.pokemon.map((mon) =>
     [pokemonFormKey(mon.pokedex_id ?? mon.id, mon.form), mon],
@@ -1762,9 +1835,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'who-are-you': winningTeams.some(
       (team) => didBeatWally(team, ctx.bossBattleHistory) && hasThreeOfWallysMons(team),
     ),
-    'the-chosen-one': winningTeams.some(
-      (team) => team.draft_type === '1v1' && firstPickIsMudkip(team),
-    ),
+    'the-chosen-one': competitivePickWins.some(firstPickIsMudkip),
     'blessed-by-kagami': allWinningTeams.some((team) => hasTwoWaterAndGrassPicks(team, pokemonByForm)),
     'type-loyalist': winningTeams.some((team) => hasFourSameTypePicks(team, pokemonById)),
     'pokemon-professor': winningTeams.some(hasAllThreeStarterTypes),
@@ -1786,6 +1857,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       ];
       return koCounts.some((kos) => kos >= 20);
     }),
+    'dark-horse-mvp': pickLineage !== null && competitivePickWins.some((team) => lastPickEarnedMvp(team, pickLineage)),
     'schoolin-on-em': winningTeams.some(didWishiwashiEarnOverTenKos),
     // A Ledian KO can happen in any save, even one that never became a win.
     how: ctx.matchHistory.some(earnedKoWithLedian),
@@ -1810,12 +1882,18 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
         (mon) => mon.fainted === true && mon.moves?.includes(EXPLOSION_MOVE_ID),
       ),
     ),
+    'weird-flex-but-okay': allWinningTeams.some((team) =>
+      (team.hall_of_fame_team ?? []).some((mon) => mon.moves?.filter((move) => move > 0).length === 1),
+    ),
     'fear-me': allWinningTeams.some(({ hall_of_fame_team }) =>
       hall_of_fame_team?.length === 6 &&
       hall_of_fame_team.filter((mon) => mon.ability?.trim().toLowerCase() === 'intimidate').length >= 2,
     ),
     'takes-two-to-tango': allWinningTeams.some(hasTwoDancingHallOfFameMons),
-    'horsing-around': allWinningTeams.some(hasThreeHorseCouncilMembers),
+    'horsing-around': allWinningTeams.some((team) => countHallOfFameSpecies(team, HORSE_COUNCIL_KEYS) >= 3),
+    'sinister-hooded-gamer': allWinningTeams.some((team) =>
+      countHallOfFameSpecies(team, SINISTER_HOODED_GAMER_KEYS) >= 2,
+    ),
     'good-as-new': hasAllHallOfFameKeys(allWinningTeams, GOOD_AS_NEW_KEYS),
     'rainbow-warrior': hasAllHallOfFameKeys(allWinningTeams, EEVEELUTION_ICONS),
     'appliance-master': hasAllHallOfFameKeys(allWinningTeams, ROTOM_APPLIANCE_FORM_KEYS),

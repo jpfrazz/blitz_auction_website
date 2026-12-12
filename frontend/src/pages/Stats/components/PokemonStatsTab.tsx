@@ -12,7 +12,7 @@ import { buildRunStatLineage } from '../../../utils/runStatLineage';
 import { computeAverageKosByPokemonKey, computeWinOpportunitiesByPokemonKey, computeWinningPicksByPokemonKey } from '../costBreakdownKos';
 import { reportRankingSnapshot } from '../../../shared/api/updates';
 
-type SortKey = 'rank' | 'name' | 'avgWinningBid' | 'minBid' | 'maxBid' | 'priceVariance' | 'bidsWon' | 'recentMovement' | 'priceMovement' | 'avgOneVOnePick' | 'total1v1Picks' | 'totalBoosterPicks' | 'avgKOs' | 'wins' | 'winPercentage';
+type SortKey = 'rank' | 'name' | 'avgWinningBid' | 'minBid' | 'maxBid' | 'priceVariance' | 'bidsWon' | 'recentMovement' | 'priceMovement' | 'avgOneVOnePick' | 'totalPicks' | 'avgKOs' | 'wins' | 'winPercentage';
 
 interface PokemonAggregate {
   key: string;
@@ -28,8 +28,7 @@ interface PokemonAggregate {
   recentMovement: number;
   priceMovement: number;
   avgOneVOnePick: number | null;
-  total1v1Picks: number;
-  totalBoosterPicks: number;
+  totalPicks: number;
   avgKOs: number | null;
   wins: number;
   winPercentage: number | null;
@@ -528,8 +527,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
         recentMovement: 0,
         priceMovement: 0,
         avgOneVOnePick,
-        total1v1Picks: oneVOneHistory?.picks ?? 0,
-        totalBoosterPicks: boosterPickMap.get(entry.key)?.length ?? 0,
+        totalPicks: (oneVOneHistory?.picks ?? 0) + (boosterPickMap.get(entry.key)?.length ?? 0),
         avgKOs: avgKOsByKey.get(entry.key) ?? null,
         wins,
         winPercentage: winOpportunities > 0 ? wins / winOpportunities : null,
@@ -790,7 +788,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                   <th className="sortable" onClick={() => handleSort('recentMovement')}>
                     {sortConfig.key === 'recentMovement' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('name')}>
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'name' || undefined} onClick={() => handleSort('name')}>
                     Pokemon {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
                   <th className="sortable" onClick={() => handleSort('avgWinningBid')}>
@@ -799,25 +797,22 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                   <th className="sortable" onClick={() => handleSort('priceMovement')}>
                     Price +/- {sortConfig.key === 'priceMovement' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('bidsWon')}>
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'bidsWon' || undefined} onClick={() => handleSort('bidsWon')}>
                     Sales {sortConfig.key === 'bidsWon' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('avgOneVOnePick')}>
+                  <th className="sortable avg-one-v-one-pick" data-sort-highlighted={sortConfig.key === 'avgOneVOnePick' || undefined} onClick={() => handleSort('avgOneVOnePick')}>
                     Avg 1v1 Pick {sortConfig.key === 'avgOneVOnePick' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('total1v1Picks')}>
-                    1v1 Picks {sortConfig.key === 'total1v1Picks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'totalPicks' || undefined} onClick={() => handleSort('totalPicks')}>
+                    PICKS {sortConfig.key === 'totalPicks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('totalBoosterPicks')}>
-                    Booster Picks {sortConfig.key === 'totalBoosterPicks' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                  </th>
-                  <th className="sortable" onClick={() => handleSort('avgKOs')} title="Average KOs from completed runs that beat Steven or Wally">
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'avgKOs' || undefined} onClick={() => handleSort('avgKOs')} title="Average KOs from completed runs that beat Steven or Wally">
                     AVG KOS {sortConfig.key === 'avgKOs' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('wins')} title="Non-casual races where this Pokemon was drafted or picked and the team beat Steven or Wally">
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'wins' || undefined} onClick={() => handleSort('wins')} title="Non-casual races where this Pokemon was drafted or picked and the team beat Steven or Wally">
                     Wins {sortConfig.key === 'wins' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
-                  <th className="sortable" onClick={() => handleSort('winPercentage')} title="Wins divided by non-casual races with boss battle data where this Pokemon was drafted or picked">
+                  <th className="sortable" data-sort-highlighted={sortConfig.key === 'winPercentage' || undefined} onClick={() => handleSort('winPercentage')} title="Wins divided by non-casual races with boss battle data where this Pokemon was drafted or picked">
                     Win % {sortConfig.key === 'winPercentage' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                   </th>
                 </tr>
@@ -852,7 +847,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                           ? `↓ ${Math.abs(entry.recentMovement)}`
                           : '-'}
                     </td>
-                    <td>
+                    <td data-sort-highlighted={sortConfig.key === 'name' || undefined}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{ width: '32px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
                           <img
@@ -881,17 +876,16 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                           ? `↓ $${Math.abs(entry.priceMovement).toLocaleString()}`
                           : '-'}
                     </td>
-                    <td>{entry.bidsWon}</td>
-                    <td>{entry.avgOneVOnePick !== null ? parseFloat(entry.avgOneVOnePick.toFixed(1)).toLocaleString() : '-'}</td>
-                    <td>{entry.total1v1Picks}</td>
-                    <td>{entry.totalBoosterPicks}</td>
-                    <td>{entry.avgKOs !== null ? parseFloat(entry.avgKOs.toFixed(1)).toLocaleString() : '-'}</td>
-                    <td>{entry.wins}</td>
-                    <td>{entry.winPercentage !== null ? `${(entry.winPercentage * 100).toFixed(1)}%` : '-'}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'bidsWon' || undefined}>{entry.bidsWon}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'avgOneVOnePick' || undefined}>{entry.avgOneVOnePick !== null ? parseFloat(entry.avgOneVOnePick.toFixed(1)).toLocaleString() : '-'}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'totalPicks' || undefined}>{entry.totalPicks}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'avgKOs' || undefined}>{entry.avgKOs !== null ? parseFloat(entry.avgKOs.toFixed(1)).toLocaleString() : '-'}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'wins' || undefined}>{entry.wins}</td>
+                    <td data-sort-highlighted={sortConfig.key === 'winPercentage' || undefined}>{entry.winPercentage !== null ? `${(entry.winPercentage * 100).toFixed(1)}%` : '-'}</td>
                   </tr>
                     {expandedPokemon === entry.key && (
                       <tr className="price-history-dropdown-row">
-                        <td colSpan={12}>
+                        <td colSpan={11}>
                           <div className="price-history-container">
                             <PokemonHistoryChart 
                               pokemonKey={entry.key} 
@@ -912,7 +906,7 @@ const PokemonStatsTab: React.FC<PokemonStatsTabProps> = ({
                 })}
                 {filteredPokemonSummary.length === 0 && (
                   <tr>
-                    <td colSpan={12} className="empty-cell">No pokemon stats available.</td>
+                    <td colSpan={11} className="empty-cell">No pokemon stats available.</td>
                   </tr>
                 )}
               </tbody>

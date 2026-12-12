@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(72);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(72);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(72);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(75);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(75);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(75);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
       id: 'how',
       name: '...How?',
@@ -442,6 +442,90 @@ describe('computePlayerAchievements', () => {
     expect(earns(race(1, 'Mudsdale', 'Magcargo', 'Ponyta'), race(2, 'Kingdra'))).toBe(false);
   });
 
+  it('awards Dark Horse MVP for the final personal pick, ignoring bans and leftovers', () => {
+    const draftId = 'dark-horse';
+    const earlierPicks = ['Charmander', 'Squirtle', 'Weedle', 'Ekans', 'Pikachu', 'Nidoran', 'Clefairy']
+      .map((name, index) => pick(null, { name, action: 'PICK', draft_order: 2 * index + 1 }));
+    const lastPick = pick(null, { name: 'Mudkip', pokedex_id: 258, action: 'PICK', draft_order: 23 });
+    const mon = (species_id: number, ko_count: number) => ({
+      species_id, personality: species_id, ko_count, total_turns: null, level: 40, fainted: false,
+    });
+    const race = team({
+      team_id: 1,
+      draft_id: draftId,
+      draft_type: '1v1',
+      pokemon_drafted: [
+        lastPick,
+        ...earlierPicks,
+        ...earlierPicks.map((_, index) => pick(null, { action: 'BAN', draft_order: 2 * index + 2 })),
+        pick(null, { name: 'Lotad', draft_order: 24, action: 'PICK', winning_user_id: 'linked-guest' }),
+        pick(null, { name: 'Zubat', draft_order: 25, action: 'BAN' }),
+        pick(null, { name: 'Wingull', draft_order: 29, action: 'LEFTOVER' }),
+      ],
+      run_stats: [mon(260, 25), mon(25, 17)],
+      hall_of_fame_team: [hofMon('Swampert')],
+    });
+    const earns = (overrides: Partial<MatchHistoryTeam> = {}, context: Partial<AchievementContext> = {}) =>
+      earnedIds(baseContext({
+        matchHistory: [{ ...race, ...overrides }],
+        pokemon: [
+          { id: 258, name: 'Mudkip' },
+          { id: 259, name: 'Marshtomp', evolves_from_id: '258' },
+          { id: 260, name: 'Swampert', evolves_from_id: '259' },
+        ],
+        ...context,
+      })).has('dark-horse-mvp');
+
+    expect(earns()).toBe(true);
+    expect(earns({ draft_type: 'booster' })).toBe(true);
+    expect(earns({ run_stats: [mon(260, 25), mon(25, 25)] })).toBe(true);
+    expect(earns({ run_stats: [mon(260, 25), mon(25, 26)] })).toBe(false);
+    expect(earns({ run_stats: [mon(260, 0)] })).toBe(false);
+    expect(earns({ pokemon_drafted: earlierPicks })).toBe(false);
+    expect(earns({ hall_of_fame_team: null })).toBe(false);
+    expect(earns({ draft_type: 'auction' }, { validDraftIds: new Set([draftId]) })).toBe(false);
+    expect(earns({}, { casual1v1DraftIds: new Set([draftId]) })).toBe(false);
+    expect(earns({ draft_type: 'booster' }, { casualBoosterDraftIds: new Set([draftId]) })).toBe(false);
+  });
+
+  it('awards The Chosen One for a first personal Mudkip pick in a competitive Booster win', () => {
+    const mudkip = pick(null, { pokedex_id: 258, name: 'Mudkip', draft_order: 3, action: 'PICK' });
+    const race = team({
+      team_id: 1,
+      draft_id: 'chosen-booster',
+      draft_type: 'booster',
+      pokemon_drafted: [
+        pick(null, { draft_order: -1, action: 'BAN' }),
+        pick(null, { draft_order: 1, action: 'PICK', winning_user_id: 'other-player' }),
+        mudkip,
+        pick(null, { draft_order: 6, action: 'PICK' }),
+      ],
+      hall_of_fame_team: [hofMon('Swampert')],
+    });
+    const earns = (overrides: Partial<MatchHistoryTeam> = {}, context: Partial<AchievementContext> = {}) =>
+      earnedIds(baseContext({ matchHistory: [{ ...race, ...overrides }], ...context })).has('the-chosen-one');
+
+    expect(earns()).toBe(true);
+    expect(earns({ pokemon_drafted: [mudkip, pick(null, { draft_order: 1, action: 'PICK' })] })).toBe(false);
+    expect(earns({ hall_of_fame_team: null })).toBe(false);
+    expect(earns({}, { casualBoosterDraftIds: new Set([race.draft_id]) })).toBe(false);
+  });
+
+  it('requires two distinct Sinister Hooded Gamer species on one Hall of Fame team', () => {
+    const race = (team_id: number, ...names: string[]) => team({
+      team_id,
+      draft_id: `hooded-${team_id}`,
+      hall_of_fame_team: names.map(hofMon),
+    });
+    const earns = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ matchHistory })).has('sinister-hooded-gamer');
+
+    expect(earns(race(1, 'Magcargo', 'Flygon'))).toBe(true);
+    expect(earns(race(1, 'Camerupt-Mega', 'Abomasnow'))).toBe(true);
+    expect(earns(race(1, 'Camerupt', 'Camerupt-Mega'))).toBe(false);
+    expect(earns(race(1, 'Magcargo', 'Vibrava'), race(2, 'Flygon'))).toBe(false);
+  });
+
   it('awards Polar Opposites from a qualifying Hall of Fame matchup', () => {
     const race = team({ team_id: 1, draft_id: 'opposite-lineups' });
     expect(earnedIds(baseContext({ matchHistory: [race] }))).not.toContain('polar-opposites');
@@ -513,6 +597,23 @@ describe('computePlayerAchievements', () => {
       [race(1, [dancer('Oricorio', 14), dancer('Pikachu', 349)])],
       false,
     )).toBe(true);
+  });
+
+  it('awards Weird Flex for exactly one occupied Hall of Fame move slot', () => {
+    const earns = (moves: HallOfFamePokemon['moves']) =>
+      earnedIds(baseContext({
+        matchHistory: [team({
+          team_id: 1,
+          draft_id: 'weird-flex',
+          hall_of_fame_team: [{ ...hofMon('Pikachu'), moves }],
+        })],
+      })).has('weird-flex-but-okay');
+
+    expect(earns([85])).toBe(true);
+    expect(earns([0, 85, 0, 0])).toBe(true);
+    expect(earns([85, 86, 0, 0])).toBe(false);
+    expect(earns([0, 0, 0, 0])).toBe(false);
+    expect(earns(undefined)).toBe(false);
   });
 
   it('awards Fear Me for two recorded Intimidate users on the same six-Pokemon team', () => {
@@ -1909,7 +2010,7 @@ describe('computePlayerAchievements', () => {
         fainted: true,
       })),
       pokemon_drafted: [
-        { ...({} as any), pokedex_id: 258, draft_order: 1, action: 'PICK', name: 'Mudkip', form: '' },
+        pick(null, { pokedex_id: 258, draft_order: 1, action: 'PICK', name: 'Mudkip', form: '' }),
         ...[1, 2, 3, 4].map((id, index) => ({ ...({} as any), pokedex_id: id, draft_order: index + 2, action: 'PICK', name: pokemon[index].name, form: '' })),
       ],
     });

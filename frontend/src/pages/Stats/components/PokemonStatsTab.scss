@@ -10,24 +10,19 @@
     table td:nth-child(6),
     table th:nth-child(8),
     table td:nth-child(8),
-    table th:nth-child(9),
-    table td:nth-child(9),
+    table th:nth-child(10),
+    table td:nth-child(10),
     table th:nth-child(11),
-    table td:nth-child(11),
-    table th:nth-child(12),
-    table td:nth-child(12) {
+    table td:nth-child(11) {
         width: 5rem;
     }
 
-    table th:nth-child(7),
-    table th:nth-child(8),
-    table th:nth-child(9) {
-        white-space: normal;
+    table th.avg-one-v-one-pick {
+        font-size: calc(1.25rem - 1pt);
     }
 
     table th:nth-child(7),
     table td:nth-child(7) {
-        width: 5rem;
         padding-inline: 0.2rem;
     }
 
@@ -47,6 +42,11 @@
     table tbody tr:hover td:not(:nth-child(1)):not(:nth-child(5)) {
         background-color: color-mix(in srgb, var(--eb-primary) 18%, transparent);
         transition: background-color 0.1s ease;
+    }
+
+    table [data-sort-highlighted] {
+        $sort-tint: rgba(224, 206, 72, 0.13);
+        background-image: linear-gradient($sort-tint, $sort-tint);
     }
 
     .stats-filter-bar {

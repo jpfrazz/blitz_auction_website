@@ -124,7 +124,7 @@ export default function AchievementCatalogTab() {
               </button>
               {expanded && (
                 <div className="achievement-catalog-drop" id={panelId}>
-                  {count === 0 ? <p>No recorded earners yet.</p> : (
+                  {count === 0 ? <p>No earners yet</p> : (
                     <AchievementPlayers key={definition.id} achievementId={definition.id} />
                   )}
                 </div>

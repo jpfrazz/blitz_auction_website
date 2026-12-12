@@ -57,7 +57,7 @@ it('shows the full catalog sorted by owner count and lazily pages through profil
   expect(fetchPlayers).toHaveBeenCalledWith('winner', 1, expect.anything());
 
   fireEvent.click(rows[2]);
-  expect(screen.getByText('No recorded earners yet.')).toBeTruthy();
+  expect(screen.getByText('No recorded earners')).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Demo Two' })).toBeNull();
   expect(fetchPlayers).toHaveBeenCalledTimes(2);
 });

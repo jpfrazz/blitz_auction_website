@@ -406,7 +406,7 @@
 
     .player-draft-overview-table-wrapper {
         max-height: 480px;
-        max-width: 1020px;
+        min-width: 0;
         overflow: auto;
         scrollbar-gutter: stable;
         scrollbar-width: thin;
@@ -461,7 +461,11 @@
     .player-draft-overview-table-header,
     .player-draft-overview-row {
         display: grid;
-        grid-template-columns: 160px 64px 86px 70px 78px 78px 68px 74px 78px 68px 64px;
+        grid-template-columns:
+            minmax(160px, 1.6fr) minmax(64px, 0.64fr) minmax(86px, 0.86fr)
+            minmax(70px, 0.7fr) minmax(78px, 0.78fr) minmax(78px, 0.78fr)
+            minmax(68px, 0.68fr) minmax(74px, 0.74fr) minmax(78px, 0.78fr)
+            minmax(68px, 0.68fr) minmax(64px, 0.64fr);
         gap: 0.75rem;
         align-items: center;
 
