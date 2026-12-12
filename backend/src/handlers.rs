@@ -178,6 +178,7 @@ pub struct MatchHistoryTeam {
     pub shared_hoenn_boss_wins: bool,
     pub close_champion_finish: bool,
     pub opposite_hall_of_fame_lineup: bool,
+    pub auction_bid_stats: Option<AuctionBidStats>,
     /// Returned rentals, plus any still in the party/PC at the last save.
     pub rental_stats: Vec<RentalStat>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -1301,6 +1302,45 @@ async fn linked_account_ids(state: &ServerState, user_id: &str) -> Result<Vec<St
     Ok(account_ids)
 }
 
+#[derive(Clone, Copy, Debug, Default, Serialize, sqlx::FromRow)]
+pub struct AuctionBidStats {
+    total_bids: i64,
+    distinct_pokemon: i64,
+}
+
+#[derive(sqlx::FromRow)]
+struct AuctionBidStatsRow {
+    draft_id: Uuid,
+    bidder_id: String,
+    #[sqlx(flatten)]
+    stats: AuctionBidStats,
+}
+
+async fn get_auction_bid_stats(
+    state: &ServerState,
+    draft_ids: &[Uuid],
+) -> Result<HashMap<Uuid, HashMap<String, AuctionBidStats>>, AppError> {
+    let rows = sqlx::query_as::<_, AuctionBidStatsRow>(
+        "SELECT a.draft_id, COALESCE(b.user_id, b.guest_id) AS bidder_id,
+                COUNT(*) AS total_bids,
+                COUNT(DISTINCT (a.pokedex_id, a.form)) AS distinct_pokemon
+         FROM auctions a
+         JOIN bids b ON b.auction_id = a.auction_id
+         WHERE a.draft_id = ANY($1)
+         GROUP BY a.draft_id, COALESCE(b.user_id, b.guest_id)",
+    )
+    .bind(draft_ids)
+    .fetch_all(&state.db_pool)
+    .await
+    .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let mut by_draft: HashMap<Uuid, HashMap<String, AuctionBidStats>> = HashMap::new();
+    for row in rows {
+        by_draft.entry(row.draft_id).or_default().insert(row.bidder_id, row.stats);
+    }
+    Ok(by_draft)
+}
+
 // The two bosses that can appear in each Elite Four slot and the Champion slot.
 const POLAR_BOSS_PAIRS: [(i32, i32); 5] =
     [(261, 807), (262, 810), (263, 806), (264, 811), (804, 656)];
@@ -1429,14 +1469,20 @@ pub async fn get_match_history_by_user_id(
     .map_err(|e: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let mut draft_ids: Vec<Uuid> = Vec::with_capacity(team_rows.len());
+    let mut auction_draft_ids = Vec::new();
     for row in &team_rows {
-        draft_ids.push(
-            row.try_get("draft_id")
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
-        );
+        let draft_id = row.try_get("draft_id")
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        draft_ids.push(draft_id);
+        if row.try_get::<&str, _>("draft_type")
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))? == "auction"
+        {
+            auction_draft_ids.push(draft_id);
+        }
     }
     let auctions_by_draft =
         get_user_won_auctions_for_drafts(&state, &draft_ids, &account_ids).await?;
+    let bid_stats_by_draft = get_auction_bid_stats(&state, &auction_draft_ids).await?;
 
     let boss_ids: Vec<i32> = POLAR_BOSS_PAIRS.iter().flat_map(|&(left, right)| [left, right]).collect();
     let lineups = sqlx::query_as::<_, HallOfFameBossLineup>(
@@ -1491,15 +1537,23 @@ pub async fn get_match_history_by_user_id(
             })
         });
 
+        let user_id: Option<String> = row.try_get("user_id")
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        let guest_id: Option<String> = row.try_get("guest_id")
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        // A missing bidder means zero bids only when the draft has bid history.
+        let auction_bid_stats = bid_stats_by_draft.get(&draft_uuid).and_then(|bidders| {
+            user_id.as_ref().or(guest_id.as_ref()).map(|id| {
+                bidders.get(id).copied().unwrap_or_default()
+            })
+        });
+
         history.push(MatchHistoryTeam {
             team_id,
             opposite_hall_of_fame_lineup,
-            user_id: row
-                .try_get("user_id")
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
-            guest_id: row
-                .try_get("guest_id")
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
+            auction_bid_stats,
+            user_id,
+            guest_id,
             draft_id: draft_uuid.to_string(),
             ranked: row
                 .try_get("ranked")

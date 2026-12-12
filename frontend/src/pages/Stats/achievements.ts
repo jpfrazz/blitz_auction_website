@@ -343,6 +343,18 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'WorthEveryPenny.png',
   },
   {
+    id: 'say-less',
+    name: 'Say Less',
+    description: 'Champ an auction race in which you place fewer than 10 bids.',
+    icon: 'SayLess.png',
+  },
+  {
+    id: 'bidding-addict',
+    name: 'Bidding Addict',
+    description: 'Champ an auction race in which you bid on more than 30 Pok?mon.',
+    icon: 'BiddingAddict.png',
+  },
+  {
     id: 'stingy',
     name: 'Stingy',
     description: "Champ a race in which you don't spend more than $2000 on a single Pokémon",
@@ -371,6 +383,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: 'The Chosen One',
     description: 'Win a 1v1 in which you first pick Mudkip',
     icon: 'ChosenOne.png',
+  },
+  {
+    id: 'blessed-by-kagami',
+    name: 'Blessed by Kagami',
+    description: 'Champ a race in which you draft 2 water types and 2 grass types.',
+    icon: 'BlessedbyKagami.png',
   },
   {
     id: 'type-loyalist',
@@ -1236,6 +1254,36 @@ function hasFourSameTypePicks(team: MatchHistoryTeam, pokemonById: Map<number, P
   return Array.from(typeToSpecies.values()).some((species) => species.size >= 4);
 }
 
+function pokemonFormKey(id: number, form?: string | null): string {
+  const normalizedForm = normalizeName(form ?? '');
+  return `${id}:${normalizedForm === 'base' ? '' : normalizedForm}`;
+}
+
+function hasTwoWaterAndGrassPicks(team: MatchHistoryTeam, pokemonByForm: Map<string, Pokemon>): boolean {
+  let water = 0;
+  let grass = 0;
+
+  for (const pick of team.pokemon_drafted ?? []) {
+    if (pick.action === 'BAN' || pick.action === 'LEFTOVER') continue;
+    if (team.draft_type === '1v1' && pick.action !== 'PICK') continue;
+
+    let base = pokemonByForm.get(pokemonFormKey(pick.pokedex_id, pick.form));
+    const visited = new Set<Pokemon>();
+    while (base?.evolves_from_id && !visited.has(base)) {
+      visited.add(base);
+      base = pokemonByForm.get(pokemonFormKey(Number(base.evolves_from_id), base.evolves_from_form));
+    }
+    if (!base || visited.has(base)) continue;
+
+    const types = [base.type1?.toLowerCase(), base.type2?.toLowerCase()];
+    if (types.includes('water')) water += 1;
+    if (types.includes('grass')) grass += 1;
+    if (water >= 2 && grass >= 2) return true;
+  }
+
+  return false;
+}
+
 /** Auction drafts and 1v1 PICKs can qualify; bans and leftovers cannot. */
 function hasAllThreeStarterTypes(team: MatchHistoryTeam): boolean {
   const types = new Set<StarterType>();
@@ -1506,7 +1554,11 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
   const allWinningTeams = ctx.matchHistory.filter((team) =>
     didBeatGame(team, ctx.bossBattleHistory),
   );
+  const winningAuctionTeams = allWinningTeams.filter((team) => team.draft_type === 'auction');
   const pokemonById = new Map(ctx.pokemon.map((mon) => [mon.id, mon]));
+  const pokemonByForm = new Map(ctx.pokemon.map((mon) =>
+    [pokemonFormKey(mon.pokedex_id ?? mon.id, mon.form), mon],
+  ));
   const pokemonLookup = pokemonByName(ctx.pokemon);
 
   const trueLove = getMostPlayedOpponent(ctx);
@@ -1536,6 +1588,12 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
         team.draft_type !== '1v1' && (ctx.rmvByTeamId.get(team.team_id) ?? 0) > 25_000,
     ),
     'worth-every-penny': wonPokemonForAtLeastTwoThousandOverAverage(ctx),
+    'say-less': winningAuctionTeams.some((team) =>
+      team.auction_bid_stats != null && team.auction_bid_stats.total_bids < 10,
+    ),
+    'bidding-addict': winningAuctionTeams.some((team) =>
+      (team.auction_bid_stats?.distinct_pokemon ?? 0) > 30,
+    ),
     'stingy': winningTeams.some(
       (team) => team.draft_type !== '1v1' && neverSpentOverTwoThousandOnOnePokemon(team),
     ),
@@ -1556,6 +1614,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'the-chosen-one': winningTeams.some(
       (team) => team.draft_type === '1v1' && firstPickIsMudkip(team),
     ),
+    'blessed-by-kagami': allWinningTeams.some((team) => hasTwoWaterAndGrassPicks(team, pokemonByForm)),
     'type-loyalist': winningTeams.some((team) => hasFourSameTypePicks(team, pokemonById)),
     'pokemon-professor': winningTeams.some(hasAllThreeStarterTypes),
     'old-head': winningTeams.some((team) => onlyUsedOriginal151(team, pokemonLookup)),

@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(64);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(64);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(64);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(67);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(67);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(67);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'around-the-world')).toEqual({
       id: 'around-the-world',
       name: 'Around the World',
@@ -361,6 +361,26 @@ describe('computePlayerAchievements', () => {
       .has('against-all-odds')).toBe(true);
     expect(earnedFor([race([hofMonWithIvs(ivs(5))], { draft_id: 'casual-1v1', draft_type: '1v1' })], true)
       .has('against-all-odds')).toBe(true);
+  });
+
+  it('checks auction champion bid totals and distinct Pok?mon for Say Less and Bidding Addict', () => {
+    const race = team({
+      team_id: 1,
+      draft_id: 'auction-bids',
+      draft_type: 'auction',
+      hall_of_fame_team: [hofMon('Pikachu')],
+    });
+    const awards = (bidStats: MatchHistoryTeam['auction_bid_stats'], overrides: Partial<MatchHistoryTeam> = {}) =>
+      earnedIds(baseContext({ matchHistory: [{ ...race, auction_bid_stats: bidStats, ...overrides }] }));
+
+    expect(awards({ total_bids: 0, distinct_pokemon: 0 })).toContain('say-less');
+    expect(awards({ total_bids: 9, distinct_pokemon: 4 })).toContain('say-less');
+    expect(awards({ total_bids: 10, distinct_pokemon: 4 })).not.toContain('say-less');
+    expect(awards(undefined)).not.toContain('say-less');
+    expect(awards({ total_bids: 45, distinct_pokemon: 30 })).not.toContain('bidding-addict');
+    expect(awards({ total_bids: 45, distinct_pokemon: 31 })).toContain('bidding-addict');
+    expect(awards({ total_bids: 31, distinct_pokemon: 31 }, { draft_type: 'booster' })).not.toContain('bidding-addict');
+    expect(awards({ total_bids: 9, distinct_pokemon: 4 }, { hall_of_fame_team: null })).not.toContain('say-less');
   });
 
   it('awards Polar Opposites from a qualifying Hall of Fame matchup', () => {
@@ -1673,6 +1693,36 @@ describe('computePlayerAchievements', () => {
     }));
     expect(results.find((achievement) => achievement.id === 'infinite-wisdom')?.manuallySet).toBe(true);
     expect(results.find((achievement) => achievement.id === 'early-bird')?.manuallySet).toBe(false);
+  });
+
+  it('checks drafted base typing for Blessed by Kagami and credits both types on Lotad', () => {
+    const pokemon: Pokemon[] = [
+      { id: 270, name: 'Lotad', type1: 'Water', type2: 'Grass' },
+      { id: 258, name: 'Mudkip', type1: 'Water' },
+      { id: 1, name: 'Bulbasaur', type1: 'Grass' },
+      { id: 133, name: 'Eevee', type1: 'Normal' },
+      { id: 470, name: 'Leafeon', type1: 'Grass', evolves_from_id: '133' },
+    ];
+    const lotad = pick(null, { pokedex_id: 270, name: 'Lotad', action: 'PICK' });
+    const mudkip = pick(null, { pokedex_id: 258, name: 'Mudkip', action: 'PICK' });
+    const bulbasaur = pick(null, { pokedex_id: 1, name: 'Bulbasaur', action: 'PICK' });
+    const leafeon = pick(null, { pokedex_id: 470, name: 'Leafeon', action: 'PICK' });
+    const earns = (pokemon_drafted: StatsAuction[], won = true) => earnedIds(baseContext({
+      pokemon,
+      matchHistory: [team({
+        team_id: 1,
+        draft_id: 'kagami',
+        draft_type: 'booster',
+        pokemon_drafted,
+        hall_of_fame_team: won ? [hofMon('Leafeon')] : null,
+      })],
+    })).has('blessed-by-kagami');
+
+    expect(earns([lotad, mudkip, bulbasaur])).toBe(true);
+    expect(earns([lotad, mudkip, leafeon])).toBe(false);
+    expect(earns([lotad, mudkip, { ...bulbasaur, action: 'BAN' }])).toBe(false);
+    expect(earns([lotad, { ...mudkip, action: 'LEFTOVER' }, bulbasaur])).toBe(false);
+    expect(earns([lotad, mudkip, bulbasaur], false)).toBe(false);
   });
 
   it('awards win-based achievements from the winning run', () => {
