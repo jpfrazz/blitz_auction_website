@@ -560,7 +560,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'fear-me',
     name: 'Fear Me',
-    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate or 2 of Mabosstiff, Incineroar, Wyrdeer, Staraptor, Scrafty, Granbull, Krookodile, Stoutland, Luxray, Mawile, Mightyena, Hitmontop, Arcanine, and Arbok',
+    description: 'Enter the Hall of Fame with 2 Pokémon who have Intimidate',
     icon: 'Fear Me.png',
   },
   {
