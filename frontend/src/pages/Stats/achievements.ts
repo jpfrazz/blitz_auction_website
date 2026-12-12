@@ -338,7 +338,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'hat-trick',
     name: 'Hat Trick',
-    description: 'Champ in three consecutive races: a 1v1, Booster, and Auction Draft',
+    description: 'Champ in three consecutive races: a 1v1, booster, and auction draft',
     icon: 'HatTrick.png',
   },
   {
@@ -374,7 +374,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'nobody-left-behind',
     name: 'Nobody Left Behind',
-    description: 'Play in an 8+ player auction race in which all 8 players champ',
+    description: 'Play in an 8+ player auction race in which all players champ',
     icon: 'NobodyLeftBehind.png',
   },
   {
@@ -644,7 +644,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'traitor',
     name: 'Traitor',
-    description: 'Ban your most drafted Pokémon in a 1v1, then champ a race',
+    description: 'Ban your most drafted Pokémon in a 1v1, then champ',
     icon: 'Traitor.png',
   },
   {
