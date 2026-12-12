@@ -458,7 +458,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'dark-horse-mvp',
     name: 'Dark Horse MVP',
-    description: 'Champ a race in which your last pick of a 1v1 or booster earned MVP',
+    description: 'Champ a race in which your last pick of a 1v1 or booster earns MVP',
     icon: 'DarkHorseMVP.png',
   },
   {
