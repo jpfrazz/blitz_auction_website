@@ -89,6 +89,48 @@ export function boosterPickSlot(auction: StatsAuction): number | null {
   return auction.draft_order > 0 ? auction.draft_order : null;
 }
 
+/** Count each Pokémon once per booster where it reached a pack held by the player. */
+export function countBoosterOffersByPokemon(
+  auctions: StatsAuction[],
+  draftIds: Set<string>,
+  accountIds: Set<string>,
+): Map<string, number> {
+  const drafts = new Map<string, StatsAuction[]>();
+  for (const auction of auctions) {
+    if (auction.draft_type !== 'booster' || !draftIds.has(auction.draft_id)) continue;
+    const cards = drafts.get(auction.draft_id) ?? [];
+    cards.push(auction);
+    drafts.set(auction.draft_id, cards);
+  }
+
+  const offers = new Map<string, number>();
+  drafts.forEach((cards) => {
+    const picks = cards.filter((card) => boosterPickSlot(card) !== null);
+    const actor = (card: StatsAuction) => card.winning_user_id ?? card.winning_guest_id ?? '';
+    const players = new Set(picks.map(actor)).size;
+    if ((players !== 3 && players !== 4) || picks.length < players * players || picks.length % players !== 0) return;
+    const firstPick = picks.find((card) => card.draft_order <= players && accountIds.has(actor(card)));
+    if (!firstPick) return;
+    const seat = firstPick.draft_order - 1;
+    const offeredKeys = new Set<string>();
+
+    for (const card of cards) {
+      if (card.action !== 'LEFTOVER' && card.action !== 'PICK' && card.action !== 'BAN') continue;
+      // Picks and bans are recorded in seat order every pass. A card reached
+      // this seat if its pack passed through here before the card was removed.
+      // Leftovers survived every pass, including a full circuit of the table.
+      const order = Math.abs(card.draft_order) - 1;
+      const distance = (order % players - seat + players) % players;
+      const pass = Math.floor(order / players);
+      if (card.action === 'LEFTOVER' || (order >= 0 && distance <= pass)) {
+        offeredKeys.add(resolvePokemonIdentity(card.name, card.form || '').key);
+      }
+    }
+    for (const key of Array.from(offeredKeys)) offers.set(key, (offers.get(key) ?? 0) + 1);
+  });
+  return offers;
+}
+
 /** Competitive boosters with a save, matching the 1v1 pick-stat eligibility. */
 export function playedBoosterDraftIds(
   auctions: StatsAuction[],

@@ -1,11 +1,9 @@
 import type { RunMonStat, StatsAuction } from '../types';
 import { EEVEELUTION_IDS } from './eevee';
 import type { RunStatLineage } from './runStatLineage';
-import { getRunStatsByIcon, RunStatSummary } from './runStatSummary';
+import type { RunStatSummary } from './runStatSummary';
 import { SPECIES_BY_ID } from './speciesIdMap';
 import { getIconName } from './speciesUtils';
-
-const EGG_SPECIES_ID = 1573;
 
 /**
  * The egg can only hatch into one of these four babies. By the time a save is
@@ -13,20 +11,12 @@ const EGG_SPECIES_ID = 1573;
  * the baby that was actually hatched. Keys are base/dex ids (the `baseId` on
  * SPECIES_BY_ID), which keeps mega forms such as Clefable-Mega in the family.
  */
-const EGG_HATCH_FAMILY_BY_BASE_ID: Record<number, string> = {
-  35: 'Cleffa',       // Clefairy
-  36: 'Cleffa',       // Clefable (including Mega Clefable)
-  173: 'Cleffa',      // Cleffa
-  39: 'Igglybuff',    // Jigglypuff
-  40: 'Igglybuff',    // Wigglytuff
-  174: 'Igglybuff',   // Igglybuff
-  183: 'Azurill',     // Marill
-  184: 'Azurill',     // Azumarill
-  298: 'Azurill',     // Azurill
-  175: 'Togepi',      // Togepi
-  176: 'Togepi',      // Togetic
-  468: 'Togepi',      // Togekiss
-};
+const EGG_HATCH_FAMILIES = [
+  { name: 'Cleffa', stages: [173, 35, 36] },
+  { name: 'Igglybuff', stages: [174, 39, 40] },
+  { name: 'Azurill', stages: [298, 183, 184] },
+  { name: 'Togepi', stages: [175, 176, 468] },
+];
 
 export function isEggAuction(auction: StatsAuction): boolean {
   return auction.name.trim().toLowerCase().startsWith('egg');
@@ -60,46 +50,38 @@ export function findEggHatchStats(
     draftedIcons.add(getIconName(fullName));
   }
 
-  const seen = new Set<string>();
-  const candidates = (stats ?? []).filter((mon) => {
-    if (mon.species_id === EGG_SPECIES_ID || EEVEELUTION_IDS.has(mon.species_id)) return false;
+  const candidates = new Map<string, { mon: RunMonStat; name: string; stage: number }>();
+  for (const mon of stats ?? []) {
+    if (EEVEELUTION_IDS.has(mon.species_id)) continue;
 
     const species = SPECIES_BY_ID[mon.species_id];
-    const hatchName = species ? EGG_HATCH_FAMILY_BY_BASE_ID[species.baseId] : undefined;
-    if (!hatchName) return false;
-
-    const identity = `${mon.personality >>> 0}-${mon.species_id}`;
-    if (seen.has(identity)) return false;
-    seen.add(identity);
+    if (!species) continue;
+    const family = EGG_HATCH_FAMILIES.find(({ stages }) => stages.includes(species.baseId));
+    if (!family) continue;
 
     const mappedIcons = lineage?.getIcons(mon.species_id) ?? [];
     const icons = mappedIcons.length > 0
       ? mappedIcons
-      : [getIconName(species?.name ?? '', mon.species_id)];
-    return !icons.some((icon) => draftedIcons.has(icon));
-  });
+      : [getIconName(species.name, mon.species_id)];
+    if (icons.some((icon) => draftedIcons.has(icon))) continue;
 
-  if (candidates.length !== 1) return null;
+    // Older saves may retain a boxed pre-evolution alongside the same hatchling.
+    const identity = `${mon.personality >>> 0}-${family.name}`;
+    const stage = family.stages.indexOf(species.baseId);
+    const previous = candidates.get(identity);
+    if (!previous || stage > previous.stage) candidates.set(identity, { mon, name: family.name, stage });
+  }
 
-  const mon = candidates[0];
-  const byIcon = getRunStatsByIcon([mon], lineage);
-  let summary: RunStatSummary | undefined;
-  byIcon.forEach((value) => {
-    if (!summary) summary = value;
-  });
-  if (!summary) {
-    summary = {
+  if (candidates.size !== 1) return null;
+  const [{ mon, name }] = Array.from(candidates.values());
+  return {
+    speciesId: mon.species_id,
+    name,
+    summary: {
       koCount: mon.ko_count,
       totalTurns: mon.total_turns,
       fainted: mon.fainted,
       faintedLevel: mon.fainted ? mon.level : null,
-    };
-  }
-
-  const species = SPECIES_BY_ID[mon.species_id];
-  return {
-    speciesId: mon.species_id,
-    name: (species && EGG_HATCH_FAMILY_BY_BASE_ID[species.baseId]) || species?.name || `ID ${mon.species_id}`,
-    summary,
+    },
   };
 }

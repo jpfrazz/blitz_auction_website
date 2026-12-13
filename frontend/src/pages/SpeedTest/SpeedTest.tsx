@@ -14,7 +14,7 @@ const SpeedTest = () => (
       padding: '0 16px',
     }}>
       <img
-        src="/emeraldblitz-v1.0.25.bps"
+        src="/emeraldblitz-v1.0.26.bps"
         alt="Pokemon Emerald Blitz Logo"
         style={{
           maxWidth: '600px',

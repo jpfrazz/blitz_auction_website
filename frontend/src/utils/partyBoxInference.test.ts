@@ -137,6 +137,22 @@ describe('evolution-aware inference', () => {
     expect(state.inferredBox.size).toBe(0);
   });
 
+  test('an evolved hatchling clears a pre-evolution inferred into the box between reads', () => {
+    const state = createPartyInferenceState();
+    const azurill = mon(298, 20, 3374524511);
+    const azumarill = mon(184, 42, azurill.personality);
+    applyPartyInference(state, [azurill, corsola]);
+    applyPartyInference(state, [corsola]);
+    expect(state.inferredBox.has(getMonIdentity(azurill))).toBe(true);
+
+    applyPartyInference(state, [azumarill, corsola]);
+    expect(state.inferredBox.size).toBe(0);
+    expect(state.departedSinceSave.size).toBe(0);
+
+    reconcileBoxFromSave(state, [azurill], [], [azumarill, corsola]);
+    expect(state.inferredBox.size).toBe(0);
+  });
+
   test('multi-stage lineage from pokemon metadata recognizes distant evolutions', () => {
     const state = createPartyInferenceState();
     setPartyInferenceEvolutionMetadata(state, new Map<number, any[]>([

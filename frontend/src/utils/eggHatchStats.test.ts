@@ -82,6 +82,21 @@ test('uses the hatch species name for a mega form', () => {
   expect(result?.summary.koCount).toBe(12);
 });
 
+test('uses the evolved hatchling stats when its pre-evolution shares its personality', () => {
+  const azurill = mon(298, 3374524511, 0, 0);
+  const azumarill = { ...mon(184, azurill.personality, 11, 29), fainted: true, level: 42 };
+  const picks = [auction('Egg', 1), auction('Charmander', 2)];
+
+  for (const stats of [[azurill, azumarill], [azumarill, azurill]]) {
+    expect(findEggHatchStats(stats, picks, null)).toEqual({
+      speciesId: 184,
+      name: 'Azurill',
+      summary: { koCount: 11, totalTurns: 29, fainted: true, faintedLevel: 42 },
+    });
+  }
+  expect(findEggHatchStats([azurill, { ...azumarill, personality: 7 }], picks, null)).toBeNull();
+});
+
 test('ignores an unmatched mon that the egg could never hatch into', () => {
   const result = findEggHatchStats(
     [

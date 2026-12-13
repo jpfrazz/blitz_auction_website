@@ -52,7 +52,7 @@ import { FiCamera, FiChevronDown } from 'react-icons/fi';
 import '../Stats.scss';
 import './PlayerSearchStatsTab.scss';
 import { casualOneVOneDraftIds, oneVOneLeftoverOrders, oneVOnePickSlot } from '../oneVOneHistory';
-import { casualBoosterDraftIds } from '../boosterHistory';
+import { casualBoosterDraftIds, countBoosterOffersByPokemon } from '../boosterHistory';
 import { computeDraftRmv } from '../draftRmv';
 import { computeWinningPicksByPokemonKey } from '../costBreakdownKos';
 import { buildOpponentsByDraftId, getSelectedPlayerIdentityIds } from '../opponentLinks';
@@ -980,6 +980,13 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     return map;
   }, [displayMatchHistory, selectedPlayer, stats?.auctions, stats?.teams, casual1v1DraftIds]);
 
+  const boosterOffersByKey = useMemo(() => {
+    const draftIds = new Set((displayMatchHistory ?? [])
+      .filter((team) => team.draft_type === 'booster')
+      .map((team) => team.draft_id));
+    return countBoosterOffersByPokemon(stats?.auctions ?? [], draftIds, selectedPlayerIdentityIds);
+  }, [displayMatchHistory, stats?.auctions, selectedPlayerIdentityIds]);
+
   const draftRmvMap = useMemo(() => {
     const map = new Map<number, number>();
     displayMatchHistory?.forEach((team) => {
@@ -1164,6 +1171,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     timesPicked: number;
     oneVOneAppearances: number;
     pctPicked: number | null;
+    boosterOffers: number;
     wins: number;
   }
 
@@ -1174,24 +1182,25 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
       playerMap.set(key, p);
     });
 
+    const globalPokemonKeys = new Map((profile?.global_pokemon_keys ?? [])
+      .map(({ key, name, form }) => [key, { name, form }]));
+
     // For each pokemon, the set of draft_ids where it was auctioned
     const pokemonDraftAppearances = new Map<string, Set<string>>();
     stats?.auctions.forEach((auction) => {
-      if (!validDraftIds.has(auction.draft_id)) return;
-      const { key } = resolvePokemonIdentity(auction.name, auction.form || '');
+      const validDraft = validDraftIds.has(auction.draft_id);
+      if (!validDraft && auction.draft_type !== 'booster') return;
+      const { key, name, form } = resolvePokemonIdentity(auction.name, auction.form || '');
+      if (boosterOffersByKey.has(key) && !globalPokemonKeys.has(key)) {
+        globalPokemonKeys.set(key, { name, form });
+      }
+      if (!validDraft) return;
       if (!pokemonDraftAppearances.has(key)) pokemonDraftAppearances.set(key, new Set());
       pokemonDraftAppearances.get(key)!.add(auction.draft_id);
     });
 
     // Set of draft_ids the player participated in (auction drafts only)
     const playerDraftIds = new Set(auctionMatchHistory?.map((t) => t.draft_id) ?? []);
-
-    // The backend supplies every identity seen in a valid draft so the table
-    // doesn't shrink to only the Pokémon in this player's drafts.
-    const globalPokemonKeys = new Map<string, { name: string; form: string }>();
-    (profile?.global_pokemon_keys ?? []).forEach((pokemon) => {
-      globalPokemonKeys.set(pokemon.key, { name: pokemon.name, form: pokemon.form });
-    });
 
     const rows: AllPokemonRow[] = [];
     globalPokemonKeys.forEach(({ name, form }, key) => {
@@ -1222,6 +1231,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
         timesPicked,
         oneVOneAppearances,
         pctPicked,
+        boosterOffers: boosterOffersByKey.get(key) ?? 0,
         wins: winsByKey.get(key) ?? 0,
       });
     });
@@ -1232,7 +1242,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     });
 
     return rows;
-  }, [pokemonDraftSummary, stats?.auctions, validDraftIds, profile, globalPokemonPrices, auctionMatchHistory, playerOneVOnePickStats, winsByKey]);
+  }, [pokemonDraftSummary, stats?.auctions, validDraftIds, profile, globalPokemonPrices, auctionMatchHistory, playerOneVOnePickStats, boosterOffersByKey, winsByKey]);
 
   const signaturePokemon = useMemo(() => {
     const candidates = allPokemonList.filter((p) => p.pctDrafted !== null && p.pctDrafted > 0 && p.playerGames >= 3);
@@ -1240,7 +1250,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     return candidates.reduce((best, p) => (p.pctDrafted! > best.pctDrafted! ? p : best), candidates[0]);
   }, [allPokemonList]);
 
-  type TableSortKey = 'name' | 'playerGames' | 'appearances' | 'pctDrafted' | 'avgPaid' | 'avgPrice' | 'diff' | 'timesPicked' | 'oneVOneAppearances' | 'pctPicked' | 'wins';
+  type TableSortKey = 'name' | 'playerGames' | 'appearances' | 'pctDrafted' | 'avgPaid' | 'avgPrice' | 'diff' | 'timesPicked' | 'oneVOneAppearances' | 'pctPicked' | 'boosterOffers' | 'wins';
   const [tableSortConfig, setTableSortConfig] = useState<{ key: TableSortKey; direction: 'asc' | 'desc' }>({ key: 'playerGames', direction: 'desc' });
 
   const handleTableSort = (key: TableSortKey) => {
@@ -1280,6 +1290,8 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
           return mult * (a.oneVOneAppearances - b.oneVOneAppearances);
         case 'pctPicked':
           return mult * ((a.pctPicked ?? -Infinity) - (b.pctPicked ?? -Infinity));
+        case 'boosterOffers':
+          return mult * (a.boosterOffers - b.boosterOffers);
         case 'wins':
           return mult * (a.wins - b.wins);
         default:
@@ -1436,7 +1448,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                           )}
                           {personalBestTime && (
                             <div className="player-draft-overview-kicker-group">
-                              <span className="player-draft-overview-kicker">Personal Best Time</span>
+                              <span className="player-draft-overview-kicker">Personal Best</span>
                               <h3>{personalBestTime}</h3>
                             </div>
                           )}
@@ -1536,8 +1548,8 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                       </div>
                     </div>
 
-                    {pokemonDraftSummary.length > 0 && (
-                    <div className="player-draft-overview-table-wrapper">
+                    {(pokemonDraftSummary.length > 0 || boosterOffersByKey.size > 0) && (
+                    <div>
                     <input
                       type="text"
                       className="pokemon-filter-input"
@@ -1545,10 +1557,11 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                       value={pokemonFilterQuery}
                       onChange={(e) => setPokemonFilterQuery(e.target.value)}
                     />
+                    <div className="player-draft-overview-table-wrapper">
                     <div className="player-draft-overview-table">
                       <div className="player-draft-overview-table-header">
                         <span className="sortable" onClick={() => handleTableSort('name')}>
-                          Pokemon{renderSortArrow('name')}
+                          Pokémon{renderSortArrow('name')}
                         </span>
                         <span className="sortable" onClick={() => handleTableSort('playerGames')}>
                           Times Drafted{renderSortArrow('playerGames')}
@@ -1569,13 +1582,16 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                           Diff{renderSortArrow('diff')}
                         </span>
                         <span className="sortable" onClick={() => handleTableSort('timesPicked')}>
-                          Times Picked{renderSortArrow('timesPicked')}
+                          1v1s Picked{renderSortArrow('timesPicked')}
                         </span>
                         <span className="sortable" onClick={() => handleTableSort('oneVOneAppearances')}>
                           Appearances{renderSortArrow('oneVOneAppearances')}
                         </span>
                         <span className="sortable" onClick={() => handleTableSort('pctPicked')}>
                           % Picked{renderSortArrow('pctPicked')}
+                        </span>
+                        <span className="sortable" title="Booster drafts where this Pokémon was offered to you" onClick={() => handleTableSort('boosterOffers')}>
+                          Boosters Picked{renderSortArrow('boosterOffers')}
                         </span>
                         <span className="sortable" onClick={() => handleTableSort('wins')}>
                           Wins{renderSortArrow('wins')}
@@ -1605,7 +1621,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                                 lineHeight: '1'
                               }}>{pokemon.playerGames}</span>
                             </div>
-                            <span>{getPokemonLabel(pokemon.name, pokemon.form)}</span>
+                            <span className="player-draft-overview-pokemon-name">{getPokemonLabel(pokemon.name, pokemon.form)}</span>
                           </div>
                           <span>{pokemon.playerGames}</span>
                           <span>{pokemon.appearances}</span>
@@ -1620,9 +1636,11 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                           <span>{pokemon.timesPicked}</span>
                           <span>{pokemon.oneVOneAppearances}</span>
                           <span>{pokemon.pctPicked !== null ? `${pokemon.pctPicked}%` : '---'}</span>
+                          <span>{pokemon.boosterOffers}</span>
                           <span>{pokemon.wins}</span>
                         </div>
                       ))}
+                    </div>
                     </div>
                     </div>
                     )}

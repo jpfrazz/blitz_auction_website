@@ -140,7 +140,7 @@ const isEvolutionOf = (oldSpeciesId: number, newSpeciesId: number, state: PartyI
 };
 
 const evolvedInto = (
-  previous: SavePokemon,
+  previous: Pick<SavePokemon, 'personality' | 'species_id'>,
   currentParty: SavePokemon[],
   state: PartyInferenceState
 ): boolean =>
@@ -167,6 +167,14 @@ export const applyPartyInference = (state: PartyInferenceState, party: SavePokem
     // A rental seen in the live party is still owned — clear any stale
     // "returned" marker (e.g. the same identity was rented again).
     state.returnedRentals.delete(key);
+  }
+
+  // A transient party read can box the old species before its evolution appears.
+  for (const [key, mon] of Array.from(state.inferredBox)) {
+    if (!evolvedInto(mon, party, state)) continue;
+    state.inferredBox.delete(key);
+    state.departedSinceSave.delete(key);
+    state.lastSeenParty.delete(key);
   }
 
   for (const key of Array.from(state.lastPartyKeys)) {
@@ -248,7 +256,7 @@ export const reconcileBoxFromSave = (
   const rebuilt = new Map<string, SavePokemon>();
   for (const mon of saveBox) {
     const key = getRosterMonIdentity(mon);
-    if (state.returnedRentals.has(key)) continue;
+    if (state.returnedRentals.has(key) || (liveParty && evolvedInto(mon, liveParty, state))) continue;
     rebuilt.set(key, mon as unknown as SavePokemon);
   }
   for (const [key, data] of Array.from(state.departedSinceSave)) rebuilt.set(key, data);

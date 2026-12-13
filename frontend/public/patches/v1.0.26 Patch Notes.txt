@@ -1,0 +1,50 @@
+12/13/2026
+
+
+-----------------------------------------------
+Bug Fixes
+-----------------------------------------------
+
+Fixed Explosion-knowing Pokémon's broken move scoring
+//Previously, Pokémon with self-destructing moves (Electrode, Regirock) were having their non-Explosion moves score erratically due to Explosion always earning highest damage. (For example, Regirock's true best move could fail to receive an additional score for being highest damage, as it lost to Explosion.) Explosion can no longer affect the scoring of the Pokémon's other 3 moves and simply fires on a 50/50 chance after 5 turns have passed, as intended.
+
+
+Streamlined Truant-swapping AI
+//Previously, Slaking was erroneously listed on the website as having a 100% chance to swap if you'd shown a protect-like move. In practice, there were two additional checks before that 100% swap: one to check if there was something with a winning matchup in the back to swap to, and another to check if Slaking was at a high enough HP threshold to be worth preserving. Both of these checks are now removed.
+//It now truly has a 100% chance to swap if you've shown a protect-like move. I'm not certain that this is the AI behavior I want in the first place, but this is a bug fix patch, so for now, I'm going to make the game's behavior match the documentation and we can circle back on how it "should" behave at a later date.
+
+
+Fixed Doubles Phantom Damage Bug
+Fix a bug in which spread-damage moves sometimes update the enemy HP bar but don't record as permanent damage
+//Seemingly obscure, so it's hard to know if I fixed it for good, but I think it's solved
+//Thanks kch42 for reporting
+
+
+-----------------------------------------------
+QoL
+-----------------------------------------------
+
+Removed "Petalburg" as an option when sailing with Briney from Dewford
+//Though I enjoyed watching you all get kidnapped for a week
+
+Removed "Check Tag" and "Use" as options when using berries in the bag
+Removed "Give" as an option when using TMs in the bag
+
+Pressing A on an empty patch of soil no longer prompts you to plant a berry
+//Prevents against mashing A and being presented a useless text box
+//Removes the possibility of farming Sitrus Berries by waiting overnight for them to grow
+
+Removed several stray items (Nuggets, Potions) from the game's overworld
+//Not anywhere near comprehensive, but removes the ones that are sometimes in your way
+
+Adjusted the width of Smeargle's Sketch menu to fit the full length of its moves
+
+Moved Additional Niche Moves to Level 1: Cotton Guard, Safeguard, Iron Defense, Double Team, Ingrain
+//The purpose of this is not to make these moves accessible earlier (although it does do that), it's to save you the time from having to reject learning them when you level up
+//For newer Blitzers, this is standard already across dozens of moves like Imprison and Agility
+
+Added back Lucky Chant as a Move Relearner move to Cherrim, Vileplume/Bellossom, Ralts/Kirlia, and Braixen/Delphox
+//Some truly useless moves (Bide, Wrap) are removed altogether from Blitz, also in the interest of saving time. Lucky Chant was one such move. Freez promises me this move will change his life. Whatever you say, Freez!
+
+Stomp moved on Tsareena's learnset to level 1
+//Previously, if you taught Stomp to Steenee at level 29, evolved, then taught Trop Kick on evolution over Stomp, the game would offer Tsareena to learn Stomp, even though you just deleted it, as she also learns it at level 29. This interaction is gone.

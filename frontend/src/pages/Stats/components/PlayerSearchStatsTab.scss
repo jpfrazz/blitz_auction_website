@@ -451,7 +451,7 @@
     .player-draft-overview-table {
         display: grid;
         gap: 0.4rem;
-        min-width: 1020px;
+        min-width: 1060px;
     }
 
     .player-draft-overview-row:nth-child(even) {
@@ -462,11 +462,11 @@
     .player-draft-overview-row {
         display: grid;
         grid-template-columns:
-            minmax(160px, 1.6fr) minmax(64px, 0.64fr) minmax(86px, 0.86fr)
+            minmax(128px, 1.28fr) minmax(64px, 0.64fr) minmax(86px, 0.86fr)
             minmax(70px, 0.7fr) minmax(78px, 0.78fr) minmax(78px, 0.78fr)
             minmax(68px, 0.68fr) minmax(74px, 0.74fr) minmax(78px, 0.78fr)
-            minmax(68px, 0.68fr) minmax(64px, 0.64fr);
-        gap: 0.75rem;
+            minmax(68px, 0.68fr) minmax(82px, 0.82fr) minmax(64px, 0.64fr);
+        gap: 0.5rem;
         align-items: center;
 
         span:nth-child(n + 2) {
@@ -477,12 +477,12 @@
     .player-draft-overview-table-header {
         position: sticky;
         top: 0;
-        z-index: 1;
+        z-index: 2;
         background: $eb-bg;
         padding: 0.45rem 0.75rem;
         border-bottom: 1px solid $eb-border;
         color: $eb-text-muted;
-        font-size: 1.1rem;
+        font-size: calc(1.1rem - 1pt);
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
@@ -502,6 +502,10 @@
         padding: 0.45rem 0.75rem;
         color: $eb-text;
         font-size: 1.25rem;
+    }
+
+    .player-draft-overview-pokemon-name {
+        overflow-wrap: anywhere;
     }
 
     .diff-negative,
@@ -1069,15 +1073,19 @@
             flex-direction: column;
         }
 
+        .player-draft-overview-table {
+            min-width: 944px;
+        }
+
         .player-draft-overview-table-header,
         .player-draft-overview-row {
-            grid-template-columns: minmax(140px, 1fr) 54px 76px 64px 68px 68px 60px 64px 70px 60px 54px;
+            grid-template-columns: minmax(112px, 1fr) 54px 76px 64px 68px 68px 60px 64px 70px 60px 78px 54px;
             gap: 0.5rem;
-            font-size: 1.0rem;
+            font-size: 1rem;
         }
 
         .player-draft-overview-table-header {
-            font-size: 1.0rem;
+            font-size: calc(1rem - 1pt);
         }
 
         .player-stat-pill-grid {
