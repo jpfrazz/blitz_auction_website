@@ -255,8 +255,23 @@
 
     .player-draft-overview-kickers {
         display: flex;
-        gap: 2rem;
+        gap: 0.5rem;
         flex-wrap: wrap;
+    }
+
+    @media (min-width: 951px) {
+        .player-draft-overview-header > div {
+            min-width: 0;
+        }
+
+        .player-draft-overview-kickers:not(.player-draft-overview-sub-kickers) {
+            flex-wrap: nowrap;
+
+            .player-draft-overview-kicker-group {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+        }
     }
 
     .player-draft-overview-kicker-group {
