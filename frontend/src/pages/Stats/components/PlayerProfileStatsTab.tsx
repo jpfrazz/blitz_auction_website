@@ -1480,15 +1480,17 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                               <FiChevronDown aria-hidden="true" />
                             </button>
                           </div>
-                          <div className="player-draft-overview-kicker-group">
-                            <span
-                              className="player-draft-overview-kicker"
-                              title="Distinct Pokémon drafted in competitive races where you beat Steven or Wally, out of the draft pool"
-                            >
-                              Wins with
-                            </span>
-                            <h3>{pokemonPoolProgress.total > 0 ? `${pokemonPoolProgress.won} / ${pokemonPoolProgress.total}` : '---'}</h3>
-                          </div>
+                          {pokemonPoolProgress.won > 0 && (
+                            <div className="player-draft-overview-kicker-group">
+                              <span
+                                className="player-draft-overview-kicker"
+                                title="Distinct Pokémon drafted in competitive races where you beat Steven or Wally, out of the draft pool"
+                              >
+                                Wins with
+                              </span>
+                              <h3>{pokemonPoolProgress.won} / {pokemonPoolProgress.total}</h3>
+                            </div>
+                          )}
                           <div className="player-draft-overview-kicker-group">
                             <span className="player-draft-overview-kicker">
                               Average RMV
