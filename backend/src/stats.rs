@@ -1523,13 +1523,15 @@ mod profile_aggregate_tests {
         let third = Uuid::from_u128(3);
         let one_v_one = Uuid::from_u128(4);
         let later = Uuid::from_u128(5);
+        let fourth = Uuid::from_u128(6);
+        let fifth = Uuid::from_u128(7);
         let mut all = empty_response();
         all.players = vec![
             stats_player("me", false, None),
             stats_player("opponent", false, None),
             stats_player("opponent-guest", true, Some("opponent")),
         ];
-        for (team_id, draft_id) in [(1, first), (2, second), (3, third), (4, later)] {
+        for (team_id, draft_id) in [(1, first), (2, second), (3, third), (4, later), (5, fourth), (6, fifth)] {
             all.teams.push(stats_team(team_id, draft_id, "auction", Some("opponent"), None));
             all.teams.push(stats_team(team_id + 10, draft_id, "auction", Some("me"), None));
         }
@@ -1540,9 +1542,15 @@ mod profile_aggregate_tests {
         // appearances, using both their account and their linked guest.
         all.auctions.push(sale(1, first, "Pikachu", Some("opponent"), 1));
         all.auctions.push(sale(2, second, "Pikachu", Some("opponent"), 2));
-        all.auctions.push(sale(3, third, "Pikachu", Some("opponent"), 3));
+        let mut linked_pick = sale(3, third, "Pikachu", None, 3);
+        linked_pick.winning_guest_id = Some("opponent-guest".to_string());
+        all.auctions.push(linked_pick);
         all.auctions.push(sale(4, later, "Pikachu", Some("opponent-guest"), 20));
-        all.auctions.push(sale(5, first, "Charizard", Some("me"), 1));
+        // Charizard is more drafted (four picks) but has a lower percentage (4/5).
+        for (id, draft, day) in [(5, first, 1), (6, second, 2), (7, third, 3), (8, fourth, 4)] {
+            all.auctions.push(sale(id, draft, "Charizard", Some("opponent"), day));
+        }
+        all.auctions.push(sale(9, fifth, "Charizard", Some("me"), 5));
         // A later run gives Charizard more picks, which must not rewrite the
         // signature that applied when the 1v1 happened.
         for i in 0..10 {
@@ -1550,7 +1558,7 @@ mod profile_aggregate_tests {
         }
         all.auctions.push(sale(30, one_v_one, "Pikachu", None, 10));
 
-        let valid: HashSet<Uuid> = [first, second, third, later].into_iter().collect();
+        let valid: HashSet<Uuid> = [first, second, third, fourth, fifth, later].into_iter().collect();
         let signatures = compute_one_v_one_opponent_signatures(
             &all,
             &HashSet::from(["me".to_string()]),

@@ -272,7 +272,7 @@ describe('achievement definitions', () => {
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'topsy-turvy')).toEqual({
       id: 'topsy-turvy',
       name: 'Topsy Turvy',
-      description: "In a 1v1, enter the Hall of Fame with your opponent's signature Pokémon",
+      description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon or one of its evolutions",
       icon: 'TopsyTurvy.png',
     });
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'vanilla-gamer')).toEqual({
@@ -2376,6 +2376,13 @@ describe('computePlayerAchievements', () => {
       } = options;
       const draftId = casual ? 'casual-1v1' : 'competitive-1v1';
       return baseContext({
+        pokemon: [
+          { id: 529, name: 'Drilbur' },
+          { id: 530, name: 'Excadrill', evolves_from_id: '529' },
+          { id: 4, name: 'Charmander' },
+          { id: 5, name: 'Charmeleon', evolves_from_id: '4' },
+          { id: 6, name: 'Charizard', evolves_from_id: '5' },
+        ],
         matchHistory: [team({
           team_id: 1,
           draft_id: draftId,
@@ -2396,6 +2403,14 @@ describe('computePlayerAchievements', () => {
 
     it('counts casual 1v1s as well as competitive 1v1s', () => {
       expect(earnedIds(context({ casual: true })).has('topsy-turvy')).toBe(true);
+    });
+
+    it.each([
+      ['Drilbur', 'Excadrill', true],
+      ['Charmander', 'Charizard', true],
+      ['Excadrill', 'Drilbur', false],
+    ])('checks an opponent signature of %s with %s in the Hall of Fame', (signatureKey, name, earned) => {
+      expect(earnedIds(context({ signatureKey, hofMons: [hofMon(name)] })).has('topsy-turvy')).toBe(earned);
     });
 
     it('matches regional form signatures', () => {

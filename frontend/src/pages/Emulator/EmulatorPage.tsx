@@ -995,6 +995,11 @@ const EmulatorPage: React.FC = () => {
   const [isAutosaveModalOpen, setIsAutosaveModalOpen] = useState(false);
   const [hasInitialState, setHasInitialState] = useState(false);
   const initialStateCapturedRef = useRef(false);
+  const canLoadAutosave = (mySaveData?.badge_count ?? 0) < 2;
+
+  useEffect(() => {
+    if (!canLoadAutosave) setIsAutosaveModalOpen(false);
+  }, [canLoadAutosave]);
 
   // The Gamepad API is unavailable on some browsers (e.g. iOS Safari / older
   // Safari). Physical controllers can never work there, so surface that instead
@@ -3555,7 +3560,7 @@ const EmulatorPage: React.FC = () => {
                 </div>
               )}
               {/* Autosave Manager Modal */}
-              {isAutosaveModalOpen && (
+              {canLoadAutosave && isAutosaveModalOpen && (
                 <div className="autosave-modal-overlay" onClick={() => setIsAutosaveModalOpen(false)}>
                   <div className="autosave-modal-content" onClick={e => e.stopPropagation()}>
                     <div className="autosave-modal-header">
@@ -3703,7 +3708,7 @@ const EmulatorPage: React.FC = () => {
                         Forfeit
                       </button>
                     )}
-                    {(autosaveHistory.length > 0 || hasInitialState) && (
+                    {canLoadAutosave && (autosaveHistory.length > 0 || hasInitialState) && (
                       <button
                         className="autosave-btn"
                         onClick={() => {

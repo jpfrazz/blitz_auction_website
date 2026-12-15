@@ -645,7 +645,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'topsy-turvy',
     name: 'Topsy Turvy',
-    description: "In a 1v1, enter the Hall of Fame with your opponent's signature Pokémon",
+    description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon or one of its evolutions",
     icon: 'TopsyTurvy.png',
   },
   {
@@ -1176,7 +1176,11 @@ function bannedMostDraftedAndBeatGame(ctx: AchievementContext): boolean {
  * 1v1 draft, frozen at that draft's date. Casual and competitive 1v1s both
  * count; the run only has to end in a Hall of Fame win.
  */
-function beatGameWithOpponentSignature(ctx: AchievementContext): boolean {
+function beatGameWithOpponentSignature(
+  ctx: AchievementContext,
+  pokemonLookup: Map<string, Pokemon>,
+  pokemonByForm: Map<string, Pokemon>,
+): boolean {
   const signatures = ctx.oneVOneOpponentSignatures;
   if (!signatures || signatures.size === 0) return false;
 
@@ -1189,12 +1193,24 @@ function beatGameWithOpponentSignature(ctx: AchievementContext): boolean {
     const acceptedKeys = new Set([normalizeName(signature.key)]);
     if (!signature.form) acceptedKeys.add(normalizeName(signature.name));
 
-    return (team.hall_of_fame_team ?? []).some((mon) =>
-      [mon.name, mon.icon].some(
+    return (team.hall_of_fame_team ?? []).some((mon) => {
+      if ([mon.name, mon.icon].some(
         (value) =>
           Boolean(value) && acceptedKeys.has(normalizeName(resolvePokemonIdentity(value, '').key)),
-      ),
-    );
+      )) return true;
+
+      let evolved = pokemonLookup.get(normalizeName(mon.icon)) ?? pokemonLookup.get(normalizeName(mon.name));
+      const visited = new Set<Pokemon>();
+      while (evolved?.evolves_from_id && !visited.has(evolved)) {
+        visited.add(evolved);
+        const parent = pokemonByForm.get(pokemonFormKey(Number(evolved.evolves_from_id), evolved.evolves_from_form));
+        if (!parent) break;
+        const parentKey = resolvePokemonIdentity(parent.name, parent.form ?? '').key;
+        if (acceptedKeys.has(normalizeName(parentKey))) return true;
+        evolved = parent;
+      }
+      return false;
+    });
   });
 }
 
@@ -1933,7 +1949,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       ctx.pokemonPoolProgress.won >= Math.ceil(ctx.pokemonPoolProgress.total / 2)),
     'around-the-world': wonWithEveryPoolPokemon(ctx),
     traitor: bannedMostDraftedAndBeatGame(ctx),
-    'topsy-turvy': beatGameWithOpponentSignature(ctx),
+    'topsy-turvy': beatGameWithOpponentSignature(ctx, pokemonLookup, pokemonByForm),
     'polar-opposites': ctx.matchHistory.some((team) => team.opposite_hall_of_fame_lineup === true),
     'narrow-victory': ctx.matchHistory.some((team) => team.close_champion_finish === true),
     'we-saved-hoenn': ctx.matchHistory.some((team) => team.shared_hoenn_boss_wins === true),
