@@ -265,8 +265,8 @@ const BlitzUpdatesTicker: React.FC = () => {
   const { data: updates = [] } = useQuery({
     queryKey: ['blitz-updates'],
     queryFn: () => fetchBlitzUpdates(30),
-    refetchInterval: 60_000,
-    staleTime: 30_000,
+    refetchInterval: 15_000,
+    staleTime: 15_000,
     retry: 1,
   });
   const { data: currentUser } = useQuery({

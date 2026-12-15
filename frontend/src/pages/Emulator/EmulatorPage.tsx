@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { achievementCatalogQueryKey } from '../../shared/api/achievements';
+import { refreshProfileAchievementSnapshot } from '../Stats/profileAchievements';
 import Header from '../../shared/components/Header';
 import { parseSaveFile, SaveData, SavePokemon, SaveBoxPokemon, getTrainerNameById, parseRamParty, getRamPartyCount, ramPartyScore, findRamPartyOffset, findRamPartyCopies, hashRamParty, formatMapName, findLiveMapEwramBase, readLiveMapFrame, readLiveEnemyParty, LIVE_WARP_EWRAM_BASE_OFFSET, RAM_PARTY_BYTES, SECTION_SIZE, SLOT_SIZE, NUM_SECTIONS, FOOTER_OFFSET, SIGNATURE } from '../../utils/parseSaveFile';
 import { MAP_NAMES } from '../Auction/mapNames';
@@ -907,6 +910,7 @@ const SortablePokemonCard: React.FC<{ id: string; enabled: boolean; className: s
 };
 
 const EmulatorPage: React.FC = () => {
+  const queryClient = useQueryClient();
   const { draftId } = useParams<{ draftId?: string }>();
   const [searchParams] = useSearchParams();
 
@@ -1685,14 +1689,49 @@ const EmulatorPage: React.FC = () => {
       fainted_keys: faintedKeys,
       ...extra,
     };
-    fetch(`/api/drafts/${draftId}/save`, {
+    const sendSave = () => fetch(`/api/drafts/${draftId}/save`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       credentials: 'include',
     }).then((res) => {
-      if (!res.ok) console.warn(`save POST failed: ${res.status}`);
-    }).catch((e) => console.warn('save POST failed', e));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    });
+
+    if (!extra?.hall_of_fame_team) {
+      void sendSave().catch((error) => console.warn('save POST failed', error));
+      return;
+    }
+
+    void (async () => {
+      const playerIdBeforeSave = currentUserIdRef.current;
+      if (playerIdBeforeSave) {
+        // Give a first-time player a pre-win snapshot without making their save depend on it.
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          refreshProfileAchievementSnapshot(playerIdBeforeSave, draftId, true)
+            .catch((error) => console.warn('Could not initialize achievements', error)),
+          new Promise<void>((resolve) => { timeout = setTimeout(resolve, 5000); }),
+        ]);
+        clearTimeout(timeout);
+      }
+
+      await sendSave();
+      const userId = playerIdBeforeSave ?? await fetchCurrentUser().then((user) => user.user_id);
+      if (!userId) return;
+      const profileId = await queryClient.fetchQuery({
+        queryKey: ['hall-of-fame-achievement-refresh', draftId, userId],
+        queryFn: () => refreshProfileAchievementSnapshot(userId, draftId),
+        retry: 2,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['player-profile', profileId] }),
+        queryClient.invalidateQueries({ queryKey: ['player-match-history', profileId] }),
+        queryClient.invalidateQueries({ queryKey: ['profile-achievement-sources'] }),
+        queryClient.invalidateQueries({ queryKey: achievementCatalogQueryKey }),
+        queryClient.invalidateQueries({ queryKey: ['blitz-updates'] }),
+      ]);
+    })().catch((error) => console.warn('Hall of Fame sync failed', error));
   };
 
   // Stable ref so the poll interval always calls the freshest handler.

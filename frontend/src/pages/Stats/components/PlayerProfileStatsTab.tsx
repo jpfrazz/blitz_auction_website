@@ -34,7 +34,8 @@ import {
   fetchManualAchievements,
   setManualAchievement,
 } from '../../../shared/api/achievements';
-import { computePlayerAchievements, PlayerAchievement } from '../achievements';
+import type { PlayerAchievement } from '../achievements';
+import { computeProfileAchievements, getJunkProfileDraftIds } from '../profileAchievements';
 import { reportAchievementSnapshot } from '../../../shared/api/updates';
 import { computePersonalBestSeconds, isNonCasualRace } from '../raceEligibility';
 import AchievementsPanel from './AchievementsPanel';
@@ -771,18 +772,7 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     }
   };
 
-  const junkDraftIds = useMemo(() => {
-    const soldCount = new Map<string, number>();
-    (stats?.auctions ?? []).forEach((a) => {
-      if (a.winning_bid === null) return;
-      soldCount.set(a.draft_id, (soldCount.get(a.draft_id) || 0) + 1);
-    });
-    const junk = new Set<string>();
-    soldCount.forEach((count, draftId) => {
-      if (count < 16 || count > 150) junk.add(draftId);
-    });
-    return junk;
-  }, [stats?.auctions]);
+  const junkDraftIds = useMemo(() => getJunkProfileDraftIds(stats?.auctions ?? []), [stats?.auctions]);
 
   const displayMatchHistory = useMemo(() => {
     if (!playerMatchHistory) return null;
@@ -1035,57 +1025,10 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     return { won: pool.filter(({ key }) => winsByKey.has(key)).length, total: pool.length };
   }, [profile?.global_pokemon_keys, winsByKey]);
 
-  const opponentSignatureKeys = useMemo(
-    () => new Map(Object.entries(profile?.one_v_one_opponent_signatures ?? {})),
-    [profile?.one_v_one_opponent_signatures],
-  );
-
   const playerAchievements = useMemo(() => {
-    if (!selectedPlayer || !achievementSources || !displayMatchHistory) return [];
-    return computePlayerAchievements({
-      player: selectedPlayer,
-      identityIds: selectedPlayerIdentityIds,
-      matchHistory: displayMatchHistory,
-      winningRaces: playerWinningRaces,
-      pokemonPoolProgress,
-      allWinningRaces: stats?.winning_races,
-      bossBattleHistory,
-      hallOfFame: achievementSources.hallOfFame,
-      leaderboardIds: achievementSources.leaderboardIds,
-      allTeams: stats?.teams ?? [],
-      auctions: stats?.auctions ?? [],
-      allPlayers: stats?.players ?? [],
-      pokemon: achievementSources.pokemon,
-      validDraftIds,
-      casual1v1DraftIds,
-      casualBoosterDraftIds: casualBoosterIds,
-      rmvByTeamId: draftRmvMap,
-      manualOverrides: manualAchievements,
-      poolEntries: profile?.pool_entries,
-      priceHistory: profile?.price_history,
-      oneVOneOpponentSignatures: opponentSignatureKeys,
-    });
-  }, [
-    selectedPlayer,
-    achievementSources,
-    displayMatchHistory,
-    selectedPlayerIdentityIds,
-    stats?.teams,
-    stats?.auctions,
-    stats?.players,
-    stats?.winning_races,
-    playerWinningRaces,
-    pokemonPoolProgress,
-    bossBattleHistory,
-    validDraftIds,
-    casual1v1DraftIds,
-    casualBoosterIds,
-    draftRmvMap,
-    manualAchievements,
-    profile?.pool_entries,
-    profile?.price_history,
-    opponentSignatureKeys,
-  ]);
+    if (!profile || !selectedPlayer || !achievementSources || !displayMatchHistory) return [];
+    return computeProfileAchievements(profile, selectedPlayer, displayMatchHistory, bossBattleHistory, achievementSources, manualAchievements);
+  }, [profile, selectedPlayer, displayMatchHistory, bossBattleHistory, achievementSources, manualAchievements]);
 
   // Keep the persistent Blitz Updates feed in sync with computed achievements.
   // The backend stores the first snapshot as a baseline and only emits an event

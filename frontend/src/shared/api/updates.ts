@@ -8,6 +8,7 @@ export async function fetchBlitzUpdates(limit = 30): Promise<BlitzUpdate[]> {
 
 export interface AchievementSnapshotReport {
   user_id: string;
+  initialize_only?: boolean;
   user_name?: string;
   achievements: Array<{
     id: string;

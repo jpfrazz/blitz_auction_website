@@ -33,8 +33,8 @@ pub struct BlitzUpdate {
 
 /// Insert an event unless the same subject was already reported in the last 24
 /// hours. Returns the inserted id, or `None` when deduplicated.
-pub async fn record_update(
-    pool: &PgPool,
+pub async fn record_update<'e>(
+    executor: impl sqlx::Executor<'e, Database = sqlx::Postgres>,
     event_type: &str,
     subject_key: &str,
     payload: Value,
@@ -55,13 +55,16 @@ pub async fn record_update(
     .bind(event_type)
     .bind(subject_key)
     .bind(&payload)
-    .fetch_optional(pool)
+    .fetch_optional(executor)
     .await?;
 
     Ok(row.map(|row| row.get::<i64, _>("id")))
 }
 
-pub async fn resolve_user_name(pool: &PgPool, user_id: &str) -> Option<String> {
+pub async fn resolve_user_name<'e>(
+    executor: impl sqlx::Executor<'e, Database = sqlx::Postgres>,
+    user_id: &str,
+) -> Option<String> {
     let row = sqlx::query(
         r#"
         SELECT COALESCE(
@@ -72,7 +75,7 @@ pub async fn resolve_user_name(pool: &PgPool, user_id: &str) -> Option<String> {
     )
     .bind(user_id)
     .bind(user_id)
-    .fetch_optional(pool)
+    .fetch_optional(executor)
     .await
     .ok()??;
 
@@ -208,6 +211,8 @@ pub struct AchievementReport {
 #[derive(Debug, Deserialize)]
 pub struct AchievementSnapshotRequest {
     pub user_id: String,
+    #[serde(default)]
+    pub initialize_only: bool,
     pub user_name: Option<String>,
     pub achievements: Vec<AchievementReport>,
 }
@@ -226,6 +231,15 @@ pub async fn report_achievements(
         crate::achievements::VALID_ACHIEVEMENT_IDS.contains(&achievement.id.as_str())
     });
 
+    let db_error = |error: sqlx::Error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string());
+    let mut tx = state.db_pool.begin().await.map_err(db_error)?;
+    // A profile view and a finish can report the same unlock at the same time.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(&payload.user_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(db_error)?;
+
     // Manual grants are profile-only. Ignore every overridden achievement when
     // diffing snapshots, even if an older client still reports it, so a restore
     // that resets the snapshot table can't replay old manual grants as updates.
@@ -233,7 +247,7 @@ pub async fn report_achievements(
         "SELECT achievement_id FROM manual_achievements WHERE user_id = $1",
     )
     .bind(&payload.user_id)
-    .fetch_all(&state.db_pool)
+    .fetch_all(&mut *tx)
     .await
     .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?
     .into_iter()
@@ -249,14 +263,28 @@ pub async fn report_achievements(
         .map(|achievement| achievement.id.clone())
         .collect();
 
-    let existing = sqlx::query("SELECT earned_ids FROM achievement_earned_snapshots WHERE user_id = $1")
-        .bind(&payload.user_id)
-        .fetch_optional(&state.db_pool)
-        .await
-        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
-
     let earned_value = serde_json::to_value(&current_earned)
         .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+
+    if payload.initialize_only {
+        sqlx::query(
+            "INSERT INTO achievement_earned_snapshots (user_id, earned_ids)
+             VALUES ($1, $2) ON CONFLICT (user_id) DO NOTHING",
+        )
+        .bind(&payload.user_id)
+        .bind(&earned_value)
+        .execute(&mut *tx)
+        .await
+        .map_err(db_error)?;
+        tx.commit().await.map_err(db_error)?;
+        return Ok(());
+    }
+
+    let existing = sqlx::query("SELECT earned_ids FROM achievement_earned_snapshots WHERE user_id = $1")
+        .bind(&payload.user_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(db_error)?;
 
     match existing {
         None => {}
@@ -274,18 +302,15 @@ pub async fn report_achievements(
 
             let user_name = match payload.user_name.clone() {
                 Some(name) => name,
-                None => resolve_user_name(&state.db_pool, &payload.user_id)
+                None => resolve_user_name(&mut *tx, &payload.user_id)
                     .await
                     .unwrap_or_else(|| payload.user_id.clone()),
             };
 
-            let mut new_achievements: Vec<&AchievementReport> = payload
+            let new_achievements = payload
                 .achievements
                 .iter()
-                .filter(|achievement| achievement.earned && !previous.contains(&achievement.id))
-                .collect();
-            // A player can cross several thresholds at once; keep the feed readable.
-            new_achievements.truncate(5);
+                .filter(|achievement| achievement.earned && !previous.contains(&achievement.id));
 
             for achievement in new_achievements {
                 let event_payload = json!({
@@ -295,16 +320,14 @@ pub async fn report_achievements(
                     "achievement_name": achievement.name,
                     "achievement_icon": achievement.icon,
                 });
-                if let Err(error) = record_update(
-                    &state.db_pool,
+                record_update(
+                    &mut *tx,
                     "achievement",
                     &format!("achievement:{}:{}", payload.user_id, achievement.id),
                     event_payload,
                 )
                 .await
-                {
-                    eprintln!("[blitz-updates] failed to record achievement: {error}");
-                }
+                .map_err(db_error)?;
             }
         }
     }
@@ -326,9 +349,10 @@ pub async fn report_achievements(
     )
     .bind(&payload.user_id)
     .bind(&earned_value)
-    .execute(&state.db_pool)
+    .execute(&mut *tx)
     .await
-    .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+    .map_err(db_error)?;
+    tx.commit().await.map_err(db_error)?;
 
     Ok(())
 }
