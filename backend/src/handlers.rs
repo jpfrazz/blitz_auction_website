@@ -4254,6 +4254,63 @@ pub async fn post_player_forfeit(
 }
 
 #[debug_handler]
+pub async fn post_autosave_load_click(
+    State(state): State<ServerState>,
+    Path(draft_id): Path<Uuid>,
+    auth_session: AuthSession<AuthBackend>,
+) -> Result<(), AppError> {
+    let Some(user) = auth_session.user else {
+        return Err((StatusCode::FORBIDDEN, "user is not logged in".to_string()));
+    };
+    let (user_id, guest_id) = user.get_user_and_guest_id();
+    let result = sqlx::query(
+        "UPDATE teams SET autosave_load_click_count = autosave_load_click_count + 1
+         WHERE draft_id = $1 AND (user_id = $2 OR guest_id = $3)",
+    )
+    .bind(draft_id)
+    .bind(user_id)
+    .bind(guest_id)
+    .execute(&state.db_pool)
+    .await
+    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    if result.rows_affected() == 0 {
+        return Err((StatusCode::NOT_FOUND, "run not found".to_string()));
+    }
+    Ok(())
+}
+
+#[derive(serde::Serialize, sqlx::FromRow)]
+pub struct AdminAutosaveLoadCount {
+    team_id: i64,
+    player_name: String,
+    autosave_load_click_count: i64,
+}
+
+#[debug_handler]
+pub async fn get_admin_autosave_load_counts(
+    State(state): State<ServerState>,
+    Path(draft_id): Path<Uuid>,
+    auth_session: AuthSession<AuthBackend>,
+) -> Result<Json<Vec<AdminAutosaveLoadCount>>, AppError> {
+    require_referee_user(auth_session.user)?;
+    let counts = sqlx::query_as::<_, AdminAutosaveLoadCount>(
+        "SELECT t.team_id, COALESCE(u.user_name, g.user_name, t.user_id, t.guest_id) AS player_name,
+                t.autosave_load_click_count
+         FROM teams t
+         LEFT JOIN users u ON u.user_id = t.user_id
+         LEFT JOIN guests g ON g.user_id = t.guest_id
+         WHERE t.draft_id = $1
+         ORDER BY player_name, t.team_id",
+    )
+    .bind(draft_id)
+    .fetch_all(&state.db_pool)
+    .await
+    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    Ok(Json(counts))
+}
+
+#[debug_handler]
 pub async fn post_state_load_notification(
     auth_session: AuthSession<AuthBackend>,
     Path(draft_id): Path<String>,

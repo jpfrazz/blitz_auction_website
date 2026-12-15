@@ -42,9 +42,10 @@ import { getIconName } from '../../utils/speciesUtils';
 import HallOfFameTeamEditorModal from './HallOfFameTeamEditorModal';
 import CostBreakdownExportPanel from './CostBreakdownExportPanel';
 import SeenItAllProgressPanel from './SeenItAllProgressPanel';
+import AutosaveLoadsPanel from './AutosaveLoadsPanel';
 
 
-type AdminTab = 'draft-results' | 'discord-users' | 'guest-linking' | 'upload-pokemon-data' | 'boss-battle-history' | 'boss-battle-submissions' | 'hall-of-fame' | 'race-results' | 'season-2-races' | 'metrics' | 'cost-breakdown-export' | 'seen-it-all';
+type AdminTab = 'draft-results' | 'discord-users' | 'guest-linking' | 'upload-pokemon-data' | 'boss-battle-history' | 'boss-battle-submissions' | 'hall-of-fame' | 'race-results' | 'season-2-races' | 'metrics' | 'cost-breakdown-export' | 'seen-it-all' | 'autosave-loads';
 
 const Admin: React.FC = () => {
   const [hasRefereeRole, setHasRefereeRole] = useState<boolean | null>(null);
@@ -750,6 +751,13 @@ const Admin: React.FC = () => {
                   Race Results
                 </button>
                 <button
+                  className={`admin-tab ${tab === 'autosave-loads' ? 'active' : ''}`}
+                  onClick={() => setTab('autosave-loads')}
+                  type="button"
+                >
+                  Autosave Loads
+                </button>
+                <button
                   className={`admin-tab ${tab === 'season-2-races' ? 'active' : ''}`}
                   onClick={() => setTab('season-2-races')}
                   type="button"
@@ -778,6 +786,8 @@ const Admin: React.FC = () => {
                   Seen It All
                 </button>
               </div>
+
+              {tab === 'autosave-loads' && <AutosaveLoadsPanel />}
 
               {tab === 'draft-results' && (
                 <div className="admin-tab-content">

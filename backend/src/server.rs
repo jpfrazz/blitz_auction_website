@@ -215,6 +215,7 @@ impl Server {
                             .route("/drafts/{draft_id}/location", post(handlers::post_player_location))
                             .route("/drafts/{draft_id}/forfeit", post(handlers::post_player_forfeit))
                             .route("/drafts/{draft_id}/state-load-notification", post(handlers::post_state_load_notification))
+            .route("/drafts/{draft_id}/autosave-load-click", post(handlers::post_autosave_load_click))
             .route("/drafts/{draft_id}/start", post(handlers::start_draft))
             .route("/drafts/{draft_id}/pause", post(handlers::pause_draft))
             .route("/drafts/{draft_id}/unpause", post(handlers::unpause_draft))
@@ -266,6 +267,10 @@ impl Server {
             .route(
                 "/admin/drafts/{draft_id}/teams",
                 get(handlers::get_admin_draft_team_placements),
+            )
+            .route(
+                "/admin/drafts/{draft_id}/autosave-load-counts",
+                get(handlers::get_admin_autosave_load_counts),
             )
             .route(
                 "/admin/drafts/{draft_id}/teams/update-placements",

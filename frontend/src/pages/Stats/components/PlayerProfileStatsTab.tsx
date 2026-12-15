@@ -1603,26 +1603,11 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                       {filteredPokemonList.map((pokemon) => (
                         <div className="player-draft-overview-row" key={pokemon.key}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                              <img
-                                src={`/MiniIcons/${formatPokemonName(pokemon.name)}.png`}
-                                alt={pokemon.name}
-                                style={{ width: '20px', height: '20px', objectFit: 'contain' }}
-                              />
-                              <span style={{
-                                position: 'absolute',
-                                top: '-8px',
-                                right: '-8px',
-                                background: '#222',
-                                color: '#fff',
-                                fontSize: '0.8rem',
-                                padding: '1px 3px',
-                                borderRadius: '3px',
-                                fontWeight: 'bold',
-                                border: '1px solid #555',
-                                lineHeight: '1'
-                              }}>{pokemon.playerGames}</span>
-                            </div>
+                            <img
+                              src={`/MiniIcons/${formatPokemonName(pokemon.name)}.png`}
+                              alt={pokemon.name}
+                              style={{ width: '20px', height: '20px', objectFit: 'contain', flexShrink: 0 }}
+                            />
                             <span className="player-draft-overview-pokemon-name">{getPokemonLabel(pokemon.name, pokemon.form)}</span>
                           </div>
                           <span>{pokemon.playerGames}</span>

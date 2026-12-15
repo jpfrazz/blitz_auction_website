@@ -3706,7 +3706,17 @@ const EmulatorPage: React.FC = () => {
                     {(autosaveHistory.length > 0 || hasInitialState) && (
                       <button
                         className="autosave-btn"
-                        onClick={() => setIsAutosaveModalOpen(true)}
+                        onClick={() => {
+                          setIsAutosaveModalOpen(true);
+                          if (draftId) {
+                            void fetch(`/api/drafts/${encodeURIComponent(draftId)}/autosave-load-click`, {
+                              method: 'POST',
+                              keepalive: true,
+                            }).then((response) => {
+                              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                            }).catch((error) => console.warn('Could not record Load Autosave press:', error));
+                          }
+                        }}
                       >
                         Load Autosave
                       </button>

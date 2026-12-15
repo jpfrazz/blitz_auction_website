@@ -242,6 +242,17 @@ export async function fetchAdminCompletedDrafts(): Promise<AdminDraftSummary[]> 
   return response.data;
 }
 
+export interface AdminAutosaveLoadCount {
+  team_id: number;
+  player_name: string;
+  autosave_load_click_count: number;
+}
+
+export async function fetchAdminAutosaveLoadCounts(draftId: string): Promise<AdminAutosaveLoadCount[]> {
+  const response = await axios.get(`/api/admin/drafts/${encodeURIComponent(draftId)}/autosave-load-counts`);
+  return response.data;
+}
+
 export async function fetchAdminSeason2Drafts(): Promise<AdminSeason2Draft[]> {
   const response = await axios.get('/api/admin/season2/drafts');
   return response.data;
