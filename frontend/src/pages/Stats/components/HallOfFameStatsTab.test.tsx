@@ -122,6 +122,50 @@ describe('Hall of Fame diorama', () => {
     expect(container.textContent).not.toContain('someone-else');
   });
 
+  it('filters pokemon with comma/pipe as OR and & as AND', async () => {
+    const mudkipOnly: AdminHallOfFameEligibleEntry = {
+      ...entry,
+      team_id: 5001,
+      user_id: 'user-mudkip',
+      user_name: 'mudkip-player',
+      hall_of_fame_team: [{ name: 'Mudkip', icon: 'mudkip' }],
+    };
+    const torchicOnly: AdminHallOfFameEligibleEntry = {
+      ...entry,
+      team_id: 5002,
+      user_id: 'user-torchic',
+      user_name: 'torchic-player',
+      hall_of_fame_team: [{ name: 'Torchic', icon: 'torchic' }],
+    };
+    const both: AdminHallOfFameEligibleEntry = {
+      ...entry,
+      team_id: 5003,
+      user_id: 'user-both',
+      user_name: 'both-player',
+      hall_of_fame_team: [
+        { name: 'Mudkip', icon: 'mudkip' },
+        { name: 'Torchic', icon: 'torchic' },
+      ],
+    };
+    mockFetch.mockResolvedValue([mudkipOnly, torchicOnly, both]);
+    const { container } = renderTab();
+    await screen.findAllByAltText('Hall of Fame trophy');
+
+    const includesInput = screen.getByPlaceholderText('e.g. Swampert') as HTMLInputElement;
+
+    // Comma means OR: matches teams containing Mudkip OR Torchic.
+    fireEvent.change(includesInput, { target: { value: 'Mudkip, Torchic' } });
+    expect(container.textContent).toContain('mudkip-player');
+    expect(container.textContent).toContain('torchic-player');
+    expect(container.textContent).toContain('both-player');
+
+    // Ampersand means AND: only teams containing Mudkip AND Torchic.
+    fireEvent.change(includesInput, { target: { value: 'Mudkip & Torchic' } });
+    expect(container.textContent).not.toContain('mudkip-player');
+    expect(container.textContent).not.toContain('torchic-player');
+    expect(container.textContent).toContain('both-player');
+  });
+
   it('keeps the draft type filter at three quarters of its old width', async () => {
     const { container } = renderTab();
     await screen.findByAltText('Hall of Fame trophy');

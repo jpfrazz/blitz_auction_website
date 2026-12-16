@@ -222,10 +222,26 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
         }
       }
       if (query) {
-        const match = entry.hall_of_fame_team.some((mon) =>
-          mon.name.toLowerCase().includes(query)
-        );
-        if (!match) {
+        const andGroups = query
+          .split('&')
+          .map((group) =>
+            group
+              .split(/[,|]/)
+              .map((term) => term.trim().toLowerCase())
+              .filter((term) => term.length > 0),
+          )
+          .filter((group) => group.length > 0);
+
+        const matchesPokemon =
+          andGroups.length === 0 ||
+          andGroups.every((group) =>
+            group.some((term) =>
+              entry.hall_of_fame_team.some((mon) =>
+                mon.name.toLowerCase().includes(term),
+              ),
+            ),
+          );
+        if (!matchesPokemon) {
           return false;
         }
       }
