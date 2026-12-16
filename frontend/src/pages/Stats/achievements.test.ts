@@ -272,7 +272,7 @@ describe('achievement definitions', () => {
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'topsy-turvy')).toEqual({
       id: 'topsy-turvy',
       name: 'Topsy Turvy',
-      description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon or one of its evolutions",
+      description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon",
       icon: 'TopsyTurvy.png',
     });
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'vanilla-gamer')).toEqual({
@@ -1433,7 +1433,7 @@ describe('computePlayerAchievements', () => {
     })).has('impatient')).toBe(true);
   });
 
-  it('awards Old Head only when drafts and evolutions stay in the original 151', () => {
+  it('awards Old Head when the Hall of Fame team is exclusively original 151 Pokemon', () => {
     const pickFor = (pokedex_id: number, overrides: Partial<StatsAuction> = {}): StatsAuction =>
       pick(100, { pokedex_id, draft_id: 'old-head-race', ...overrides });
     const monStat = (species_id: number): RunMonStat => ({
@@ -1445,15 +1445,13 @@ describe('computePlayerAchievements', () => {
       fainted: false,
     });
     const win = (
-      picks: StatsAuction[],
-      run_stats: RunMonStat[],
-      hallOfFameTeam: HallOfFamePokemon[] = [hofMon('Pikachu')],
+      hallOfFameTeam: HallOfFamePokemon[] | null,
       overrides: Partial<MatchHistoryTeam> = {},
     ) => team({
       team_id: 1,
       draft_id: 'old-head-race',
-      pokemon_drafted: picks,
-      run_stats,
+      pokemon_drafted: [pickFor(25, { name: 'Pikachu' })],
+      run_stats: [monStat(25)],
       hall_of_fame_team: hallOfFameTeam,
       ...overrides,
     });
@@ -1462,57 +1460,22 @@ describe('computePlayerAchievements', () => {
       validDraftIds: valid ? new Set(['old-head-race']) : new Set(),
     }));
 
-    const pikachu = pickFor(25, { name: 'Pikachu' });
-    const eevee = pickFor(133, { name: 'Eevee' });
+    expect(earnedFor(win([hofMon('Pikachu'), hofMon('Vaporeon')])).has('old-head')).toBe(true);
 
-    expect(earnedFor(win(
-      [pikachu, eevee],
-      [monStat(25), monStat(134)],
-      [hofMon('Vaporeon')],
-    )).has('old-head')).toBe(true);
-    // The gifted Eevee is allowed to stay unevolved.
-    expect(earnedFor(win(
-      [pikachu, eevee],
-      [monStat(25), monStat(133)],
-    )).has('old-head')).toBe(true);
-    // Mega evolutions keep their original Kanto species.
-    expect(earnedFor(win(
-      [pickFor(3, { name: 'Venusaur', form: 'Mega' })],
-      [monStat(906)],
-      [hofMon('Venusaur-Mega')],
-    )).has('old-head')).toBe(true);
+    // Non-original picks or run mons do not disqualify the Hall of Fame team.
+    expect(earnedFor(win([hofMon('Pikachu')], {
+      pokemon_drafted: [pickFor(258, { name: 'Mudkip' })],
+      run_stats: [monStat(258), monStat(25)],
+    })).has('old-head')).toBe(true);
 
-    // Eevee may only become one of the three Kanto eeveelutions.
-    [196, 197, 470, 471, 700].forEach((evolvedId) => {
-      expect(earnedFor(win(
-        [pikachu, eevee],
-        [monStat(25), monStat(evolvedId)],
-        [hofMon('Espeon')],
-      )).has('old-head')).toBe(false);
-    });
-    expect(earnedFor(win([pickFor(258, { name: 'Mudkip' })], [monStat(258)])).has('old-head')).toBe(false);
-    expect(earnedFor(win(
-      [pickFor(103, { name: 'Exeggutor', form: 'Alola' })],
-      [monStat(972)],
-    )).has('old-head')).toBe(false);
-    expect(earnedFor(win([pikachu], [monStat(25)], [hofMon('Tyranitar')])).has('old-head')).toBe(false);
+    // Mega/original-151 forms count; regional Kanto forms do not.
+    expect(earnedFor(win([hofMon('Venusaur-Mega')])).has('old-head')).toBe(true);
+    expect(earnedFor(win([hofMon('Raichu-Alola')])).has('old-head')).toBe(false);
 
-    // 1v1 bans and leftovers are never used, even when they are non-Kanto.
-    expect(earnedFor(win(
-      [pickFor(25, { name: 'Pikachu', action: 'PICK' }), pickFor(258, { name: 'Mudkip', action: 'BAN' })],
-      [monStat(25)],
-      [hofMon('Pikachu')],
-      { draft_type: '1v1' },
-    )).has('old-head')).toBe(true);
-
-    expect(earnedFor(win([], [monStat(25)])).has('old-head')).toBe(false);
-    expect(earnedFor(win([pikachu], [monStat(25)]), false).has('old-head')).toBe(false);
-    expect(earnedFor(win(
-      [pikachu],
-      [monStat(25)],
-      [hofMon('Pikachu')],
-      { hall_of_fame_team: null },
-    )).has('old-head')).toBe(false);
+    expect(earnedFor(win([hofMon('Pikachu'), hofMon('Tyranitar')])).has('old-head')).toBe(false);
+    expect(earnedFor(win([])).has('old-head')).toBe(false);
+    expect(earnedFor(win(null)).has('old-head')).toBe(false);
+    expect(earnedFor(win([hofMon('Pikachu')]), false).has('old-head')).toBe(false);
   });
 
   it('awards Pokémon Professor for a win with grass, fire, and water starters', () => {

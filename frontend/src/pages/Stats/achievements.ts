@@ -429,7 +429,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'old-head',
     name: 'Old Head',
-    description: 'Champ a race in which you only use Pokémon from the original 151',
+    description: 'Enter the Hall of Fame with a team exclusively from the original 151',
     icon: 'OldHead.png',
   },
   {
@@ -645,7 +645,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'topsy-turvy',
     name: 'Topsy Turvy',
-    description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon or one of its evolutions",
+    description: "In a 1v1, enter the Hall of Fame with your opponent's Signature Pokémon",
     icon: 'TopsyTurvy.png',
   },
   {
@@ -916,11 +916,6 @@ Object.entries(SPECIES_BY_ID).forEach(([id, info]) => {
   ORIGINAL_151_ICON_IDS.set(iconKey, allowed || (ORIGINAL_151_ICON_IDS.get(iconKey) ?? false));
 });
 
-function isOriginal151Pick(auction: StatsAuction): boolean {
-  if (auction.action === 'BAN' || auction.action === 'LEFTOVER') return false;
-  return isOriginal151DexId(auction.pokedex_id, auction.form);
-}
-
 function isOriginal151HofMon(
   mon: HallOfFamePokemon,
   pokemonLookup: Map<string, Pokemon>,
@@ -934,17 +929,13 @@ function isOriginal151HofMon(
   return match ? isOriginal151DexId(match.pokedex_id ?? match.id, match.form) : false;
 }
 
-/** Drafts, evolutions, and any recorded Hall of Fame team must all be Kanto species. */
-function onlyUsedOriginal151(team: MatchHistoryTeam, pokemonLookup: Map<string, Pokemon>): boolean {
-  const picks = (team.pokemon_drafted ?? []).filter(
-    (auction) => team.draft_type !== '1v1' || auction.action === 'PICK',
-  );
-  if (picks.length === 0 || !picks.every(isOriginal151Pick)) return false;
-
-  const usedSpecies: RunMonStat[] = team.run_stats ?? [];
-  if (usedSpecies.some((mon) => !ORIGINAL_151_ROM_IDS.has(mon.species_id))) return false;
-
-  return (team.hall_of_fame_team ?? []).every((mon) => isOriginal151HofMon(mon, pokemonLookup));
+/** Hall of Fame team must exist and contain only original 151 species. */
+function hasOnlyOriginal151HallOfFameTeam(
+  team: MatchHistoryTeam,
+  pokemonLookup: Map<string, Pokemon>,
+): boolean {
+  const hallOfFame = team.hall_of_fame_team ?? [];
+  return hallOfFame.length > 0 && hallOfFame.every((mon) => isOriginal151HofMon(mon, pokemonLookup));
 }
 
 const CLOSE_COMBAT_POOL = new Set([
@@ -1869,7 +1860,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'blessed-by-kagami': allWinningTeams.some((team) => hasTwoWaterAndGrassPicks(team, pokemonByForm)),
     'type-loyalist': winningTeams.some((team) => hasFourSameTypePicks(team, pokemonById)),
     'pokemon-professor': winningTeams.some(hasAllThreeStarterTypes),
-    'old-head': winningTeams.some((team) => onlyUsedOriginal151(team, pokemonLookup)),
+    'old-head': winningTeams.some((team) => hasOnlyOriginal151HallOfFameTeam(team, pokemonLookup)),
     'clutch-master': winningTeams.some(
       (team) => (team.run_stats ?? []).filter((mon) => mon.fainted).length >= 10,
     ),
