@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../shared/components/Header';
+import PoolCollapseToggle from '../../shared/components/PoolCollapseToggle';
 import { connectDraftWebSocket } from '../../shared/api/draftWebSocket';
 import {
   fetchDraftById,
@@ -626,21 +627,10 @@ const Draft1v1Page: React.FC = () => {
                   </div>
                 )}
                 {draft.draft_state === 'COMPLETED' && (
-                  <button
-                    className="one-v-one-pool-collapse-toggle"
-                    onClick={() => setPoolCollapsed((c) => !c)}
-                    title={poolCollapsed ? 'Expand pool' : 'Collapse pool'}
-                  >
-                    {poolCollapsed ? (
-                      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                        <polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                        <polyline points="6 15 12 9 18 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </button>
+                  <PoolCollapseToggle
+                    collapsed={poolCollapsed}
+                    onToggle={() => setPoolCollapsed((collapsed) => !collapsed)}
+                  />
                 )}
               </div>
 

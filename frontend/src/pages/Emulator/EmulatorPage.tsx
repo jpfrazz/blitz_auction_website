@@ -51,6 +51,8 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
 import './EmulatorPage.scss';
 
+const AUTOSAVE_RECOVERY_WINDOW_MS = 60_000;
+
 (function () {
   if (typeof window === 'undefined') return;
 
@@ -999,7 +1001,22 @@ const EmulatorPage: React.FC = () => {
   const [isAutosaveModalOpen, setIsAutosaveModalOpen] = useState(false);
   const [hasInitialState, setHasInitialState] = useState(false);
   const initialStateCapturedRef = useRef(false);
-  const canLoadAutosave = (mySaveData?.badge_count ?? 0) < 2;
+  // Navigation time keeps the window tied to the page load across SPA route changes.
+  const [autosaveRecoveryOpen, setAutosaveRecoveryOpen] = useState(
+    () => performance.now() < AUTOSAVE_RECOVERY_WINDOW_MS,
+  );
+  const canLoadAutosave = autosaveRecoveryOpen || (mySaveData?.badge_count ?? 0) < 2;
+
+  useEffect(() => {
+    const remaining = AUTOSAVE_RECOVERY_WINDOW_MS - performance.now();
+    if (remaining <= 0) {
+      setAutosaveRecoveryOpen(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setAutosaveRecoveryOpen(false), remaining);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   useEffect(() => {
     if (!canLoadAutosave) setIsAutosaveModalOpen(false);

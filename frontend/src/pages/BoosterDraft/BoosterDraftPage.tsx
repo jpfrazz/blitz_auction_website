@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../shared/components/Header';
+import PoolCollapseToggle from '../../shared/components/PoolCollapseToggle';
 import { connectDraftWebSocket } from '../../shared/api/draftWebSocket';
 import {
   becomeDraftSpectator,
@@ -90,6 +91,7 @@ const BoosterDraftPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [collapsedDraftId, setCollapsedDraftId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isGuest, setIsGuest] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -374,6 +376,8 @@ const BoosterDraftPage: React.FC = () => {
     );
   }
 
+  const draftCompleted = draft.draft_state === 'COMPLETED';
+  const packsCollapsed = draftCompleted && collapsedDraftId === draftId;
   const requiredTeams = draft.total_teams;
   const joinedTeams = draft.teams.length;
   const readyTeams = draft.teams.filter((team) => team.ready).length;
@@ -407,8 +411,8 @@ const BoosterDraftPage: React.FC = () => {
         <div className="auction-content-grid">
           <div className="auction-left-panel booster-left-panel">
             {booster ? (
-              <>
-                <div className="booster-packs-grid">
+              <div className={`booster-packs-container${draftCompleted ? ' completed' : ''}`}>
+                <div id="booster-packs" className={`booster-packs-grid${packsCollapsed ? ' collapsed' : ''}`}>
                   {orderedPacks.map((pack) => (
                     <BoosterPackGrid
                       key={pack.pack_index}
@@ -427,7 +431,15 @@ const BoosterDraftPage: React.FC = () => {
                     />
                   ))}
                 </div>
-              </>
+                {draftCompleted && (
+                  <PoolCollapseToggle
+                    collapsed={packsCollapsed}
+                    onToggle={() => setCollapsedDraftId(packsCollapsed ? null : draftId)}
+                    controls="booster-packs"
+                    label="packs"
+                  />
+                )}
+              </div>
             ) : (
               <div className="booster-empty-state">Packs will appear here once the draft starts</div>
             )}
