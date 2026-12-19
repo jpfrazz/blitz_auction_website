@@ -399,6 +399,7 @@ export interface MatchHistoryTeam {
   placement: number | null;
   pre_match_mmr: number | null;
   hall_of_fame_team?: HallOfFamePokemon[] | null;
+  daycare_occupied_at_finish?: boolean;
   run_stats?: RunMonStat[] | null;
   /** The player and another racer defeated different Hoenn bosses (Archie and Maxie). */
   shared_hoenn_boss_wins?: boolean;

@@ -9,6 +9,9 @@ export const SLOT_SIZE = SECTION_SIZE * NUM_SECTIONS;
 export const FOOTER_OFFSET = 0xff4;
 export const SIGNATURE = 0x08012025;
 const SECTOR_DATA_SIZE = 3968;
+// Blitz allows one deposit, which goes in the first daycare slot.
+// The compiled layout places SaveBlock1.daycare in its third chunk.
+const DAYCARE_OFFSET = 0x2d3c - 2 * SECTOR_DATA_SIZE;
 
 const ENCRYPTION_KEY_OFFSET = 0xac;
 const MONEY_OFFSET = 0x4f0;
@@ -216,6 +219,7 @@ export interface SaveData {
   map_name: string;
   party: SavePokemon[];
   box: SaveBoxPokemon[];
+  daycare_occupied?: boolean;
   trainer_card_wins: TrainerCardWin[];
   most_recent_loss: TrainerCardWin | null;
   most_recent_loss_name: string | null;
@@ -716,6 +720,17 @@ export function parseSaveFile(
     throw new Error('Required save sections not found.');
   }
 
+  const s3 = sectionOffsets[3];
+  let daycare_occupied = false;
+  if (s3 !== undefined) {
+    const start = s3 + DAYCARE_OFFSET;
+    const personality = view.getUint32(start, true);
+    const key = personality ^ view.getUint32(start + 4, true);
+    const growthIndex = SUBSTRUCTURE_ORDERS[personality % 24].indexOf('G');
+    const growthOffset = start + 32 + growthIndex * SUBSTRUCTURE_SIZE;
+    daycare_occupied = ((view.getUint32(growthOffset, true) ^ key) & 0x7ff) !== 0;
+  }
+
   const encryptionKey = view.getUint32(s0 + ENCRYPTION_KEY_OFFSET, true);
   const trainer_name = decodeString(data.slice(s0, s0 + 12));
   const rawMoney = view.getUint32(s1 + MONEY_OFFSET, true);
@@ -942,7 +957,7 @@ export function parseSaveFile(
     player_faint_counter = data[playerFaintCounterOffset];
   }
 
-  return { trainer_name, money, badge_count, map_name, party, box, trainer_card_wins, most_recent_loss, most_recent_loss_name, player_faint_counter, encryptionKey };
+  return { trainer_name, money, badge_count, map_name, party, box, daycare_occupied, trainer_card_wins, most_recent_loss, most_recent_loss_name, player_faint_counter, encryptionKey };
 }
 
 // Mapping of trainer IDs to trainer names (for boss trainers)

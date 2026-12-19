@@ -337,6 +337,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'BacktoBack.png',
   },
   {
+    id: 'deadbeat-trainer',
+    name: 'Deadbeat Trainer',
+    description: 'Enter the Hall of Fame... with a Pokémon still in the daycare',
+    icon: 'Deadbeat.png',
+  },
+  {
     id: 'got-milk',
     name: 'Got Milk?',
     description: 'Enter the Hall of Fame with a level 59 Pokemon',
@@ -1822,6 +1828,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'true-nuzlocker': ctx.matchHistory.some(allRunMonsNicknamed),
     // Unlike the Blitz X achievements, this counts any completed run.
     winner: ctx.matchHistory.some((team) => didBeatGame(team, ctx.bossBattleHistory)),
+    'deadbeat-trainer': ctx.matchHistory.some((team) => team.daycare_occupied_at_finish === true),
     'got-milk': ctx.matchHistory.some(
       (team) => didBeatGame(team, ctx.bossBattleHistory) &&
         (team.run_stats ?? []).some((mon) => mon.level === 59),

@@ -64,6 +64,8 @@ pub struct SaveData {
     #[serde(default)]
     pub r#box: Vec<SaveBoxPokemon>,
     #[serde(default)]
+    pub daycare_occupied: bool,
+    #[serde(default)]
     pub map_name: String,
     #[serde(default)]
     pub trainer_card_wins: Vec<TrainerCardWin>,

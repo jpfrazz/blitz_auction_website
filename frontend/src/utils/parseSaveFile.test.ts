@@ -1,4 +1,28 @@
-import { readLiveEnemyParty } from './parseSaveFile';
+import { FOOTER_OFFSET, NUM_SECTIONS, SECTION_SIZE, SIGNATURE, parseSaveFile, readLiveEnemyParty } from './parseSaveFile';
+
+describe('daycare occupancy in Blitz saves', () => {
+  it.each([[null, false], [0, true], [1, false]])('reports occupancy for stored slot %s as %s', (slot, occupied) => {
+    const bytes = new Uint8Array(SECTION_SIZE * NUM_SECTIONS);
+    const view = new DataView(bytes.buffer);
+    const sectionStart = (section: number) => ((section + 5) % NUM_SECTIONS) * SECTION_SIZE;
+    for (let section = 0; section < NUM_SECTIONS; section++) {
+      const footer = sectionStart(section) + FOOTER_OFFSET;
+      view.setUint16(footer, section, true);
+      view.setUint32(footer + 4, SIGNATURE, true);
+      view.setUint32(footer + 8, 1, true);
+    }
+    if (slot !== null) {
+      const start = sectionStart(3) + (slot === 0 ? 0xe3c : 0xed8);
+      const personality = 18; // MGAE puts growth in the second substructure.
+      const otId = 123;
+      view.setUint32(start, personality, true);
+      view.setUint32(start + 4, otId, true);
+      view.setUint32(start + 48, 25 ^ personality ^ otId, true);
+    }
+
+    expect(parseSaveFile(bytes, {}, new Map()).daycare_occupied).toBe(occupied);
+  });
+});
 
 describe('readLiveEnemyParty', () => {
   it('reads the party at the linked gEnemyParty EWRAM address', () => {

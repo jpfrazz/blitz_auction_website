@@ -224,7 +224,7 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(77);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(78);
     expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
     expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
@@ -1004,6 +1004,20 @@ describe('computePlayerAchievements', () => {
       draft_id: 'unfinished-run',
       run_stats: [level59],
     }))).toBe(false);
+  });
+
+  it('awards Deadbeat Trainer for a winning save with a recorded daycare occupant', () => {
+    const winner = team({
+      team_id: 1,
+      draft_id: 'daycare-race',
+      hall_of_fame_team: [hofMon('Pikachu')],
+    });
+    const earns = (run: MatchHistoryTeam) =>
+      earnedIds(baseContext({ matchHistory: [run] })).has('deadbeat-trainer');
+
+    expect(earns({ ...winner, daycare_occupied_at_finish: true })).toBe(true);
+    expect(earns({ ...winner, daycare_occupied_at_finish: false })).toBe(false);
+    expect(earns(winner)).toBe(false);
   });
 
   it('reports Seen It All progress from the same grouped trainer ids', () => {

@@ -175,6 +175,7 @@ pub struct MatchHistoryTeam {
     pub pre_match_mmr: Option<i32>,
     pub hall_of_fame_team: Option<Vec<HallOfFamePokemon>>,
     pub run_stats: Vec<RunMonStat>,
+    pub daycare_occupied_at_finish: bool,
     pub shared_hoenn_boss_wins: bool,
     pub close_champion_finish: bool,
     pub opposite_hall_of_fame_lineup: bool,
@@ -1526,6 +1527,10 @@ pub async fn get_match_history_by_user_id(
         let save_value: Option<serde_json::Value> = row
             .try_get("save_data")
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        let daycare_occupied_at_finish = save_value.as_ref().is_some_and(|save| {
+            save.get("daycare_occupied").and_then(|v| v.as_bool()) == Some(true)
+                && save_has_champion_win(save)
+        });
         let run_stats = build_run_stats(save_value.clone());
         let rental_stats = build_rental_stats(save_value);
         let team_id = row
@@ -1575,6 +1580,7 @@ pub async fn get_match_history_by_user_id(
                 .try_get("pre_match_mmr")
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
             hall_of_fame_team,
+            daycare_occupied_at_finish,
             run_stats,
             shared_hoenn_boss_wins: row
                 .try_get("shared_hoenn_boss_wins")
@@ -4172,6 +4178,7 @@ pub async fn post_player_forfeit(
             badge_count: 0,
             party: Vec::new(),
             r#box: Vec::new(),
+            daycare_occupied: false,
             map_name: String::new(),
             trainer_card_wins: Vec::new(),
             most_recent_loss: None,
