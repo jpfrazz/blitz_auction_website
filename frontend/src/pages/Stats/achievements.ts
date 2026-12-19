@@ -333,7 +333,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'back-to-back',
     name: 'Back to Back',
-    description: 'Champ a race twice in one day',
+    description: 'Enter the Hall of Fame twice within 24 hours',
     icon: 'BacktoBack.png',
   },
   {
@@ -465,7 +465,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'hard-carried',
     name: 'Hard Carried',
-    description: 'Champ a race in which one Pokémon earns at least 20 KOs',
+    description: 'Champ a race with a Hall of Fame Pokémon that earned at least 20 KOs',
     icon: 'HardCarried.png',
   },
   {
@@ -1790,13 +1790,18 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     (entry) => entry.user_id && ctx.identityIds.has(entry.user_id),
   );
 
-  const hallOfFameDays = new Map<string, number>();
-  hallOfFameEntries.forEach((entry) => {
-    const day = entry.beat_date?.slice(0, 10);
-    if (!day) return;
-    hallOfFameDays.set(day, (hallOfFameDays.get(day) ?? 0) + 1);
+  const finishes = hallOfFameEntries
+    .map((entry) => ({
+      draftId: entry.draft_id,
+      timestamp: Date.parse(entry.champion_recorded_at ?? entry.beat_date),
+    }))
+    .filter(({ timestamp }) => Number.isFinite(timestamp))
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const beatGameTwiceWithin24Hours = finishes.some((finish, index) => {
+    const previous = finishes[index - 1];
+    return previous && finish.draftId !== previous.draftId &&
+      finish.timestamp - previous.timestamp <= 24 * 60 * 60 * 1000;
   });
-  const beatGameTwiceInOneDay = Array.from(hallOfFameDays.values()).some((count) => count >= 2);
 
   const winningTeams = nonCasualMatchHistory.filter((team) =>
     didBeatGame(team, ctx.bossBattleHistory),
@@ -1842,7 +1847,7 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'blitz-legend': hallOfFameCount >= 100,
     'blitz-champion': hallOfFameCount >= 50,
     'blitz-hero': hallOfFameCount >= 10,
-    'back-to-back': beatGameTwiceInOneDay,
+    'back-to-back': beatGameTwiceWithin24Hours,
     'impressive-host': hasHostedAndWonOwnAuction(ctx, winningTeams),
     moneyballer: nonCasualMatchHistory.some(
       (team) =>
@@ -1888,13 +1893,9 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
       (team) =>
         isDraftOnOrAfter(team.created_at, DEATHLESS_START_DATE) && hadNoFaints(team),
     ),
-    'hard-carried': winningTeams.some((team) => {
-      const koCounts = [
-        ...(team.run_stats ?? []).map((mon) => mon.ko_count ?? 0),
-        ...(team.hall_of_fame_team ?? []).map((mon) => mon.ko_count ?? 0),
-      ];
-      return koCounts.some((kos) => kos >= 20);
-    }),
+    'hard-carried': winningTeams.some((team) =>
+      (team.hall_of_fame_team ?? []).some((mon) => (mon.ko_count ?? 0) >= 20),
+    ),
     'dark-horse-mvp': pickLineage !== null && competitivePickWins.some((team) => lastPickEarnedMvp(team, pickLineage)),
     'schoolin-on-em': winningTeams.some(didWishiwashiEarnOverTenKos),
     // A Ledian KO can happen in any save, even one that never became a win.

@@ -538,6 +538,7 @@ export interface AdminHallOfFameEligibleEntry {
   minutes: number;
   seconds: number;
   beat_date: string;
+  champion_recorded_at?: string | null;
   hall_of_fame_team: HallOfFamePokemon[];
 }
 

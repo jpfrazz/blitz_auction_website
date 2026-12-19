@@ -2487,6 +2487,7 @@ pub struct AdminHallOfFameEligibleEntry {
     pub minutes: i32,
     pub seconds: i32,
     pub beat_date: chrono::DateTime<chrono::Utc>,
+    pub champion_recorded_at: Option<chrono::DateTime<chrono::Utc>>,
     pub hall_of_fame_team: Vec<HallOfFamePokemon>,
 }
 
@@ -2518,12 +2519,16 @@ async fn fetch_hall_of_fame_eligible(
         .map(|l| format!(" LIMIT {}", l))
         .unwrap_or_default();
     let sql = format!(
-        "SELECT team_id, draft_id, draft_name, draft_type, user_id, user_name, trainer_id, hours, minutes, seconds, beat_date, hall_of_fame_team
+        "SELECT team_id, draft_id, draft_name, draft_type, user_id, user_name, trainer_id, hours, minutes, seconds, beat_date, champion_recorded_at, hall_of_fame_team
          FROM (
              SELECT DISTINCT ON (bbh.team_id)
                     bbh.team_id, bbh.draft_id, bbh.trainer_id,
                     bbh.hours, bbh.minutes, bbh.seconds,
                     d.created_at AS beat_date,
+                    CASE WHEN (t.save_data -> 'trainer_card_wins')::jsonb @>
+                        jsonb_build_array(jsonb_build_object('trainer_id', bbh.trainer_id, 'is_loss', false))
+                        THEN bbh.created_at
+                    END AS champion_recorded_at,
                     d.draft_name, d.draft_type, d.created_at,
                     COALESCE(u.user_id, g.user_id) AS user_id,
                     COALESCE(u.user_name, g.user_name) AS user_name,
@@ -2592,6 +2597,9 @@ async fn fetch_hall_of_fame_eligible(
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
             beat_date: row
                 .try_get("beat_date")
+                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
+            champion_recorded_at: row
+                .try_get("champion_recorded_at")
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?,
             hall_of_fame_team,
         });

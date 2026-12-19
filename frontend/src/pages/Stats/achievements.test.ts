@@ -1232,14 +1232,28 @@ describe('computePlayerAchievements', () => {
     expect(trueLove).toMatchObject({ earned: true, descriptionFooter: 'True Love: Partner (10)' });
   });
 
-  it('detects two Hall of Fame wins on the same day', () => {
+  it('detects distinct Hall of Fame wins within a rolling 24-hour window', () => {
     const hallOfFame: AdminHallOfFameEligibleEntry[] = [
       { team_id: 1, draft_id: 'd1', draft_name: '', draft_type: 'auction', user_id: 'player-1', user_name: 'Player One', trainer_id: 804, beat_name: 'Steven', hours: 1, minutes: 0, seconds: 0, beat_date: '2026-04-01T12:00:00Z', hall_of_fame_team: [] },
-      { team_id: 2, draft_id: 'd2', draft_name: '', draft_type: 'auction', user_id: 'guest-1', user_name: 'Guest', trainer_id: 804, beat_name: 'Steven', hours: 1, minutes: 0, seconds: 0, beat_date: '2026-04-01T18:00:00Z', hall_of_fame_team: [] },
+      { team_id: 2, draft_id: 'd2', draft_name: '', draft_type: 'auction', user_id: 'guest-1', user_name: 'Guest', trainer_id: 804, beat_name: 'Steven', hours: 1, minutes: 0, seconds: 0, beat_date: '2026-04-02T02:00:00Z', hall_of_fame_team: [] },
     ];
     const validDraftIds = new Set(['d1', 'd2']);
+    const earns = (entries: AdminHallOfFameEligibleEntry[]) => earnedIds(baseContext({
+      hallOfFame: entries,
+      identityIds: new Set(['player-1', 'guest-1']),
+      validDraftIds,
+    })).has('back-to-back');
+    const firstFinish = { ...hallOfFame[0], champion_recorded_at: '2026-04-01T18:00:00Z' };
+    const secondFinish = { ...hallOfFame[1], champion_recorded_at: '2026-04-02T18:00:00Z' };
+    expect(earns([secondFinish, firstFinish])).toBe(true);
+    expect(earns([firstFinish, { ...secondFinish, champion_recorded_at: '2026-04-02T18:00:01Z' }])).toBe(false);
     expect(earnedIds(baseContext({ hallOfFame, identityIds: new Set(['player-1', 'guest-1']), validDraftIds })).has('back-to-back')).toBe(true);
     expect(earnedIds(baseContext({ hallOfFame })).has('back-to-back')).toBe(false);
+    expect(earnedIds(baseContext({
+      hallOfFame: [hallOfFame[0], { ...hallOfFame[1], draft_id: 'd1' }],
+      identityIds: new Set(['player-1', 'guest-1']),
+      validDraftIds,
+    })).has('back-to-back')).toBe(false);
     expect(earnedIds(baseContext({
       hallOfFame,
       identityIds: new Set(['player-1', 'guest-1']),
@@ -2050,6 +2064,24 @@ describe('computePlayerAchievements', () => {
     expect(earned.has('artisan')).toBe(true);
     expect(earned.has('rainbow-warrior')).toBe(true);
     expect(earned.has('big-year')).toBe(true);
+  });
+
+  it('requires 20 KOs on the Hall of Fame lineup for Hard Carried', () => {
+    const winningTeam = team({
+      team_id: 1,
+      draft_id: 'boxed-20-kos',
+      draft_type: '1v1',
+      hall_of_fame_team: [{ ...hofMon('Pikachu'), ko_count: 19 }],
+      run_stats: [{
+        species_id: 143,
+        personality: 1,
+        ko_count: 20,
+        total_turns: null,
+        level: null,
+        fainted: false,
+      }],
+    });
+    expect(earnedIds(baseContext({ matchHistory: [winningTeam] })).has('hard-carried')).toBe(false);
   });
 
   it.each(['Smeargle', 'Smeargle-Decorator'])('awards Artisan for %s', (name) => {
