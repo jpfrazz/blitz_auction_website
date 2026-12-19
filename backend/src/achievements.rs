@@ -82,6 +82,7 @@ pub(crate) const VALID_ACHIEVEMENT_IDS: &[&str] = &[
     "loyal-customer",
     "copycat",
     "hat-trick",
+    "got-milk",
 ];
 
 #[derive(Clone, Debug, Serialize, sqlx::FromRow)]

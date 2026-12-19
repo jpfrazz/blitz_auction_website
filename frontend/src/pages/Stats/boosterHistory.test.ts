@@ -5,7 +5,7 @@ import {
   buildBoosterPickMap,
   buildBoosterPickStats,
   casualBoosterDraftIds,
-  countBoosterOffersByPokemon,
+  countPlayerBoosterPicksByPokemon,
   playedBoosterDraftIds,
 } from './boosterHistory';
 
@@ -15,28 +15,22 @@ const boosterAuction = (draft_id: string, action: string, draft_order: number, n
 const boosterTeams = (draftId: string, count: number) =>
   Array.from({ length: count }, () => ({ draft_id: draftId }) as any);
 
-test.each([3, 4])('counts cards that reached the player in a %i-player booster', (players) => {
-  const picks = Array.from({ length: 8 * players }, (_, i) => ({
-    ...boosterAuction('draft', 'PICK', i + 1, `Pick ${i + 1}`),
-    winning_user_id: i % players === 0 ? null : `player-${i % players}`,
-    winning_guest_id: i % players === 0 ? 'linked-guest' : null,
-  }));
+test('counts only booster picks credited to the profile', () => {
   const cards = [
-    ...picks,
-    boosterAuction('draft', 'BAN', -2, 'Bulbasaur'),
-    boosterAuction('draft', 'BAN', -(players + 2), 'Charmander'),
-    boosterAuction('draft', 'LEFTOVER', picks.length + 1, 'Squirtle'),
-    boosterAuction('draft', 'LEFTOVER', picks.length + 2, 'Charmander'),
-    boosterAuction('other-draft', 'LEFTOVER', 1, 'Pikachu'),
+    { ...boosterAuction('first', 'PICK', 1), winning_user_id: 'player' },
+    { ...boosterAuction('second', 'PICK', 2), winning_guest_id: 'linked-guest' },
+    { ...boosterAuction('first', 'PICK', 2, 'Bulbasaur'), winning_user_id: 'opponent' },
+    { ...boosterAuction('first', 'BAN', -1, 'Charmander'), winning_user_id: 'player' },
+    boosterAuction('first', 'LEFTOVER', 25, 'Squirtle'),
+    { ...boosterAuction('excluded', 'PICK', 1), winning_user_id: 'player' },
+    { ...boosterAuction('first', 'PICK', 3), draft_type: '1v1', winning_user_id: 'player' },
   ];
-  const offers = countBoosterOffersByPokemon(cards, new Set(['draft']), new Set(['linked-guest']));
 
-  expect(offers.get('Pick 1')).toBe(1);
-  expect(offers.has('Pick 2')).toBe(false);
-  expect(offers.has('Bulbasaur')).toBe(false);
-  expect(offers.get('Charmander')).toBe(1);
-  expect(offers.get('Squirtle')).toBe(1);
-  expect(offers.has('Pikachu')).toBe(false);
+  expect(countPlayerBoosterPicksByPokemon(
+    cards,
+    new Set(['first', 'second']),
+    new Set(['player', 'linked-guest']),
+  )).toEqual(new Map([['Pikachu', 2]]));
 });
 
 describe('casualBoosterDraftIds', () => {

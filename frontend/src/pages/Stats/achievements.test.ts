@@ -224,9 +224,9 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(76);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(76);
-    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(76);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(77);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
+    expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
       id: 'how',
       name: '...How?',
@@ -978,6 +978,32 @@ describe('computePlayerAchievements', () => {
       matchHistory: [team({ team_id: 1, draft_id: 'all-splits' })],
       bossBattleHistory: new Map([[1, battles]]),
     })).has('seen-it-all')).toBe(true);
+  });
+
+  it('awards Got Milk? when the same run has a win and a recorded level 59 Pokemon', () => {
+    const level59: RunMonStat = {
+      species_id: 241,
+      personality: 1,
+      ko_count: null,
+      total_turns: null,
+      level: 59,
+      fainted: false,
+    };
+    const winner = team({
+      team_id: 1,
+      draft_id: 'winning-run',
+      hall_of_fame_team: [hofMon('Miltank')],
+    });
+    const earns = (...matchHistory: MatchHistoryTeam[]) =>
+      earnedIds(baseContext({ matchHistory })).has('got-milk');
+
+    expect(earns({ ...winner, run_stats: [level59] })).toBe(true);
+    expect(earns({ ...winner, run_stats: [{ ...level59, level: 60 }] })).toBe(false);
+    expect(earns(winner, team({
+      team_id: 2,
+      draft_id: 'unfinished-run',
+      run_stats: [level59],
+    }))).toBe(false);
   });
 
   it('reports Seen It All progress from the same grouped trainer ids', () => {

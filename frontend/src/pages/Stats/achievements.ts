@@ -337,6 +337,12 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'BacktoBack.png',
   },
   {
+    id: 'got-milk',
+    name: 'Got Milk?',
+    description: 'Enter the Hall of Fame with a level 59 Pokemon',
+    icon: 'GotMilk.png',
+  },
+  {
     id: 'hat-trick',
     name: 'Hat Trick',
     description: 'Champ in three consecutive races: a 1v1, booster, and auction draft',
@@ -1816,6 +1822,10 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     'true-nuzlocker': ctx.matchHistory.some(allRunMonsNicknamed),
     // Unlike the Blitz X achievements, this counts any completed run.
     winner: ctx.matchHistory.some((team) => didBeatGame(team, ctx.bossBattleHistory)),
+    'got-milk': ctx.matchHistory.some(
+      (team) => didBeatGame(team, ctx.bossBattleHistory) &&
+        (team.run_stats ?? []).some((mon) => mon.level === 59),
+    ),
     'grand-prix-racer': Array.from(ctx.identityIds).some((id) => ctx.leaderboardIds.has(id)),
     '250-club': clubRacesPlayed >= 250,
     '100-club': clubRacesPlayed >= 100,
