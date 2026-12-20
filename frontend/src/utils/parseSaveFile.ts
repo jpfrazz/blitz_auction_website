@@ -289,7 +289,7 @@ function readMoves(bytes: Uint8Array, pStart: number, key: number, order: string
 // Blitz checksum: sum of the 32 u16s covering the 64-byte substructure region
 // (decrypted), compared against the stored u16 at +28. Matches the game's
 // CalculateBoxMonChecksum which iterates ARRAY_COUNT(secure.raw) = 16 words.
-function ramChecksumMatches(bytes: Uint8Array, slotOff: number, key: number): boolean {
+function boxMonChecksumMatches(bytes: Uint8Array, slotOff: number, key: number): boolean {
   const expected = readU16(bytes, slotOff + 28);
   let sum = 0;
   for (let w = 0; w < RAM_CHKSUM_WORDS; w++) {
@@ -357,7 +357,7 @@ function isRamSlotOccupied(bytes: Uint8Array, slotOff: number): boolean {
   if (!isRamSlotShape(bytes, slotOff)) return false;
   const personality = readU32(bytes, slotOff);
   const key = (personality ^ readU32(bytes, slotOff + 4)) >>> 0;
-  return ramChecksumMatches(bytes, slotOff, key);
+  return boxMonChecksumMatches(bytes, slotOff, key);
 }
 
 // An empty party slot is fully zeroed by the game (ZeroMonData), so checking
@@ -809,29 +809,27 @@ export function parseSaveFile(
   const BOX_POKEMON_SIZE = 96;
   const TOTAL_BOXES = 8;
   const POKEMON_PER_BOX = 30;
-  const PC_BOX_SECTIONS = [5, 6, 7, 8, 9, 10, 11, 12, 13];
+  const FIRST_PC_BOX_SECTION = 5;
 
-  // Reassemble PokemonStorage from all sectors
-  const storageData = new Uint8Array(TOTAL_BOXES * POKEMON_PER_BOX * BOX_POKEMON_SIZE);
-  let storageOffset = 0;
-
-  for (const sectionId of PC_BOX_SECTIONS) {
-    if (sectionOffsets[sectionId] !== undefined) {
-      const sectionOffset = sectionOffsets[sectionId];
-      const chunkSize = Math.min(SECTOR_DATA_SIZE, storageData.length - storageOffset);
-      for (let i = 0; i < chunkSize; i++) {
-        storageData[storageOffset + i] = data[sectionOffset + BOX_START_OFFSET + i];
-      }
-      storageOffset += chunkSize;
-    }
+  // PokemonStorage has one header. Later sections continue at their original
+  // byte offsets, including when one section is missing from a partial save.
+  const storageData = new Uint8Array(BOX_START_OFFSET + TOTAL_BOXES * POKEMON_PER_BOX * BOX_POKEMON_SIZE);
+  for (let offset = 0; offset < storageData.length; offset += SECTOR_DATA_SIZE) {
+    const sectionOffset = sectionOffsets[FIRST_PC_BOX_SECTION + offset / SECTOR_DATA_SIZE];
+    if (sectionOffset === undefined) continue;
+    const chunkSize = Math.min(SECTOR_DATA_SIZE, storageData.length - offset);
+    storageData.set(data.subarray(sectionOffset, sectionOffset + chunkSize), offset);
   }
 
   // Parse all boxes from the reassembled storage
   const storageView = new DataView(storageData.buffer, storageData.byteOffset, storageData.byteLength);
   for (let boxNum = 0; boxNum < TOTAL_BOXES; boxNum++) {
     for (let i = 0; i < POKEMON_PER_BOX; i++) {
-      const pStart = boxNum * POKEMON_PER_BOX * BOX_POKEMON_SIZE + i * BOX_POKEMON_SIZE;
-      if (pStart + BOX_POKEMON_SIZE > storageData.length) break;
+      const pStart = BOX_START_OFFSET + (boxNum * POKEMON_PER_BOX + i) * BOX_POKEMON_SIZE;
+      const firstSection = FIRST_PC_BOX_SECTION + Math.floor(pStart / SECTOR_DATA_SIZE);
+      const lastSection = FIRST_PC_BOX_SECTION + Math.floor((pStart + BOX_POKEMON_SIZE - 1) / SECTOR_DATA_SIZE);
+      if (sectionOffsets[firstSection] === undefined || sectionOffsets[lastSection] === undefined) continue;
+      if ((storageData[pStart + 19] & 0x02) === 0) continue; // BoxPokemon.hasSpecies
 
       const personality = storageView.getUint32(pStart, true);
       const otId = storageView.getUint32(pStart + 4, true);
@@ -842,6 +840,7 @@ export function parseSaveFile(
       const growthOffset = pStart + 32 + growthIdx * SUBSTRUCTURE_SIZE;
       const decryptedGrowth0 = (storageView.getUint32(growthOffset, true) ^ key) >>> 0;
       const species_id = decryptedGrowth0 & 0x7FF;
+      if (species_id === 0 || !(species_id in SPECIES_BY_ID) || !boxMonChecksumMatches(storageData, pStart, key)) continue;
 
       const miscIdx = order.indexOf('M');
       const miscOffset = pStart + 32 + miscIdx * SUBSTRUCTURE_SIZE;
@@ -860,21 +859,19 @@ export function parseSaveFile(
         spd: (decryptedMisc >> 25) & 0x1f,
       };
 
-      if (species_id > 0 && species_id < 0xffff) {
-        const nickname = decodeString(storageData.slice(pStart + 8, pStart + 20));
-        const hiddenNatureModifier = (storageData[pStart + 18] >> 3) & 0x1f;
-        box.push({
-          personality,
-          nickname,
-          species_id,
-          ability_num,
-          nature: NATURES[(personality % 25) ^ hiddenNatureModifier],
-          ivs,
-          moves: readMoves(storageData, pStart, key, order),
-          ko_count,
-          total_turns,
-        });
-      }
+      const nickname = decodeString(storageData.slice(pStart + 8, pStart + 20));
+      const hiddenNatureModifier = (storageData[pStart + 18] >> 3) & 0x1f;
+      box.push({
+        personality,
+        nickname,
+        species_id,
+        ability_num,
+        nature: NATURES[(personality % 25) ^ hiddenNatureModifier],
+        ivs,
+        moves: readMoves(storageData, pStart, key, order),
+        ko_count,
+        total_turns,
+      });
     }
   }
 

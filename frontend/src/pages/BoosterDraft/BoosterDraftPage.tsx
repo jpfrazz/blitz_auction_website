@@ -454,7 +454,7 @@ const BoosterDraftPage: React.FC = () => {
                 <button className={tab === TAB_STATS ? 'active' : ''} onClick={() => setTab(TAB_STATS)}>Stats</button>
                 <button className={tab === TAB_PLAYER ? 'active' : ''} onClick={() => setTab(TAB_PLAYER)}>Player Search</button>
                 <button className={tab === TAB_PACK_ORDER ? 'active' : ''} onClick={() => setTab(TAB_PACK_ORDER)}>Pack Order</button>
-                {booster && (
+                {booster && !packsCollapsed && (
                   <label className="one-v-one-tile-size booster-tile-size-control">
                     <span>Tile size</span>
                     <input

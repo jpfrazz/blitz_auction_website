@@ -465,7 +465,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'hard-carried',
     name: 'Hard Carried',
-    description: 'Champ a race with a Hall of Fame Pokémon that earned at least 20 KOs',
+    description: 'Enter the Hall of Fame with a Pokémon that earned at least 20 KOs',
     icon: 'HardCarried.png',
   },
   {
