@@ -3151,27 +3151,10 @@ html, body {
     padding: 0;
 }
 
-/* The calc's layout is px/em based with a hard 1540px min-width, which makes it
-   fill the whole viewport and feel oversized at default browser zoom. Scale the
-   whole document down as the viewport narrows, so the panels and gutters keep
-   their proportions instead of spilling or cramming. Standard CSS `zoom` keeps
-   hit-testing, select2 dropdowns and scrolling working normally. */
-html {
-    zoom: 0.85;
-}
-@media (max-width: 1720px) {
-    html { zoom: 0.8; }
-}
-@media (max-width: 1500px) {
-    html { zoom: 0.72; }
-}
-@media (max-width: 1280px) {
-    html { zoom: 0.62; }
-}
-@media (max-width: 1024px), (max-width: 960px) and (orientation: portrait) {
-    /* Mobile layout has its own stacked styles; restore normal scale. */
-    html { zoom: 1; }
-}
+/* Document-level CSS `zoom` was tried here to shrink the oversized calc layout,
+   but it broke select2 3.x dropdown positioning and search matching everywhere
+   (dropdowns landed offset and showed "No matches found"), so the page is back
+   at 100% scale until the select2 interaction can be fixed properly. */
 
 .importedSetsOptions {
     display: block;
