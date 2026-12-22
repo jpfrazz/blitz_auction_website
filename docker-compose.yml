@@ -3,8 +3,8 @@ services:
     frontend:
         image: ghcr.io/jpfrazz/blitz-auction-frontend:latest
         build:
-            context: .
-            dockerfile: ./dockerfiles/frontend-nginx.Dockerfile
+            context: ./frontend/
+            dockerfile: ../dockerfiles/frontend-nginx.Dockerfile
         container_name: auction-frontend
         restart: always
         env_file:
@@ -60,4 +60,3 @@ networks:
 
 volumes:
     db_data:
-    
