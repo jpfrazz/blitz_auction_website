@@ -949,43 +949,6 @@ $(document).ready(function() {
         }, 1);
     });
 
-    // CSS `zoom` on <html> scales the page, but select2 3.x positions its dropdown
-    // from coordinates that don't agree with the zoomed layout — every dropdown
-    // (set selectors, move selectors, etc.) lands offset from its input, the input's
-    // collapsed width reads 1px, and queries never match ("No matches found").
-    // Re-anchor whichever dropdown is open to its real container. jQuery's offset()
-    // setter resolves against the dropdown's actual offset parent, so this stays
-    // correct at any zoom level, for every dropdown on the page.
-    function fixSelect2DropdownPosition() {
-        var dropdown = document.querySelector('.select2-drop-active');
-        if (!dropdown) return;
-        var $container = $(dropdown).closest('.select2-container');
-        if (!$container.length) return;
-        var $input = $container.find('input.select2-input');
-        if ($input.length) {
-            // select2 sizes the search box from the broken measurement; give it the
-            // container's real inner width so typing matches normally.
-            $input.css('width', Math.max(0, $container.outerWidth() - 20));
-        }
-        // Under CSS `zoom`, browsers (Gecko especially) apply zoom as a coordinate
-        // transform to absolute-positioned elements set via left/top, so CSS-pixel
-        // math lands in the wrong spot. Compensate by writing unzoomed CSS values:
-        // target viewport position x (1 / zoom).
-        var zoom = parseFloat(document.documentElement.style.getPropertyValue('--eb-calc-zoom'))
-            || parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-        var off = $container.offset();
-        dropdown.style.left = (off.left / zoom) + 'px';
-        dropdown.style.top = ((off.top + $container.outerHeight()) / zoom) + 'px';
-        dropdown.style.width = ($container.outerWidth() / zoom) + 'px';
-    }
-    $(document).on('select2-open', '.set-selector, .move-selector, select', function () {
-        // run after select2's own positioning settles
-        [0, 20, 100].forEach(function (delay) { setTimeout(fixSelect2DropdownPosition, delay); });
-    });
-    $(window).on('resize scroll', function () {
-        setTimeout(fixSelect2DropdownPosition, 0);
-    });
-
     $('.player.set-selector').on('select2-selecting', function(e) {
         if (!isManualTagPartnerSelectionPending()) {
             return

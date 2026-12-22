@@ -3151,11 +3151,6 @@ html, body {
     padding: 0;
 }
 
-/* Document-level CSS `zoom` was tried here to shrink the oversized calc layout,
-   but it broke select2 3.x dropdown positioning and search matching everywhere
-   (dropdowns landed offset and showed "No matches found"), so the page is back
-   at 100% scale until the select2 interaction can be fixed properly. */
-
 .importedSetsOptions {
     display: block;
 }
@@ -4542,7 +4537,7 @@ body.hide-party-data .player-party .bp-info {
 .wrapper {
     width: calc(100vw - 40px);
     max-width: 1720px;
-    min-width: 1280px;
+    min-width:  1540px;
     margin: 0 auto;
     position: relative;
 }
