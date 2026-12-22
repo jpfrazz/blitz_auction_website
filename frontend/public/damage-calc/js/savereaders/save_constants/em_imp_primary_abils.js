@@ -5596,11 +5596,6 @@ abilsPrimary = {
     "No Guard",
     "No Guard"
   ],
-  "Raticate-Alola-Totem": [
-    "Thick Fat",
-    "None",
-    "None"
-  ],
   "Pikachu-Original": [
     "Static",
     "None",
@@ -5685,11 +5680,6 @@ abilsPrimary = {
     "Tough Claws",
     "Tough Claws",
     "Tough Claws"
-  ],
-  "Marowak-Alola-Totem": [
-    "Rock Head",
-    "None",
-    "None"
   ],
   "Kangaskhan-Mega": [
     "Parental Bond",
@@ -6074,16 +6064,6 @@ abilsPrimary = {
     "Magic Bounce",
     "Magic Bounce"
   ],
-  "Gumshoos-Totem": [
-    "Adaptability",
-    "None",
-    "None"
-  ],
-  "Vikavolt-Totem": [
-    "Levitate",
-    "None",
-    "None"
-  ],
   "Oricorio-Pom-Pom": [
     "Dancer",
     "None",
@@ -6099,28 +6079,8 @@ abilsPrimary = {
     "None",
     "None"
   ],
-  "Ribombee-Totem": [
-    "Sweet Veil",
-    "None",
-    "None"
-  ],
   "Wishiwashi-School": [
     "Schooling",
-    "None",
-    "None"
-  ],
-  "Araquanid-Totem": [
-    "Water Bubble",
-    "None",
-    "None"
-  ],
-  "Lurantis-Totem": [
-    "Leaf Guard",
-    "None",
-    "None"
-  ],
-  "Salazzle-Totem": [
-    "Corrosion",
     "None",
     "None"
   ],
@@ -6142,28 +6102,8 @@ abilsPrimary = {
   "Silvally-Dark": null,
   "Silvally-Fairy": null,
   "Minior-Meteor": null,
-  "Togedemaru-Totem": [
-    "Sturdy",
-    "None",
-    "None"
-  ],
   "Mimikyu-Busted": [
     "Disguise",
-    "None",
-    "None"
-  ],
-  "Mimikyu-Totem": [
-    "Disguise",
-    "None",
-    "None"
-  ],
-  "Mimikyu-Busted-Totem": [
-    "Disguise",
-    "None",
-    "None"
-  ],
-  "Kommo-o-Totem": [
-    "Overcoat",
     "None",
     "None"
   ],

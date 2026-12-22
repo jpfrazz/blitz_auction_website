@@ -281,6 +281,14 @@
     }
 
     function syncHistoryForMainPageView(viewName, replaceHistory) {
+        // When the calc is embedded in the site's /Calculator page (iframe), its
+        // History calls mutate the JOINT session history: the top-level browser
+        // entry ends up pointing at the raw /Calculator/index.html, so a reload
+        // loads that standalone file and the site header disappears. Skip all
+        // history rewriting while embedded; standalone use keeps it.
+        if (window.parent && window.parent !== window) {
+            return;
+        }
         if (!window.history || typeof window.history.pushState !== "function" || typeof window.history.replaceState !== "function") {
             return;
         }

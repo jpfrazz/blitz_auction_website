@@ -1,4 +1,4 @@
-em_imp_primary_mons = {
+﻿em_imp_primary_mons = {
   "None": {
     "learnset_info": {
       "learnset": [
@@ -12246,7 +12246,7 @@ em_imp_primary_mons = {
       "Analytic"
     ]
   },
-  "Farfetch’d": {
+  "Farfetchâ€™d": {
     "learnset_info": {
       "learnset": [
         [
@@ -15364,11 +15364,6 @@ em_imp_primary_mons = {
         "method": "LEVEL_NIGHT",
         "parameter": "28",
         "target": "MAROWAK_ALOLA"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "MAROWAK_ALOLA_TOTEM"
       }
     ],
     "types": [
@@ -93604,7 +93599,7 @@ em_imp_primary_mons = {
       "Adaptability"
     ]
   },
-  "Flabébé": {
+  "FlabeÌbeÌ": {
     "learnset_info": {
       "learnset": [
         [
@@ -103145,11 +103140,6 @@ em_imp_primary_mons = {
         "method": "ITEM",
         "parameter": "THUNDER_STONE",
         "target": "VIKAVOLT"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "VIKAVOLT_TOTEM"
       }
     ],
     "types": [
@@ -103807,11 +103797,6 @@ em_imp_primary_mons = {
         "method": "LEVEL",
         "parameter": "25",
         "target": "RIBOMBEE"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "RIBOMBEE_TOTEM"
       }
     ],
     "types": [
@@ -104797,11 +104782,6 @@ em_imp_primary_mons = {
         "method": "LEVEL",
         "parameter": "22",
         "target": "ARAQUANID"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "ARAQUANID_TOTEM"
       }
     ],
     "types": [
@@ -105043,11 +105023,6 @@ em_imp_primary_mons = {
         "method": "LEVEL_DAY",
         "parameter": "34",
         "target": "LURANTIS"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "LURANTIS_TOTEM"
       }
     ],
     "types": [
@@ -105554,11 +105529,6 @@ em_imp_primary_mons = {
         "method": "LEVEL_FEMALE",
         "parameter": "33",
         "target": "SALAZZLE"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "SALAZZLE_TOTEM"
       }
     ],
     "types": [
@@ -108995,11 +108965,6 @@ em_imp_primary_mons = {
         "method": "LEVEL",
         "parameter": "45",
         "target": "KOMMO_O"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "KOMMO_O_TOTEM"
       }
     ],
     "types": [
@@ -111652,11 +111617,6 @@ em_imp_primary_mons = {
         "method": "LEVEL_NIGHT",
         "parameter": "16",
         "target": "RATICATE_ALOLA"
-      },
-      {
-        "method": "NONE",
-        "parameter": "0",
-        "target": "RATICATE_ALOLA_TOTEM"
       }
     ],
     "types": [
@@ -121902,7 +121862,7 @@ em_imp_primary_mons = {
       "Perish Body"
     ]
   },
-  "Sirfetch’d": {
+  "Sirfetchâ€™d": {
     "learnset_info": {
       "learnset": [
         [
@@ -126857,7 +126817,7 @@ em_imp_primary_mons = {
       "Regenerator"
     ]
   },
-  "Farfetch’d-Galar": {
+  "Farfetchâ€™d-Galar": {
     "learnset_info": {
       "learnset": [
         [
@@ -149057,41 +149017,6 @@ em_imp_primary_mons = {
       "egg": []
     }
   },
-  "Raticate-Alola-Totem": {
-    "bs": {
-      "hp": 75,
-      "at": 71,
-      "df": 70,
-      "sp": 77,
-      "sa": 40,
-      "sd": 80
-    },
-    "evos": [],
-    "types": [
-      "Dark",
-      "Normal"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Thick Fat",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
   "Pikachu-Original": {
     "bs": {
       "hp": 35,
@@ -149659,41 +149584,6 @@ em_imp_primary_mons = {
       "Tough Claws",
       "Tough Claws",
       "Tough Claws"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Marowak-Alola-Totem": {
-    "bs": {
-      "hp": 60,
-      "at": 80,
-      "df": 110,
-      "sp": 45,
-      "sa": 50,
-      "sd": 80
-    },
-    "evos": [],
-    "types": [
-      "Fire",
-      "Ghost"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Rock Head",
-      "None",
-      "None"
     ],
     "learnset_info": {
       "learnset": [],
@@ -152880,75 +152770,6 @@ em_imp_primary_mons = {
       "egg": []
     }
   },
-  "Gumshoos-Totem": {
-    "bs": {
-      "hp": 88,
-      "at": 110,
-      "df": 60,
-      "sp": 45,
-      "sa": 55,
-      "sd": 60
-    },
-    "evos": [],
-    "types": [
-      "Normal"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Adaptability",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Vikavolt-Totem": {
-    "bs": {
-      "hp": 77,
-      "at": 70,
-      "df": 90,
-      "sp": 43,
-      "sa": 145,
-      "sd": 75
-    },
-    "evos": [],
-    "types": [
-      "Bug",
-      "Electric"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Levitate",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
   "Oricorio-Pom-Pom": {
     "bs": {
       "hp": 75,
@@ -153054,41 +152875,6 @@ em_imp_primary_mons = {
       "egg": []
     }
   },
-  "Ribombee-Totem": {
-    "bs": {
-      "hp": 60,
-      "at": 55,
-      "df": 60,
-      "sp": 124,
-      "sa": 95,
-      "sd": 70
-    },
-    "evos": [],
-    "types": [
-      "Bug",
-      "Fairy"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Sweet Veil",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
   "Wishiwashi-School": {
     "bs": {
       "hp": 55,
@@ -153105,110 +152891,6 @@ em_imp_primary_mons = {
     "gr": 4,
     "abilities": [
       "Schooling",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Araquanid-Totem": {
-    "bs": {
-      "hp": 68,
-      "at": 70,
-      "df": 92,
-      "sp": 42,
-      "sa": 50,
-      "sd": 132
-    },
-    "evos": [],
-    "types": [
-      "Water",
-      "Bug"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Water Bubble",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Lurantis-Totem": {
-    "bs": {
-      "hp": 70,
-      "at": 105,
-      "df": 90,
-      "sp": 45,
-      "sa": 80,
-      "sd": 90
-    },
-    "evos": [],
-    "types": [
-      "Grass"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Leaf Guard",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Salazzle-Totem": {
-    "bs": {
-      "hp": 68,
-      "at": 64,
-      "df": 60,
-      "sp": 117,
-      "sa": 111,
-      "sd": 60
-    },
-    "evos": [],
-    "types": [
-      "Poison",
-      "Fire"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Corrosion",
       "None",
       "None"
     ],
@@ -153551,41 +153233,6 @@ em_imp_primary_mons = {
       "egg": []
     }
   },
-  "Togedemaru-Totem": {
-    "bs": {
-      "hp": 65,
-      "at": 98,
-      "df": 63,
-      "sp": 96,
-      "sa": 40,
-      "sd": 73
-    },
-    "evos": [],
-    "types": [
-      "Electric",
-      "Steel"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Sturdy",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
   "Mimikyu-Busted": {
     "bs": {
       "hp": 55,
@@ -153603,111 +153250,6 @@ em_imp_primary_mons = {
     "gr": 0,
     "abilities": [
       "Disguise",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Mimikyu-Totem": {
-    "bs": {
-      "hp": 55,
-      "at": 90,
-      "df": 80,
-      "sp": 96,
-      "sa": 50,
-      "sd": 105
-    },
-    "evos": [],
-    "types": [
-      "Ghost",
-      "Fairy"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Disguise",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Mimikyu-Busted-Totem": {
-    "bs": {
-      "hp": 55,
-      "at": 90,
-      "df": 80,
-      "sp": 96,
-      "sa": 50,
-      "sd": 105
-    },
-    "evos": [],
-    "types": [
-      "Ghost",
-      "Fairy"
-    ],
-    "gr": 0,
-    "abilities": [
-      "Disguise",
-      "None",
-      "None"
-    ],
-    "learnset_info": {
-      "learnset": [],
-      "tms": [
-        "Hidden Power",
-        "Protect",
-        "Return",
-        "Substitute",
-        "Toxic",
-        "Facade",
-        "Rest",
-        "Sleep Talk"
-      ],
-      "egg": []
-    }
-  },
-  "Kommo-o-Totem": {
-    "bs": {
-      "hp": 75,
-      "at": 110,
-      "df": 125,
-      "sp": 85,
-      "sa": 100,
-      "sd": 105
-    },
-    "evos": [],
-    "types": [
-      "Dragon",
-      "Fighting"
-    ],
-    "gr": 5,
-    "abilities": [
-      "Overcoat",
       "None",
       "None"
     ],

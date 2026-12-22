@@ -1,7 +1,7 @@
 "use strict";
 var __generator = (this && this.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
-    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    var _ = { label: 0, sent: function () { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
+    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function () { return this; }), g;
     function verb(n) { return function (v) { return step([n, v]); }; }
     function step(op) {
         if (f) throw new TypeError("Generator is already executing.");
@@ -26,7 +26,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
-var __values = (this && this.__values) || function(o) {
+var __values = (this && this.__values) || function (o) {
     var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
     if (m) return m.call(o);
     if (o && typeof o.length === "number") return {
@@ -2740,8 +2740,7 @@ var DPP_PATCH = {
             'Arceus-Psychic',
             'Arceus-Rock',
             'Arceus-Steel',
-            'Arceus-Water',
-        ]
+            'Arceus-Water']
     },
     'Arceus-Bug': {
         types: ['Bug'],
@@ -5142,7 +5141,7 @@ var XY_PATCH = {
     Blaziken: { otherFormes: ['Blaziken-Mega'] },
     Butterfree: { bs: { sa: 90 } },
     Camerupt: { otherFormes: ['Camerupt-Mega'] },
-    Charizard: { otherFormes: ['Charizard-Mega-X', 'Charizard-Mega-Y'] },
+    Charizard: { otherFormes: ['Charizard-Mega-X'] },
     Clefable: { types: ['Fairy'], bs: { sa: 95 } },
     Clefairy: { types: ['Fairy'] },
     Cleffa: { types: ['Fairy'] },
@@ -5191,8 +5190,7 @@ var XY_PATCH = {
             'Pikachu-Libre',
             'Pikachu-PhD',
             'Pikachu-Pop-Star',
-            'Pikachu-Rock-Star',
-        ]
+            'Pikachu-Rock-Star']
     },
     Pinsir: { otherFormes: ['Pinsir-Mega'] },
     Poliwrath: { bs: { at: 95 } },
@@ -6373,7 +6371,7 @@ var SM_PATCH = {
     Lunatone: { bs: { hp: 90 } },
     Magcargo: { bs: { hp: 60, sa: 90 } },
     Mantine: { bs: { hp: 85 } },
-    Marowak: { otherFormes: ['Marowak-Alola', 'Marowak-Alola-Totem'] },
+    Marowak: { otherFormes: ['Marowak-Alola'] },
     Masquerain: { bs: { sa: 100, sp: 80 } },
     Meowth: { otherFormes: ['Meowth-Alola'] },
     Muk: { otherFormes: ['Muk-Alola'] },
@@ -6392,12 +6390,11 @@ var SM_PATCH = {
             'Pikachu-Partner',
             'Pikachu-Sinnoh',
             'Pikachu-Starter',
-            'Pikachu-Unova',
-        ]
+            'Pikachu-Unova']
     },
     Qwilfish: { bs: { df: 85 } },
     Raichu: { otherFormes: ['Raichu-Alola'] },
-    Raticate: { otherFormes: ['Raticate-Alola', 'Raticate-Alola-Totem'] },
+    Raticate: { otherFormes: ['Raticate-Alola'] },
     Rattata: { otherFormes: ['Rattata-Alola'] },
     Sandshrew: { otherFormes: ['Sandshrew-Alola'] },
     Sandslash: { otherFormes: ['Sandslash-Alola'] },
@@ -6412,14 +6409,7 @@ var SM_PATCH = {
         bs: { hp: 68, at: 70, df: 92, sa: 50, sd: 132, sp: 42 },
         abilities: { 0: 'Water Bubble' },
         weightkg: 82,
-        otherFormes: ['Araquanid-Totem']
-    },
-    'Araquanid-Totem': {
-        types: ['Water', 'Bug'],
-        bs: { hp: 68, at: 70, df: 92, sa: 50, sd: 132, sp: 42 },
-        abilities: { 0: 'Water Bubble' },
-        weightkg: 217.5,
-        baseSpecies: 'Araquanid'
+        otherFormes: []
     },
     Bewear: {
         types: ['Normal', 'Fighting'],
@@ -6682,15 +6672,8 @@ var SM_PATCH = {
         types: ['Normal'],
         bs: { hp: 88, at: 110, df: 60, sa: 55, sd: 60, sp: 45 },
         weightkg: 14.2,
-        otherFormes: ['Gumshoos-Totem'],
+        otherFormes: [],
         abilities: { 0: 'Stakeout' }
-    },
-    'Gumshoos-Totem': {
-        types: ['Normal'],
-        bs: { hp: 88, at: 110, df: 60, sa: 55, sd: 60, sp: 45 },
-        weightkg: 60,
-        baseSpecies: 'Gumshoos',
-        abilities: { 0: 'Adaptability' }
     },
     Guzzlord: {
         types: ['Dark', 'Dragon'],
@@ -6750,15 +6733,8 @@ var SM_PATCH = {
         types: ['Dragon', 'Fighting'],
         bs: { hp: 75, at: 110, df: 125, sa: 100, sd: 105, sp: 85 },
         weightkg: 78.2,
-        otherFormes: ['Kommo-o-Totem'],
+        otherFormes: [],
         abilities: { 0: 'Bulletproof' }
-    },
-    'Kommo-o-Totem': {
-        types: ['Dragon', 'Fighting'],
-        bs: { hp: 75, at: 110, df: 125, sa: 100, sd: 105, sp: 85 },
-        weightkg: 207.5,
-        abilities: { 0: 'Overcoat' },
-        baseSpecies: 'Kommo-o'
     },
     Litten: {
         types: ['Fire'],
@@ -6778,15 +6754,8 @@ var SM_PATCH = {
         types: ['Grass'],
         bs: { hp: 70, at: 105, df: 90, sa: 80, sd: 90, sp: 45 },
         weightkg: 18.5,
-        otherFormes: ['Lurantis-Totem'],
+        otherFormes: [],
         abilities: { 0: 'Leaf Guard' }
-    },
-    'Lurantis-Totem': {
-        types: ['Grass'],
-        bs: { hp: 70, at: 105, df: 90, sa: 80, sd: 90, sp: 45 },
-        weightkg: 58,
-        abilities: { 0: 'Leaf Guard' },
-        baseSpecies: 'Lurantis'
     },
     Lycanroc: {
         types: ['Rock'],
@@ -6830,13 +6799,6 @@ var SM_PATCH = {
         abilities: { 0: 'Cursed Body' },
         baseSpecies: 'Marowak'
     },
-    'Marowak-Alola-Totem': {
-        types: ['Fire', 'Ghost'],
-        bs: { hp: 60, at: 80, df: 110, sa: 50, sd: 80, sp: 45 },
-        weightkg: 98,
-        abilities: { 0: 'Rock Head' },
-        baseSpecies: 'Marowak'
-    },
     Marshadow: {
         types: ['Fighting', 'Ghost'],
         bs: { hp: 90, at: 125, df: 80, sa: 90, sd: 90, sp: 125 },
@@ -6870,27 +6832,13 @@ var SM_PATCH = {
         types: ['Ghost', 'Fairy'],
         bs: { hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96 },
         weightkg: 0.7,
-        otherFormes: ['Mimikyu-Busted', 'Mimikyu-Busted-Totem', 'Mimikyu-Totem'],
+        otherFormes: ['Mimikyu-Busted',],
         abilities: { 0: 'Disguise' }
     },
     'Mimikyu-Busted': {
         types: ['Ghost', 'Fairy'],
         bs: { hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96 },
         weightkg: 0.7,
-        baseSpecies: 'Mimikyu',
-        abilities: { 0: 'Disguise' }
-    },
-    'Mimikyu-Busted-Totem': {
-        types: ['Ghost', 'Fairy'],
-        bs: { hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96 },
-        weightkg: 2.8,
-        baseSpecies: 'Mimikyu',
-        abilities: { 0: 'Disguise' }
-    },
-    'Mimikyu-Totem': {
-        types: ['Ghost', 'Fairy'],
-        bs: { hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96 },
-        weightkg: 2.8,
         baseSpecies: 'Mimikyu',
         abilities: { 0: 'Disguise' }
     },
@@ -7167,13 +7115,6 @@ var SM_PATCH = {
         baseSpecies: 'Raticate',
         abilities: { 0: 'Gluttony' }
     },
-    'Raticate-Alola-Totem': {
-        types: ['Dark', 'Normal'],
-        bs: { hp: 75, at: 71, df: 70, sa: 40, sd: 80, sp: 77 },
-        weightkg: 105,
-        abilities: { 0: 'Thick Fat' },
-        baseSpecies: 'Raticate'
-    },
     'Rattata-Alola': {
         types: ['Dark', 'Normal'],
         bs: { hp: 30, at: 56, df: 35, sa: 25, sd: 35, sp: 72 },
@@ -7186,15 +7127,8 @@ var SM_PATCH = {
         types: ['Bug', 'Fairy'],
         bs: { hp: 60, at: 55, df: 60, sa: 95, sd: 70, sp: 124 },
         weightkg: 0.5,
-        otherFormes: ['Ribombee-Totem'],
+        otherFormes: [],
         abilities: { 0: 'Honey Gather' }
-    },
-    'Ribombee-Totem': {
-        types: ['Bug', 'Fairy'],
-        bs: { hp: 60, at: 55, df: 60, sa: 95, sd: 70, sp: 124 },
-        weightkg: 2,
-        abilities: { 0: 'Sweet Veil' },
-        baseSpecies: 'Ribombee'
     },
     Rockruff: {
         types: ['Rock'],
@@ -7221,15 +7155,8 @@ var SM_PATCH = {
         types: ['Poison', 'Fire'],
         bs: { hp: 68, at: 64, df: 60, sa: 111, sd: 60, sp: 117 },
         weightkg: 22.2,
-        otherFormes: ['Salazzle-Totem'],
+        otherFormes: [],
         abilities: { 0: 'Corrosion' }
-    },
-    'Salazzle-Totem': {
-        types: ['Poison', 'Fire'],
-        bs: { hp: 68, at: 64, df: 60, sa: 111, sd: 60, sp: 117 },
-        weightkg: 81,
-        abilities: { 0: 'Corrosion' },
-        baseSpecies: 'Salazzle'
     },
     'Sandshrew-Alola': {
         types: ['Ice', 'Steel'],
@@ -7282,8 +7209,7 @@ var SM_PATCH = {
             'Silvally-Psychic',
             'Silvally-Rock',
             'Silvally-Steel',
-            'Silvally-Water',
-        ]
+            'Silvally-Water']
     },
     'Silvally-Bug': {
         types: ['Bug'],
@@ -7515,14 +7441,7 @@ var SM_PATCH = {
         bs: { hp: 65, at: 98, df: 63, sa: 40, sd: 73, sp: 96 },
         weightkg: 3.3,
         abilities: { 0: 'Iron Barbs' },
-        otherFormes: ['Togedemaru-Totem']
-    },
-    'Togedemaru-Totem': {
-        types: ['Electric', 'Steel'],
-        bs: { hp: 65, at: 98, df: 63, sa: 40, sd: 73, sp: 96 },
-        weightkg: 13,
-        abilities: { 0: 'Sturdy' },
-        baseSpecies: 'Togedemaru'
+        otherFormes: []
     },
     Torracat: {
         types: ['Fire'],
@@ -7575,14 +7494,7 @@ var SM_PATCH = {
         bs: { hp: 77, at: 70, df: 90, sa: 145, sd: 75, sp: 43 },
         weightkg: 45,
         abilities: { 0: 'Levitate' },
-        otherFormes: ['Vikavolt-Totem']
-    },
-    'Vikavolt-Totem': {
-        types: ['Bug', 'Electric'],
-        bs: { hp: 77, at: 70, df: 90, sa: 145, sd: 75, sp: 43 },
-        weightkg: 147.5,
-        abilities: { 0: 'Levitate' },
-        baseSpecies: 'Vikavolt'
+        otherFormes: []
     },
     'Vulpix-Alola': {
         types: ['Ice'],
@@ -7688,8 +7600,7 @@ var SS_PATCH = {
             'Pikachu-Partner',
             'Pikachu-Sinnoh',
             'Pikachu-Unova',
-            'Pikachu-World',
-        ]
+            'Pikachu-World']
     },
     Ponyta: { otherFormes: ['Ponyta-Galar'] },
     Pyroak: { bs: { sa: 70, sd: 65 } },
@@ -8919,7 +8830,6 @@ var RR_PATCH = {
     'Beheeyem': { bs: { hp: 95 } },
     'Bellossom': { types: ['Grass', 'Fairy'], bs: { hp: 75, at: 80 } },
     'Bibarel': { bs: { df: 80, sd: 80, sp: 50 } },
-    'Blitzle': { otherFormes: ['Blitzle-Sevii'] },
     'Boltund': { bs: { at: 100, sa: 80 } },
     'Bouffalant': { bs: { sp: 65, hp: 100 } },
     'Braviary': { otherFormes: ['Braviary-Hisui'] },
@@ -8927,18 +8837,17 @@ var RR_PATCH = {
     'Cacturne': { bs: { at: 120, sa: 120 } },
     'Camerupt': { bs: { hp: 90 } },
     'Camerupt-Mega': { bs: { hp: 90, at: 100, df: 110, sd: 115 } },
-    'Carnivine': { bs: { hp: 89, df: 82, sd: 82, sa: 55 }, otherFormes: ['Carnivine-Sevii'] },
+    'Carnivine': { bs: { hp: 89, df: 82, sd: 82, sa: 55 }, otherFormes: [] },
     'Castform': { bs: { hp: 85, at: 85, df: 85, sa: 85, sd: 85, sp: 85 } },
     'Castform-Rainy': { bs: { hp: 85, at: 85, df: 85, sa: 85, sd: 85, sp: 85 } },
     'Castform-Sunny': { bs: { hp: 85, at: 85, df: 85, sa: 85, sd: 85, sp: 85 } },
     'Castform-Snowy': { bs: { hp: 85, at: 85, df: 85, sa: 85, sd: 85, sp: 85 } },
-    'Centiskorch': { otherFormes: ['Centiskorch-Mega', 'Centiskorch-Sevii', 'Centiskorch-Sevii-Mega'] },
+    'Centiskorch': { otherFormes: ['Centiskorch-Mega'] },
     'Chatot': { bs: { sp: 101 } },
     'Cherrim': { bs: { at: 100, sa: 60 } },
     'Cherrim-Sunshine': { bs: { at: 100, sa: 60 } },
     'Chimecho': { bs: { hp: 90, sp: 80 } },
-    'Clauncher': { otherFormes: ['Clauncher-Sevii'] },
-    'Clawitzer': { bs: { sp: 72 }, otherFormes: ['Clawitzer-Sevii'] },
+    'Clawitzer': { bs: { sp: 72 }, otherFormes: [] },
     'Claydol': { bs: { sa: 80 } },
     'Clobbopus': { types: ['Water', 'Fighting'] },
     'Coalossal': { otherFormes: ['Coalossal-Mega'] },
@@ -8956,10 +8865,7 @@ var RR_PATCH = {
     'Delcatty': { bs: { sa: 65 } },
     'Delibird': { bs: { at: 100, sp: 105 } },
     'Dewgong': { bs: { at: 50, sa: 90 } },
-    'Dhelmise': { otherFormes: ['Dhelmise-Sevii'] },
     'Dialga': { otherFormes: ['Dialga-Primal', "Dialga-Origin"] },
-    'Dodrio': { otherFormes: ['Dodrio-Sevii'] },
-    'Doduo': { otherFormes: ['Doduo-Sevii'] },
     'Drampa': { bs: { hp: 103, at: 50 } },
     'Drednaw': { otherFormes: ['Drednaw-Mega'] },
     'Druddigon': { bs: { hp: 90, sp: 41 } },
@@ -8980,7 +8886,6 @@ var RR_PATCH = {
     'Falinks': { types: ['Fighting', 'Bug'], bs: { hp: 75, sa: 60 } },
     'Farfetch’d': { types: ['Fighting', 'Flying'], bs: { hp: 75, df: 70, sd: 77, sp: 65 } },
     'Fearow': { bs: { at: 100, sp: 115 }, abilities: { 0: 'Sniper' } },
-    'Feebas': { otherFormes: ['Feebas-Sevii'] },
     'Flapple': { otherFormes: ['Flapple-Mega'] },
     'Flareon': { bs: { df: 70, sa: 65, sd: 100, sp: 95 } },
     'Floatzel': { bs: { at: 90 } },
@@ -9044,8 +8949,7 @@ var RR_PATCH = {
     'Luxray': { types: ['Electric', 'Dark'] },
     'Machamp': { otherFormes: ['Machamp-Mega'] },
     'Magmortar': { bs: { at: 80, sp: 98 } },
-    'Mantine': { bs: { sa: 90 }, otherFormes: ['Mantine-Sevii'] },
-    'Mantyke': { otherFormes: ['Mantyke-Sevii'] },
+    'Mantine': { bs: { sa: 90 }, otherFormes: [] },
     'Maractus': { bs: { at: 106, sa: 85 } },
     'Marowak': { bs: { hp: 80, sa: 30 } },
     'Masquerain': { types: ['Water', 'Bug'], bs: { hp: 80 } },
@@ -9053,7 +8957,7 @@ var RR_PATCH = {
     'Meowstic': { bs: { sa: 63 } },
     'Meowstic-F': { bs: { sa: 63 } },
     'Mightyena': { bs: { at: 95 } },
-    'Milotic': { bs: { df: 84, sp: 86 }, otherFormes: ['Milotic-Sevii'] },
+    'Milotic': { bs: { df: 84, sp: 86 }, otherFormes: [] },
     'Miltank': { bs: { at: 85 } },
     'Minun': { bs: { at: 85, df: 75, sa: 50, sd: 40, sp: 110 } },
     'Mismagius': { types: ['Ghost', 'Fairy'], bs: { hp: 70, df: 70 } },
@@ -9126,7 +9030,6 @@ var RR_PATCH = {
     'Silvally-Steel': { bs: { hp: 100, at: 100, df: 100, sa: 100, sd: 100, sp: 100 }, abilities: { 0: 'Battle Armor' } },
     'Silvally-Water': { bs: { hp: 100, at: 100, df: 100, sa: 100, sd: 100, sp: 100 }, abilities: { 0: 'Battle Armor' } },
     'Sirfetch’d': { bs: { hp: 82 } },
-    'Sizzlipede': { otherFormes: ['Sizzlipede-Sevii'] },
     'Skuntank': { bs: { sa: 91 } },
     'Sliggoo': { otherFormes: ['Sliggoo-Hisui'] },
     'Slowbro-Galar': { bs: { at: 75, df: 105, sa: 115 } },
@@ -9146,7 +9049,6 @@ var RR_PATCH = {
     'Swoobat': { bs: { hp: 75, df: 65 } },
     'Talonflame': { bs: { at: 91 } },
     'Tauros': { bs: { sa: 70 } },
-    'Teddiursa': { otherFormes: ['Teddiursa-Sevii'] },
     'Tentacruel': { bs: { at: 60, df: 80, sa: 90 } },
     'Thievul': { bs: { sa: 97, sp: 110 } },
     'Throh': { bs: { df: 95, sd: 95 } },
@@ -9159,7 +9061,7 @@ var RR_PATCH = {
     'Turtonator': { bs: { hp: 70, at: 58 } },
     'Typhlosion': { otherFormes: ['Typhlosion-Hisui'] },
     'Unfezant': { bs: { sp: 93 } },
-    'Ursaring': { nfe: true, otherFormes: ['Ursaring-Sevii'] },
+    'Ursaring': { nfe: true, otherFormes: [] },
     'Vanilluxe': { bs: { at: 90, sp: 84 } },
     'Venomoth': { types: ['Bug', 'Psychic'], bs: { df: 65, sa: 95 } },
     'Vespiquen': { bs: { hp: 85 } },
@@ -9169,14 +9071,13 @@ var RR_PATCH = {
     'Wailord': { bs: { hp: 150, at: 50, df: 80, sa: 105, sd: 80, sp: 50 } },
     'Walrein': { bs: { hp: 90 } },
     'Watchog': { bs: { hp: 85, at: 100, df: 69, sd: 69 } },
-    'Wishiwashi': { bs: { hp: 55 }, otherFormes: ['Wishiwashi-School', 'Wishiwashi-Sevii', 'Wishiwashi-Sevii-School'] },
+    'Wishiwashi': { bs: { hp: 55 }, otherFormes: ['Wishiwashi-School'] },
     'Wishiwashi-School': { bs: { hp: 55 } },
     'Wormadam-Sandy': { bs: { at: 59, sa: 79 } },
     'Wormadam-Trash': { bs: { at: 59, sa: 79 } },
     'Xatu': { bs: { sa: 105, sp: 105 } },
     'Xurkitree': { bs: { at: 69, sp: 98 } },
     'Zangoose': { bs: { df: 70, sd: 70, sp: 100 } },
-    'Zebstrika': { otherFormes: ['Zebstrika-Sevii'] },
     'Zoroark': { otherFormes: ['Zoroark-Hisui'] },
     'Zorua': { otherFormes: ['Zorua-Hisui'] },
     'Alcremie-Mega': {
@@ -9221,14 +9122,6 @@ var RR_PATCH = {
         abilities: { 0: 'Reckless' },
         baseSpecies: 'Basculegion'
     },
-    'Blitzle-Sevii': {
-        types: ['Ice', 'Electric'],
-        bs: { hp: 45, at: 45, df: 32, sa: 65, sd: 32, sp: 76 },
-        weightkg: 29.8,
-        abilities: { 0: 'Lightning Rod' },
-        nfe: true,
-        baseSpecies: 'Blitzle'
-    },
     'Braviary-Hisui': {
         types: ['Psychic', 'Flying'],
         bs: { hp: 115, at: 58, df: 80, sa: 112, sd: 80, sp: 65 },
@@ -9243,32 +9136,11 @@ var RR_PATCH = {
         abilities: { 0: 'Compound Eyes' },
         baseSpecies: 'Butterfree'
     },
-    'Carnivine-Sevii': {
-        types: ['Poison', 'Steel'],
-        bs: { hp: 94, at: 100, df: 92, sa: 55, sd: 77, sp: 36 },
-        weightkg: 27,
-        abilities: { 0: 'Levitate' },
-        baseSpecies: 'Carnivine'
-    },
     'Centiskorch-Mega': {
         types: ['Fire', 'Bug'],
         bs: { hp: 100, at: 150, df: 80, sa: 90, sd: 110, sp: 85 },
         weightkg: 120,
         abilities: { 0: 'Mountaineer' },
-        baseSpecies: 'Centiskorch'
-    },
-    'Centiskorch-Sevii': {
-        types: ['Ground', 'Bug'],
-        bs: { hp: 100, at: 115, df: 65, sa: 65, sd: 90, sp: 90 },
-        weightkg: 120,
-        abilities: { 0: 'Shed Skin' },
-        baseSpecies: 'Centiskorch'
-    },
-    'Centiskorch-Sevii-Mega': {
-        types: ['Ground', 'Bug'],
-        bs: { hp: 100, at: 150, df: 80, sa: 75, sd: 100, sp: 120 },
-        weightkg: 120,
-        abilities: { 0: 'Arena Trap' },
         baseSpecies: 'Centiskorch'
     },
     'Chillet': {
@@ -9282,51 +9154,6 @@ var RR_PATCH = {
         bs: { hp: 85, at: 100, df: 74, sa: 45, sd: 65, sp: 111 },
         weightkg: 32.5,
         abilities: { 0: 'Refriegerate' }
-    },
-    'Nymble-Sevii': {
-        types: ['Bug', 'Dragon'],
-        bs: { hp: 33, at: 46, df: 40, sa: 21, sd: 25, sp: 45 },
-        weightkg: 8.3,
-        abilities: { 0: 'Swarm', 1: 'Tinted Lens' },
-        nfe: true,
-        baseSpecies: 'Nymble'
-    },
-    'Lokix-Sevii': {
-        types: ['Bug', 'Dragon'],
-        bs: { hp: 71, at: 102, df: 78, sa: 52, sd: 55, sp: 92 },
-        weightkg: 8.3,
-        abilities: { 0: 'Swarm', 1: 'Tinted Lens' },
-        baseSpecies: 'Lokix'
-    },
-    'Noibat-Sevii': {
-        types: ['Rock', 'Ghost'],
-        bs: { hp: 40, at: 45, df: 35, sa: 30, sd: 40, sp: 55 },
-        weightkg: 8.3,
-        abilities: { 0: 'Rock Head' },
-        nfe: true,
-        baseSpecies: 'Noibat'
-    },
-    'Noivern-Sevii': {
-        types: ['Rock', 'Ghost'],
-        bs: { hp: 85, at: 102, df: 80, sa: 70, sd: 80, sp: 123},
-        weightkg: 8.3,
-        abilities: { 0: 'Rock Head' },
-        baseSpecies: 'Noivern'
-    },
-    'Clauncher-Sevii': {
-        types: ['Bug', 'Dark'],
-        bs: { hp: 50, at: 38, df: 62, sa: 58, sd: 63, sp: 59 },
-        weightkg: 8.3,
-        abilities: { 0: 'Mega Launcher' },
-        nfe: true,
-        baseSpecies: 'Clauncher'
-    },
-    'Clawitzer-Sevii': {
-        types: ['Bug', 'Dark'],
-        bs: { hp: 81, at: 63, df: 83, sa: 110, sd: 79, sp: 97 },
-        weightkg: 35.3,
-        abilities: { 0: 'Mega Launcher' },
-        baseSpecies: 'Clawitzer'
     },
     'Coalossal-Mega': {
         types: ['Steel', 'Fire'],
@@ -9349,14 +9176,6 @@ var RR_PATCH = {
         abilities: { 0: 'Overgrow' },
         baseSpecies: 'Decidueye'
     },
-    'Dhelmise-Sevii': {
-        types: ['Water', 'Grass'],
-        bs: { hp: 90, at: 81, df: 105, sa: 106, sd: 95, sp: 40 },
-        weightkg: 210,
-        gender: 'N',
-        abilities: { 0: 'Sap Sipper' },
-        baseSpecies: 'Dhelmise'
-    },
     'Dialga-Primal': {
         types: ['Steel', 'Dragon'],
         bs: { hp: 100, at: 120, df: 150, sa: 185, sd: 130, sp: 90 },
@@ -9372,21 +9191,6 @@ var RR_PATCH = {
         abilities: { 0: 'Primal Armor' },
         gender: 'N',
         baseSpecies: 'Palkia'
-    },
-    'Dodrio-Sevii': {
-        types: ['Fire', 'Ground'],
-        bs: { hp: 65, at: 125, df: 65, sa: 40, sd: 65, sp: 110 },
-        weightkg: 85.2,
-        abilities: { 0: 'Rock Head' },
-        baseSpecies: 'Dodrio'
-    },
-    'Doduo-Sevii': {
-        types: ['Fire', 'Ground'],
-        bs: { hp: 40, at: 80, df: 45, sa: 35, sd: 35, sp: 75 },
-        weightkg: 39.2,
-        abilities: { 0: 'Rock Head' },
-        nfe: true,
-        baseSpecies: 'Doduo'
     },
     'Drednaw-Mega': {
         types: ['Water', 'Fighting'],
@@ -9423,14 +9227,6 @@ var RR_PATCH = {
         weightkg: 48,
         abilities: { 0: 'Overcoat' },
         baseSpecies: 'Enamorus'
-    },
-    'Feebas-Sevii': {
-        types: ['Water', 'Ground'],
-        bs: { hp: 20, at: 15, df: 20, sa: 10, sd: 55, sp: 80 },
-        weightkg: 7.4,
-        abilities: { 0: 'Swift Swim' },
-        nfe: true,
-        baseSpecies: 'Feebas'
     },
     'Flapple-Mega': {
         types: ['Grass', 'Dragon'],
@@ -9495,28 +9291,6 @@ var RR_PATCH = {
         abilities: { 0: 'ORAORAORAORA' },
         baseSpecies: 'Machamp'
     },
-    'Mantine-Sevii': {
-        types: ['Electric', 'Poison'],
-        bs: { hp: 80, at: 30, df: 70, sa: 100, sd: 120, sp: 95 },
-        weightkg: 220,
-        abilities: { 0: 'Static' },
-        baseSpecies: 'Mantine'
-    },
-    'Mantyke-Sevii': {
-        types: ['Electric', 'Poison'],
-        bs: { hp: 45, at: 20, df: 55, sa: 70, sd: 85, sp: 70 },
-        weightkg: 65,
-        abilities: { 0: 'Static' },
-        nfe: true,
-        baseSpecies: 'Mantyke'
-    },
-    'Milotic-Sevii': {
-        types: ['Fairy', 'Ground'],
-        bs: { hp: 95, at: 60, df: 84, sa: 105, sd: 125, sp: 81 },
-        weightkg: 162,
-        abilities: { 0: 'Marvel Scale' },
-        baseSpecies: 'Milotic'
-    },
     'Orbeetle-Mega': {
         types: ['Bug', 'Psychic'],
         bs: { hp: 60, at: 45, df: 125, sa: 135, sd: 130, sp: 100 },
@@ -9566,14 +9340,6 @@ var RR_PATCH = {
         abilities: { 0: 'Aerilate' },
         baseSpecies: 'Sandaconda'
     },
-    'Sizzlipede-Sevii': {
-        types: ['Ground', 'Bug'],
-        bs: { hp: 50, at: 65, df: 45, sa: 50, sd: 50, sp: 45 },
-        weightkg: 1,
-        abilities: { 0: 'Shed Skin' },
-        nfe: true,
-        baseSpecies: 'Sizzlipede'
-    },
     'Sliggoo-Hisui': {
         types: ['Dragon', 'Steel'],
         bs: { hp: 58, at: 75, df: 83, sa: 83, sd: 113, sp: 40 },
@@ -9603,14 +9369,6 @@ var RR_PATCH = {
         abilities: { 0: 'Thick Fat' },
         baseSpecies: 'Snorlax'
     },
-    'Teddiursa-Sevii': {
-        types: ['Ghost'],
-        bs: { hp: 55, at: 80, df: 50, sa: 45, sd: 50, sp: 50 },
-        weightkg: 8.8,
-        abilities: { 0: 'Pickup' },
-        nfe: true,
-        baseSpecies: 'Teddiursa'
-    },
     'Toxtricity-Mega': {
         types: ['Electric', 'Poison'],
         bs: { hp: 75, at: 120, df: 80, sa: 155, sd: 80, sp: 111 },
@@ -9631,13 +9389,6 @@ var RR_PATCH = {
         weightkg: 290,
         abilities: { 0: 'Guts' }
     },
-    'Ursaring-Sevii': {
-        types: ['Ghost', 'Fighting'],
-        bs: { hp: 100, at: 110, df: 90, sa: 55, sd: 90, sp: 55 },
-        weightkg: 125.8,
-        abilities: { 0: 'Guts' },
-        baseSpecies: 'Ursaring'
-    },
     'Voltorb-Hisui': {
         types: ['Electric', 'Grass'],
         bs: { hp: 40, at: 30, df: 50, sa: 55, sd: 55, sp: 100 },
@@ -9647,32 +9398,11 @@ var RR_PATCH = {
         nfe: true,
         baseSpecies: 'Voltorb'
     },
-    'Wishiwashi-Sevii': {
-        types: ['Ghost'],
-        bs: { hp: 60, at: 20, df: 20, sa: 25, sd: 15, sp: 35 },
-        weightkg: 0.3,
-        abilities: { 0: 'Schooling' },
-        baseSpecies: 'Wishiwashi'
-    },
-    'Wishiwashi-Sevii-School': {
-        types: ['Ghost', 'Dragon'],
-        bs: { hp: 60, at: 140, df: 130, sa: 140, sd: 135, sp: 25 },
-        weightkg: 78.6,
-        abilities: { 0: 'Schooling' },
-        baseSpecies: 'Wishiwashi'
-    },
     'Wyrdeer': {
         types: ['Normal', 'Psychic'],
         bs: { hp: 103, at: 80, df: 82, sa: 110, sd: 85, sp: 65 },
         weightkg: 95.1,
         abilities: { 0: 'Intimidate' }
-    },
-    'Zebstrika-Sevii': {
-        types: ['Ice', 'Electric'],
-        bs: { hp: 75, at: 70, df: 63, sa: 110, sd: 63, sp: 116 },
-        weightkg: 79.5,
-        abilities: { 0: 'Lightning Rod' },
-        baseSpecies: 'Zebstrika'
     },
     'Zoroark-Hisui': {
         types: ['Ghost', 'Normal'],
@@ -10162,7 +9892,7 @@ var SV_PATCH = {
         bs: { hp: 71, at: 102, df: 78, sa: 52, sd: 55, sp: 92 },
         weightkg: 17.5,
         abilities: { 0: 'Swarm' },
-        otherFormes: ["Lokix-Sevii"]
+        otherFormes: []
     },
     Mabosstiff: {
         types: ['Dark'],
@@ -10231,7 +9961,7 @@ var SV_PATCH = {
         bs: { hp: 33, at: 46, df: 40, sa: 21, sd: 25, sp: 45 },
         weightkg: 1,
         abilities: { 0: 'Swarm' },
-        otherFormes: ['Nymble-Sevii'],
+        otherFormes: [],
         nfe: true
     },
     Ogerpon: {
@@ -10243,8 +9973,7 @@ var SV_PATCH = {
             'Ogerpon-Cornerstone', 'Ogerpon-Cornerstone-Tera',
             'Ogerpon-Hearthflame', 'Ogerpon-Hearthflame-Tera',
             'Ogerpon-Teal-Tera',
-            'Ogerpon-Wellspring', 'Ogerpon-Wellspring-Tera',
-        ]
+            'Ogerpon-Wellspring', 'Ogerpon-Wellspring-Tera']
     },
     'Ogerpon-Wellspring': {
         types: ['Grass', 'Water'],
@@ -10723,7 +10452,7 @@ var SV_PATCH = {
 // var SV = (0, util_1.extend)(true, {}, SS, SV_PATCH, PLA_PATCH);
 
 var ZA_PATCH = {
-    Absol: { otherFormes: ['Absol-Mega', 'Absol-Mega-Z'] },
+    Absol: { otherFormes: ['Absol-Mega'] },
     Barbaracle: { otherFormes: ['Barbaracle-Mega'] },
     Baxcalibur: { otherFormes: ['Baxcalibur-Mega'] },
     Chandelure: { otherFormes: ['Chandelure-Mega'] },
@@ -10778,8 +10507,7 @@ var ZA_PATCH = {
     'Barbaracle-Mega': {
         types: [
             'Rock',
-            'Fighting',
-        ],
+            'Fighting'],
         bs: {
             hp: 72,
             at: 140,
@@ -10806,8 +10534,7 @@ var ZA_PATCH = {
     'Chandelure-Mega': {
         types: [
             'Ghost',
-            'Fire',
-        ],
+            'Fire'],
         bs: {
             hp: 60,
             at: 75,
@@ -10825,8 +10552,7 @@ var ZA_PATCH = {
     'Chesnaught-Mega': {
         types: [
             'Grass',
-            'Fighting',
-        ],
+            'Fighting'],
         bs: {
             hp: 88,
             at: 137,
@@ -10853,8 +10579,7 @@ var ZA_PATCH = {
     'Clefable-Mega': {
         types: [
             'Fairy',
-            'Flying',
-        ],
+            'Flying'],
         bs: {
             hp: 95,
             at: 80,
@@ -10890,8 +10615,7 @@ var ZA_PATCH = {
     'Delphox-Mega': {
         types: [
             'Fire',
-            'Psychic',
-        ],
+            'Psychic'],
         bs: {
             hp: 75,
             at: 69,
@@ -10909,8 +10633,7 @@ var ZA_PATCH = {
     'Dragalge-Mega': {
         types: [
             'Poison',
-            'Dragon',
-        ],
+            'Dragon'],
         bs: {
             hp: 65,
             at: 85,
@@ -10928,8 +10651,7 @@ var ZA_PATCH = {
     'Dragonite-Mega': {
         types: [
             'Dragon',
-            'Flying',
-        ],
+            'Flying'],
         bs: {
             hp: 91,
             at: 124,
@@ -10947,8 +10669,7 @@ var ZA_PATCH = {
     'Drampa-Mega': {
         types: [
             'Normal',
-            'Dragon',
-        ],
+            'Dragon'],
         bs: {
             hp: 78,
             at: 85,
@@ -10965,8 +10686,7 @@ var ZA_PATCH = {
     },
     'Eelektross-Mega': {
         types: [
-            'Electric',
-        ],
+            'Electric'],
         bs: {
             hp: 85,
             at: 145,
@@ -10984,8 +10704,7 @@ var ZA_PATCH = {
     'Emboar-Mega': {
         types: [
             'Fire',
-            'Fighting',
-        ],
+            'Fighting'],
         bs: {
             hp: 110,
             at: 148,
@@ -11003,8 +10722,7 @@ var ZA_PATCH = {
     'Excadrill-Mega': {
         types: [
             'Ground',
-            'Steel',
-        ],
+            'Steel'],
         bs: {
             hp: 110,
             at: 165,
@@ -11021,8 +10739,7 @@ var ZA_PATCH = {
     },
     'Falinks-Mega': {
         types: [
-            'Fighting',
-        ],
+            'Fighting'],
         bs: {
             hp: 65,
             at: 135,
@@ -11040,8 +10757,7 @@ var ZA_PATCH = {
     'Feraligatr-Mega': {
         types: [
             'Water',
-            'Dragon',
-        ],
+            'Dragon'],
         bs: {
             hp: 85,
             at: 160,
@@ -11058,8 +10774,7 @@ var ZA_PATCH = {
     },
     'Floette-Mega': {
         types: [
-            'Fairy',
-        ],
+            'Fairy'],
         bs: {
             hp: 74,
             at: 85,
@@ -11077,8 +10792,7 @@ var ZA_PATCH = {
     'Froslass-Mega': {
         types: [
             'Ice',
-            'Ghost',
-        ],
+            'Ghost'],
         bs: {
             hp: 70,
             at: 80,
@@ -11132,8 +10846,7 @@ var ZA_PATCH = {
     'Greninja-Mega': {
         types: [
             'Water',
-            'Dark',
-        ],
+            'Dark'],
         bs: {
             hp: 72,
             at: 125,
@@ -11151,8 +10864,7 @@ var ZA_PATCH = {
     'Hawlucha-Mega': {
         types: [
             'Fighting',
-            'Flying',
-        ],
+            'Flying'],
         bs: {
             hp: 78,
             at: 137,
@@ -11206,8 +10918,7 @@ var ZA_PATCH = {
     'Malamar-Mega': {
         types: [
             'Dark',
-            'Psychic',
-        ],
+            'Psychic'],
         bs: {
             hp: 86,
             at: 102,
@@ -11225,8 +10936,7 @@ var ZA_PATCH = {
     'Meganium-Mega': {
         types: [
             'Grass',
-            'Fairy',
-        ],
+            'Fairy'],
         bs: {
             hp: 80,
             at: 92,
@@ -11253,8 +10963,7 @@ var ZA_PATCH = {
     'Pyroar-Mega': {
         types: [
             'Fire',
-            'Normal',
-        ],
+            'Normal'],
         bs: {
             hp: 86,
             at: 88,
@@ -11290,8 +10999,7 @@ var ZA_PATCH = {
     'Scolipede-Mega': {
         types: [
             'Bug',
-            'Poison',
-        ],
+            'Poison'],
         bs: {
             hp: 60,
             at: 140,
@@ -11318,8 +11026,7 @@ var ZA_PATCH = {
     'Scrafty-Mega': {
         types: [
             'Dark',
-            'Fighting',
-        ],
+            'Fighting'],
         bs: {
             hp: 65,
             at: 130,
@@ -11337,8 +11044,7 @@ var ZA_PATCH = {
     'Skarmory-Mega': {
         types: [
             'Steel',
-            'Flying',
-        ],
+            'Flying'],
         bs: {
             hp: 65,
             at: 140,
@@ -11365,8 +11071,7 @@ var ZA_PATCH = {
     'Starmie-Mega': {
         types: [
             'Water',
-            'Psychic',
-        ],
+            'Psychic'],
         bs: {
             hp: 60,
             at: 100,
@@ -11393,8 +11098,7 @@ var ZA_PATCH = {
     'Victreebel-Mega': {
         types: [
             'Grass',
-            'Poison',
-        ],
+            'Poison'],
         bs: {
             hp: 80,
             at: 125,
@@ -11421,8 +11125,7 @@ var ZA_PATCH = {
     'Zygarde-Mega': {
         types: [
             'Dragon',
-            'Ground',
-        ],
+            'Ground'],
         bs: {
             hp: 216,
             at: 70,

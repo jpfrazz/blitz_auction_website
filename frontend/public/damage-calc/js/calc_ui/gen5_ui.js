@@ -1717,10 +1717,10 @@
             button.appendChild(make("span", "g5-noicon", "+"));
         }
         button.classList.toggle("g5-none", !value);
-        button.appendChild(make("span", "g5-item-name", value ? value + (used ? " (used up)" : "") : "No Item"));
+        button.appendChild(make("span", "g5-item-name", value ? value + (used ? " (used up)" : "") : "(No Item)"));
         button.classList.toggle("g5-used", used);
-        button.setAttribute("aria-label", "Item: " + (value || "No Item") + (used ? ", used up" : "") + ". Change");
-        button.title = value || "No Item";
+        button.setAttribute("aria-label", "Item: " + (value || "(No Item)") + (used ? ", used up" : "") + ". Change");
+        button.title = value || "(No Item)";
     }
 
     function mountItemPickers() {
@@ -1848,13 +1848,13 @@
             return choice;
         };
 
-        // The current item, whether it is still held, and No Item.
+        // The current item, whether it is still held, and (No Item).
         var current = select.value;
         var head = make("div", "g5-item-head");
         var big = make("span", "g5-item-big");
         if (current) big.appendChild(itemImage(current, 48));
         var info = make("div", "g5-item-info");
-        info.appendChild(make("strong", "", current || "No Item"));
+        info.appendChild(make("strong", "", current || "(No Item)"));
         info.appendChild(make("span", "", current ? itemEffect(current) || ITEM_GROUP_OF[current] || "" : "Pick an item below"));
         var acts = make("div", "g5-item-acts");
         var toggle = itemToggleOf(select);
@@ -1878,7 +1878,7 @@
             });
             acts.appendChild(seg);
         }
-        var none = make("button", "", "No Item");
+        var none = make("button", "", "(No Item)");
         none.type = "button";
         none.addEventListener("click", function () { chooseItem(picker, ""); });
         acts.appendChild(none);

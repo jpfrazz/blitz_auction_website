@@ -2813,8 +2813,7 @@ const DPP_PATCH = {
       'Arceus-Psychic',
       'Arceus-Rock',
       'Arceus-Steel',
-      'Arceus-Water',
-    ],
+      'Arceus-Water'],
   },
   'Arceus-Bug': {
     types: ['Bug'],
@@ -5152,8 +5151,7 @@ const XY_PATCH = {
       'Arceus-Psychic',
       'Arceus-Rock',
       'Arceus-Steel',
-      'Arceus-Water',
-    ],
+      'Arceus-Water'],
   },
   Audino: {otherFormes: ['Audino-Mega']},
   Azumarill: {types: ['Water', 'Fairy'], bs: {sa: 60}},
@@ -5215,8 +5213,7 @@ const XY_PATCH = {
       'Pikachu-Libre',
       'Pikachu-PhD',
       'Pikachu-Pop-Star',
-      'Pikachu-Rock-Star',
-    ],
+      'Pikachu-Rock-Star'],
   },
   Pinsir: {otherFormes: ['Pinsir-Mega']},
   Poliwrath: {bs: {at: 95}},
@@ -6353,7 +6350,7 @@ const SM_PATCH = {
   Lunatone: {bs: {hp: 90}},
   Magcargo: {bs: {hp: 60, sa: 90}},
   Mantine: {bs: {hp: 85}},
-  Marowak: {otherFormes: ['Marowak-Alola', 'Marowak-Alola-Totem']},
+  Marowak: {otherFormes: ['Marowak-Alola']},
   Masquerain: {bs: {sa: 100, sp: 80}},
   Meowth: {otherFormes: ['Meowth-Alola']},
   Muk: {otherFormes: ['Muk-Alola']},
@@ -6372,12 +6369,11 @@ const SM_PATCH = {
       'Pikachu-Partner',
       'Pikachu-Sinnoh',
       'Pikachu-Starter',
-      'Pikachu-Unova',
-    ],
+      'Pikachu-Unova'],
   },
   Qwilfish: {bs: {df: 85}},
   Raichu: {otherFormes: ['Raichu-Alola']},
-  Raticate: {otherFormes: ['Raticate-Alola', 'Raticate-Alola-Totem']},
+  Raticate: {otherFormes: ['Raticate-Alola']},
   Rattata: {otherFormes: ['Rattata-Alola']},
   Sandshrew: {otherFormes: ['Sandshrew-Alola']},
   Sandslash: {otherFormes: ['Sandslash-Alola']},
@@ -6392,14 +6388,7 @@ const SM_PATCH = {
     bs: {hp: 68, at: 70, df: 92, sa: 50, sd: 132, sp: 42},
     weightkg: 82,
     abilities: {0: 'Water Bubble'},
-    otherFormes: ['Araquanid-Totem'],
-  },
-  'Araquanid-Totem': {
-    types: ['Water', 'Bug'],
-    bs: {hp: 68, at: 70, df: 92, sa: 50, sd: 132, sp: 42},
-    weightkg: 217.5,
-    abilities: {0: 'Water Bubble'},
-    baseSpecies: 'Araquanid',
+    otherFormes: [],
   },
   Bewear: {
     types: ['Normal', 'Fighting'],
@@ -6666,14 +6655,7 @@ const SM_PATCH = {
     bs: {hp: 88, at: 110, df: 60, sa: 55, sd: 60, sp: 45},
     weightkg: 14.2,
     abilities: {0: 'Stakeout'},
-    otherFormes: ['Gumshoos-Totem'],
-  },
-  'Gumshoos-Totem': {
-    types: ['Normal'],
-    bs: {hp: 88, at: 110, df: 60, sa: 55, sd: 60, sp: 45},
-    weightkg: 60,
-    abilities: {0: 'Adaptability'},
-    baseSpecies: 'Gumshoos',
+    otherFormes: [],
   },
   Guzzlord: {
     types: ['Dark', 'Dragon'],
@@ -6734,14 +6716,7 @@ const SM_PATCH = {
     bs: {hp: 75, at: 110, df: 125, sa: 100, sd: 105, sp: 85},
     weightkg: 78.2,
     abilities: {0: 'Bulletproof'},
-    otherFormes: ['Kommo-o-Totem'],
-  },
-  'Kommo-o-Totem': {
-    types: ['Dragon', 'Fighting'],
-    bs: {hp: 75, at: 110, df: 125, sa: 100, sd: 105, sp: 85},
-    weightkg: 207.5,
-    abilities: {0: 'Overcoat'},
-    baseSpecies: 'Kommo-o',
+    otherFormes: [],
   },
   Litten: {
     types: ['Fire'],
@@ -6762,14 +6737,7 @@ const SM_PATCH = {
     bs: {hp: 70, at: 105, df: 90, sa: 80, sd: 90, sp: 45},
     weightkg: 18.5,
     abilities: {0: 'Leaf Guard'},
-    otherFormes: ['Lurantis-Totem'],
-  },
-  'Lurantis-Totem': {
-    types: ['Grass'],
-    bs: {hp: 70, at: 105, df: 90, sa: 80, sd: 90, sp: 45},
-    weightkg: 58,
-    abilities: {0: 'Leaf Guard'},
-    baseSpecies: 'Lurantis',
+    otherFormes: [],
   },
   Lycanroc: {
     types: ['Rock'],
@@ -6813,13 +6781,6 @@ const SM_PATCH = {
     abilities: {0: 'Cursed Body'},
     baseSpecies: 'Marowak',
   },
-  'Marowak-Alola-Totem': {
-    types: ['Fire', 'Ghost'],
-    bs: {hp: 60, at: 80, df: 110, sa: 50, sd: 80, sp: 45},
-    weightkg: 98,
-    abilities: {0: 'Rock Head'},
-    baseSpecies: 'Marowak',
-  },
   Marshadow: {
     types: ['Fighting', 'Ghost'],
     bs: {hp: 90, at: 125, df: 80, sa: 90, sd: 90, sp: 125},
@@ -6856,26 +6817,12 @@ const SM_PATCH = {
     bs: {hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96},
     weightkg: 0.7,
     abilities: {0: 'Disguise'},
-    otherFormes: ['Mimikyu-Busted', 'Mimikyu-Busted-Totem', 'Mimikyu-Totem'],
+    otherFormes: ['Mimikyu-Busted',],
   },
   'Mimikyu-Busted': {
     types: ['Ghost', 'Fairy'],
     bs: {hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96},
     weightkg: 0.7,
-    abilities: {0: 'Disguise'},
-    baseSpecies: 'Mimikyu',
-  },
-  'Mimikyu-Busted-Totem': {
-    types: ['Ghost', 'Fairy'],
-    bs: {hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96},
-    weightkg: 2.8,
-    abilities: {0: 'Disguise'},
-    baseSpecies: 'Mimikyu',
-  },
-  'Mimikyu-Totem': {
-    types: ['Ghost', 'Fairy'],
-    bs: {hp: 55, at: 90, df: 80, sa: 50, sd: 105, sp: 96},
-    weightkg: 2.8,
     abilities: {0: 'Disguise'},
     baseSpecies: 'Mimikyu',
   },
@@ -7159,13 +7106,6 @@ const SM_PATCH = {
     abilities: {0: 'Gluttony'},
     baseSpecies: 'Raticate',
   },
-  'Raticate-Alola-Totem': {
-    types: ['Dark', 'Normal'],
-    bs: {hp: 75, at: 71, df: 70, sa: 40, sd: 80, sp: 77},
-    weightkg: 105,
-    abilities: {0: 'Thick Fat'},
-    baseSpecies: 'Raticate',
-  },
   'Rattata-Alola': {
     types: ['Dark', 'Normal'],
     bs: {hp: 30, at: 56, df: 35, sa: 25, sd: 35, sp: 72},
@@ -7179,14 +7119,7 @@ const SM_PATCH = {
     bs: {hp: 60, at: 55, df: 60, sa: 95, sd: 70, sp: 124},
     weightkg: 0.5,
     abilities: {0: 'Honey Gather'},
-    otherFormes: ['Ribombee-Totem'],
-  },
-  'Ribombee-Totem': {
-    types: ['Bug', 'Fairy'],
-    bs: {hp: 60, at: 55, df: 60, sa: 95, sd: 70, sp: 124},
-    weightkg: 2,
-    abilities: {0: 'Sweet Veil'},
-    baseSpecies: 'Ribombee',
+    otherFormes: [],
   },
   Rockruff: {
     types: ['Rock'],
@@ -7224,15 +7157,7 @@ const SM_PATCH = {
     weightkg: 22.2,
     gender: 'F',
     abilities: {0: 'Corrosion'},
-    otherFormes: ['Salazzle-Totem'],
-  },
-  'Salazzle-Totem': {
-    types: ['Poison', 'Fire'],
-    bs: {hp: 68, at: 64, df: 60, sa: 111, sd: 60, sp: 117},
-    weightkg: 81,
-    gender: 'F',
-    abilities: {0: 'Corrosion'},
-    baseSpecies: 'Salazzle',
+    otherFormes: [],
   },
   'Sandshrew-Alola': {
     types: ['Ice', 'Steel'],
@@ -7285,8 +7210,7 @@ const SM_PATCH = {
       'Silvally-Psychic',
       'Silvally-Rock',
       'Silvally-Steel',
-      'Silvally-Water',
-    ],
+      'Silvally-Water'],
   },
   'Silvally-Bug': {
     types: ['Bug'],
@@ -7519,14 +7443,7 @@ const SM_PATCH = {
     bs: {hp: 65, at: 98, df: 63, sa: 40, sd: 73, sp: 96},
     weightkg: 3.3,
     abilities: {0: 'Iron Barbs'},
-    otherFormes: ['Togedemaru-Totem'],
-  },
-  'Togedemaru-Totem': {
-    types: ['Electric', 'Steel'],
-    bs: {hp: 65, at: 98, df: 63, sa: 40, sd: 73, sp: 96},
-    weightkg: 13,
-    abilities: {0: 'Sturdy'},
-    baseSpecies: 'Togedemaru',
+    otherFormes: [],
   },
   Torracat: {
     types: ['Fire'],
@@ -7580,14 +7497,7 @@ const SM_PATCH = {
     bs: {hp: 77, at: 70, df: 90, sa: 145, sd: 75, sp: 43},
     weightkg: 45,
     abilities: {0: 'Levitate'},
-    otherFormes: ['Vikavolt-Totem'],
-  },
-  'Vikavolt-Totem': {
-    types: ['Bug', 'Electric'],
-    bs: {hp: 77, at: 70, df: 90, sa: 145, sd: 75, sp: 43},
-    weightkg: 147.5,
-    abilities: {0: 'Levitate'},
-    baseSpecies: 'Vikavolt',
+    otherFormes: [],
   },
   'Vulpix-Alola': {
     types: ['Ice'],
@@ -7703,8 +7613,7 @@ const SS_PATCH = {
       'Pikachu-Partner',
       'Pikachu-Sinnoh',
       'Pikachu-Unova',
-      'Pikachu-World',
-    ],
+      'Pikachu-World'],
   },
   Ponyta: {otherFormes: ['Ponyta-Galar']},
   Pyroak: {bs: {sa: 70, sd: 65}},
@@ -8700,20 +8609,7 @@ const SS = extend(true, {}, SM, SS_PATCH);
 delete SS['Eevee-Starter'];
 removeAttr(SS, 'Eevee', 'otherFormes');
 delete SS['Pikachu-Starter'];
-const TOTEM_SIZED = [
-  'Araquanid-Totem',
-  'Gumshoos-Totem',
-  'Kommo-o-Totem',
-  'Lurantis-Totem',
-  'Marowak-Alola-Totem',
-  'Mimikyu-Busted-Totem',
-  'Mimikyu-Totem',
-  'Raticate-Alola-Totem',
-  'Ribombee-Totem',
-  'Salazzle-Totem',
-  'Togedemaru-Totem',
-  'Vikavolt-Totem',
-];
+const TOTEM_SIZED = [,,,];
 for (const species of TOTEM_SIZED) {
   const base = SS[SS[species].baseSpecies];
   // @ts-expect-error readonly
@@ -9535,8 +9431,7 @@ const SV_PATCH = {
       'Ogerpon-Cornerstone', 'Ogerpon-Cornerstone-Tera',
       'Ogerpon-Hearthflame', 'Ogerpon-Hearthflame-Tera',
       'Ogerpon-Teal-Tera',
-      'Ogerpon-Wellspring', 'Ogerpon-Wellspring-Tera',
-    ],
+      'Ogerpon-Wellspring', 'Ogerpon-Wellspring-Tera'],
   },
   'Ogerpon-Cornerstone': {
     types: ['Grass', 'Rock'],
@@ -10111,8 +10006,7 @@ const ZA_PATCH = {
       'Tatsugiri-Droopy',
       'Tatsugiri-Droopy-Mega',
       'Tatsugiri-Stretchy',
-      'Tatsugiri-Stretchy-Mega',
-    ],
+      'Tatsugiri-Stretchy-Mega'],
   },
   Victreebel: {otherFormes: ['Victreebel-Mega']},
   Zeraora: {otherFormes: ['Zeraora-Mega']},
@@ -14592,8 +14486,7 @@ const LGPE_MOVES = [
   'Floaty Fall',
   'Pika Papow',
   'Splishy Splash',
-  'Veevee Volley',
-];
+  'Veevee Volley'];
 for (const m of LGPE_MOVES) {
   delete SS[m];
 }

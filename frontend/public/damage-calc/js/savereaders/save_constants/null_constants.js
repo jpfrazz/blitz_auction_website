@@ -119,8 +119,7 @@ nullLocations = [
 	"Battle Frontier",
 	"Artisan Cave",
 	"Southern Island",
-	"Starter",
-]
+	"Starter"]
 
 nullMoves = ["",
 "Pound",
@@ -3218,8 +3217,7 @@ nullItems = ["Poke Ball",
 "Poke Ball",
 "Poke Ball",
 "Poke Ball",
-"Poke Ball",
-]
+"Poke Ball"]
 
 nullAbilities = {
     "bulbasaur": {
@@ -3377,9 +3375,6 @@ nullAbilities = {
         "0": "Gluttony",
         "1": "Hustle",
         "H": "Thick Fat"
-    },
-    "raticatealolatotem": {
-        "0": "Thick Fat"
     },
     "spearow": {
         "0": "Keen Eye",
@@ -4051,9 +4046,6 @@ nullAbilities = {
         "0": "Rock Head",
         "1": "-",
         "H": "Lightning Rod"
-    },
-    "marowakalolatotem": {
-        "0": "Rock Head"
     },
     "tyrogue": {
         "0": "Guts",
@@ -7925,9 +7917,6 @@ nullAbilities = {
         "1": "Strong Jaw",
         "H": "Stakeout"
     },
-    "gumshoostotem": {
-        "0": "Adaptability"
-    },
     "grubbin": {
         "0": "Swarm",
         "1": "-",
@@ -7942,9 +7931,6 @@ nullAbilities = {
         "0": "Levitate",
         "1": "-",
         "H": "-"
-    },
-    "vikavolttotem": {
-        "0": "Levitate"
     },
     "crabrawler": {
         "0": "Hyper Cutter",
@@ -7985,9 +7971,6 @@ nullAbilities = {
         "0": "Sweet Veil",
         "1": "Shield Dust",
         "H": "Sweet Veil"
-    },
-    "ribombeetotem": {
-        "0": "Sweet Veil"
     },
     "rockruff": {
         "0": "Keen Eye",
@@ -8052,9 +8035,6 @@ nullAbilities = {
         "1": "-",
         "H": "Water Absorb"
     },
-    "araquanidtotem": {
-        "0": "Water Bubble"
-    },
     "fomantis": {
         "0": "Contrary",
         "1": "-",
@@ -8064,9 +8044,6 @@ nullAbilities = {
         "0": "Contrary",
         "1": "-",
         "H": "Contrary"
-    },
-    "lurantistotem": {
-        "0": "Leaf Guard"
     },
     "morelull": {
         "0": "Illuminate",
@@ -8271,9 +8248,6 @@ nullAbilities = {
         "1": "-",
         "H": "Sturdy"
     },
-    "togedemarutotem": {
-        "0": "Sturdy"
-    },
     "mimikyu": {
         "0": "Disguise",
         "1": "-",
@@ -8283,12 +8257,6 @@ nullAbilities = {
         "0": "Disguise",
         "1": "-",
         "H": "-"
-    },
-    "mimikyutotem": {
-        "0": "Disguise"
-    },
-    "mimikyubustedtotem": {
-        "0": "Disguise"
     },
     "bruxish": {
         "0": "Dazzling",
@@ -8319,9 +8287,6 @@ nullAbilities = {
         "0": "Bulletproof",
         "1": "Soundproof",
         "H": "Overcoat"
-    },
-    "kommoototem": {
-        "0": "Overcoat"
     },
     "tapukoko": {
         "0": "Telepathy",

@@ -1852,17 +1852,6 @@ emImpMons = [
     "Spewpa Jungle",
     "Spewpa Fancy",
     "Spewpa Pokeball",
-    "Raticate Alola Totem",
-    "Gumshoos Totem",
-    "Vikavolt Totem",
-    "Lurantis Totem",
-    "Salazzle Totem",
-    "Mimikyu Totem",
-    "Kommo O Totem",
-    "Marowak Alola Totem",
-    "Ribombee Totem",
-    "Araquanid Totem",
-    "Togedemaru Totem",
     "Pikachu Starter",
     "Eevee Starter",
     "Luxray-Mega",
@@ -1908,9 +1897,7 @@ emImpMons = [
     "Dialga-Primal",
     "Palkia-Primal",
     "Roserade-Mega",
-    "Dusknoir-Mega",
-    "Mimikyu Busted Totem"
-]
+    "Dusknoir-Mega"]
 
 pokeemeraldMoves = ["None",
 "Pound",
@@ -4039,12 +4026,6 @@ abils = {
         "Hustle",
         "Thick Fat"
     ],
-    "Raticate-Alola-Totem":
-    [
-        "Thick Fat",
-        null,
-        null
-    ],
     "Spearow":
     [
         "Frisk",
@@ -4687,23 +4668,11 @@ abils = {
         "Early Bird",
         null
     ],
-    "Doduo-Sevii":
-    [
-        "Rock Head",
-        "Early Bird",
-        "Anger Point"
-    ],
     "Dodrio":
     [
         "Rock Head",
         "Early Bird",
         null
-    ],
-    "Dodrio-Sevii":
-    [
-        "Rock Head",
-        "Early Bird",
-        "Anger Point"
     ],
     "Seel":
     [
@@ -4884,12 +4853,6 @@ abils = {
         "Lightning Rod",
         "Rock Head",
         "Bone Zone"
-    ],
-    "Marowak-Alola-Totem":
-    [
-        "Bone Zone",
-        null,
-        null
     ],
     "Hitmonlee":
     [
@@ -5737,23 +5700,11 @@ abils = {
         "Quick Feet",
         "Unnerve"
     ],
-    "Teddiursa-Sevii":
-    [
-        "Pickup",
-        "Quick Feet",
-        "Cursed Body"
-    ],
     "Ursaring":
     [
         "Guts",
         "Quick Feet",
         "Unnerve"
-    ],
-    "Ursaring-Sevii":
-    [
-        "Guts",
-        "Quick Feet",
-        "Cursed Body"
     ],
     "Slugma":
     [
@@ -5814,12 +5765,6 @@ abils = {
         "Swift Swim",
         "Water Absorb",
         "Water Veil"
-    ],
-    "Mantine-Sevii":
-    [
-        "Static",
-        "Storm Drain",
-        "Hydration"
     ],
     "Skarmory":
     [
@@ -6655,23 +6600,11 @@ abils = {
         "Oblivious",
         "Adaptability"
     ],
-    "Feebas-Sevii":
-    [
-        "Swift Swim",
-        "Oblivious",
-        "Adaptability"
-    ],
     "Milotic":
     [
         "Marvel Scale",
         "Competitive",
         "Cute Charm"
-    ],
-    "Milotic-Sevii":
-    [
-        "Marvel Scale",
-        "Competitive",
-        "Serene Grace"
     ],
     "Castform":
     [
@@ -7435,12 +7368,6 @@ abils = {
         null,
         null
     ],
-    "Carnivine-Sevii":
-    [
-        "Levitate",
-        null,
-        null
-    ],
     "Finneon":
     [
         "Swift Swim",
@@ -7458,12 +7385,6 @@ abils = {
         "Swift Swim",
         "Water Absorb",
         "Water Veil"
-    ],
-    "Mantyke-Sevii":
-    [
-        "Static",
-        "Storm Drain",
-        "Hydration"
     ],
     "Snover":
     [
@@ -8029,23 +7950,11 @@ abils = {
         "Flare Boost",
         "Sap Sipper"
     ],
-    "Blitzle-Sevii":
-    [
-        "Lightning Rod",
-        "Illuminate",
-        "Ice Body"
-    ],
     "Zebstrika":
     [
         "Lightning Rod",
         "Sap Sipper",
         "Flare Boost"
-    ],
-    "Zebstrika-Sevii":
-    [
-        "Lightning Rod",
-        "Illuminate",
-        "Ice Body"
     ],
     "Roggenrola":
     [
@@ -9259,19 +9168,7 @@ abils = {
         null,
         null
     ],
-    "Clauncher-Sevii":
-    [
-        "Mega Launcher",
-        null,
-        null
-    ],
     "Clawitzer":
-    [
-        "Mega Launcher",
-        null,
-        null
-    ],
-    "Clawitzer-Sevii":
     [
         "Mega Launcher",
         null,
@@ -9457,23 +9354,11 @@ abils = {
         "Infiltrator",
         "Telepathy"
     ],
-    "Noibat-Sevii":
-    [
-        "Cursed Body",
-        "Sturdy",
-        "Levitate"
-    ],
     "Noivern":
     [
         "Frisk",
         "Infiltrator",
         "Telepathy"
-    ],
-    "Noivern-Sevii":
-    [
-        "Cursed Body",
-        "Sturdy",
-        "Levitate"
     ],
     "Xerneas":
     [
@@ -9631,12 +9516,6 @@ abils = {
         "Strong Jaw",
         "Adaptability"
     ],
-    "Gumshoos-Totem":
-    [
-        "Adaptability",
-        null,
-        null
-    ],
     "Grubbin":
     [
         "Swarm",
@@ -9650,12 +9529,6 @@ abils = {
         null
     ],
     "Vikavolt":
-    [
-        "Levitate",
-        null,
-        null
-    ],
-    "Vikavolt-Totem":
     [
         "Levitate",
         null,
@@ -9709,12 +9582,6 @@ abils = {
         "Shield Dust",
         "Sweet Veil"
     ],
-    "Ribombee-Totem":
-    [
-        "Sweet Veil",
-        null,
-        null
-    ],
     "Rockruff":
     [
         "Frisk",
@@ -9746,18 +9613,6 @@ abils = {
         null
     ],
     "Wishiwashi-School":
-    [
-        "Schooling",
-        null,
-        null
-    ],
-    "Wishiwashi-Sevii":
-    [
-        "Schooling",
-        null,
-        null
-    ],
-    "Wishiwashi-Sevii-School":
     [
         "Schooling",
         null,
@@ -9799,12 +9654,6 @@ abils = {
         null,
         "Water Absorb"
     ],
-    "Araquanid-Totem":
-    [
-        "Water Bubble",
-        null,
-        null
-    ],
     "Fomantis":
     [
         "Leaf Guard",
@@ -9816,12 +9665,6 @@ abils = {
         "Leaf Guard",
         null,
         "Contrary"
-    ],
-    "Lurantis-Totem":
-    [
-        "Leaf Guard",
-        null,
-        null
     ],
     "Morelull":
     [
@@ -9846,12 +9689,6 @@ abils = {
         "Corrosion",
         null,
         "Oblivious"
-    ],
-    "Salazzle-Totem":
-    [
-        "Corrosion",
-        null,
-        null
     ],
     "Stufful":
     [
@@ -10075,12 +9912,6 @@ abils = {
         "Motor Drive",
         "Sturdy"
     ],
-    "Togedemaru-Totem":
-    [
-        "Sturdy",
-        null,
-        null
-    ],
     "Mimikyu":
     [
         "Disguise",
@@ -10088,18 +9919,6 @@ abils = {
         null
     ],
     "Mimikyu-Busted":
-    [
-        "Disguise",
-        null,
-        null
-    ],
-    "Mimikyu-Busted-Totem":
-    [
-        "Disguise",
-        null,
-        null
-    ],
-    "Mimikyu-Totem":
     [
         "Disguise",
         null,
@@ -10123,12 +9942,6 @@ abils = {
         null,
         null
     ],
-    "Dhelmise-Sevii":
-    [
-        "Sap Sipper",
-        "Gooey",
-        "Tinted Lens"
-    ],
     "Jangmo-o":
     [
         "Bulletproof",
@@ -10146,12 +9959,6 @@ abils = {
         "Bulletproof",
         "Soundproof",
         "Overcoat"
-    ],
-    "Kommo-o-Totem":
-    [
-        "Overcoat",
-        null,
-        null
     ],
     "Tapu Koko":
     [
@@ -10717,12 +10524,6 @@ abils = {
         "White Smoke",
         "Flame Body"
     ],
-    "Sizzlipede-Sevii":
-    [
-        "Shed Skin",
-        "White Smoke",
-        "Mold Breaker"
-    ],
     "Centiskorch":
     [
         "Flash Fire",
@@ -10740,18 +10541,6 @@ abils = {
         "Mountaineer",
         null,
         null
-    ],
-    "Centiskorch-Sevii":
-    [
-        "Shed Skin",
-        "White Smoke",
-        "Mold Breaker"
-    ],
-    "Centiskorch-Sevii-Mega":
-    [
-        "Arena Trap",
-        "Sand Force",
-        "Arena Trap"
     ],
     "Clobbopus":
     [
@@ -11317,19 +11106,7 @@ abils = {
         null,
         "Tinted Lens"
     ],
-    "Nymble-Sevii":
-    [
-        "Swarm",
-        null,
-        "Tinted Lens"
-    ],
     "Lokix":
-    [
-        "Swarm",
-        null,
-        "Tinted Lens"
-    ],
-    "Lokix-Sevii":
     [
         "Swarm",
         null,

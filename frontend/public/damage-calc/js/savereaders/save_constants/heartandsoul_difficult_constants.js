@@ -1,4 +1,4 @@
-var heartAndSoulDifficultSaveConstants = {
+﻿var heartAndSoulDifficultSaveConstants = {
   "title": "Heart & Soul Difficult Teams",
   "layout": {
     "SpeciesInfo": {
@@ -15962,127 +15962,6 @@ var heartAndSoulDifficultSaveConstants = {
         "Friend Guard"
       ]
     },
-    "1476": {
-      "name": "Raticate-Alola-Totem",
-      "define": "SPECIES_RATICATE_ALOLA_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Thick Fat",
-        null,
-        null
-      ]
-    },
-    "1477": {
-      "name": "Gumshoos-Totem",
-      "define": "SPECIES_GUMSHOOS_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Adaptability",
-        null,
-        null
-      ]
-    },
-    "1478": {
-      "name": "Vikavolt-Totem",
-      "define": "SPECIES_VIKAVOLT_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Levitate",
-        null,
-        null
-      ]
-    },
-    "1479": {
-      "name": "Lurantis-Totem",
-      "define": "SPECIES_LURANTIS_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Leaf Guard",
-        null,
-        null
-      ]
-    },
-    "1480": {
-      "name": "Salazzle-Totem",
-      "define": "SPECIES_SALAZZLE_TOTEM",
-      "genderRatio": 254,
-      "growthRate": 0,
-      "abilities": [
-        "Corrosion",
-        null,
-        null
-      ]
-    },
-    "1481": {
-      "name": "Mimikyu-Totem-Disguised",
-      "define": "SPECIES_MIMIKYU_TOTEM_DISGUISED",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Disguise",
-        null,
-        null
-      ]
-    },
-    "1482": {
-      "name": "Kommo-o-Totem",
-      "define": "SPECIES_KOMMO_O_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 5,
-      "abilities": [
-        "Overcoat",
-        null,
-        null
-      ]
-    },
-    "1483": {
-      "name": "Marowak-Alola-Totem",
-      "define": "SPECIES_MAROWAK_ALOLA_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Rock Head",
-        null,
-        null
-      ]
-    },
-    "1484": {
-      "name": "Ribombee-Totem",
-      "define": "SPECIES_RIBOMBEE_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Sweet Veil",
-        null,
-        null
-      ]
-    },
-    "1485": {
-      "name": "Araquanid-Totem",
-      "define": "SPECIES_ARAQUANID_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Water Bubble",
-        null,
-        null
-      ]
-    },
-    "1486": {
-      "name": "Togedemaru-Totem",
-      "define": "SPECIES_TOGEDEMARU_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Sturdy",
-        null,
-        null
-      ]
-    },
     "1487": {
       "name": "Pikachu-Starter",
       "define": "SPECIES_PIKACHU_STARTER",
@@ -16105,17 +15984,6 @@ var heartAndSoulDifficultSaveConstants = {
         "Anticipation"
       ]
     },
-    "1523": {
-      "name": "Mimikyu-Busted-Totem",
-      "define": "SPECIES_MIMIKYU_BUSTED_TOTEM",
-      "genderRatio": 127,
-      "growthRate": 0,
-      "abilities": [
-        "Disguise",
-        null,
-        null
-      ]
-    }
   },
   "moves": [
     "(No Move)",

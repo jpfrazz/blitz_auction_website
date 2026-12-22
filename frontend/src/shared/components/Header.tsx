@@ -204,7 +204,7 @@ function Header() {
       if (e.key.toLowerCase() === notesHotkey.toLowerCase()) {
         // Only trigger if user is logged in via Discord (not a guest)
         if (!user || user.is_guest) return;
-        
+
         // Prevent opening if the user is currently typing in a form field or chat
         const activeElement = document.activeElement;
         const isTyping =
@@ -359,9 +359,9 @@ function Header() {
             className="logoImg"
           />
         </Link>
-        <button 
-          className={`mobileMenuToggle ${isMobileMenuOpen ? 'open' : ''}`} 
-          onClick={toggleMobileMenu} 
+        <button
+          className={`mobileMenuToggle ${isMobileMenuOpen ? 'open' : ''}`}
+          onClick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -404,7 +404,7 @@ function Header() {
                 Boss Battles
               </Link>
               <Link to="/Calculator" className="navButton navDropdownItem" onClick={handleNavLinkClick} target={linkTarget} rel={linkRel}>
-                Calculator
+                Damage Calc
               </Link>
               <Link to="/PatchNotes" className="navButton navDropdownItem" onClick={handleNavLinkClick} target={linkTarget} rel={linkRel}>
                 Patch Notes
@@ -569,8 +569,8 @@ function Header() {
       )}
       {showNotes && (
         <div className="notes-modal-overlay" onClick={() => setShowNotes(false)}>
-          <div 
-            className="notes-modal" 
+          <div
+            className="notes-modal"
             onClick={e => e.stopPropagation()}
             style={{
               left: `${modalPos.x}px`,
@@ -584,8 +584,8 @@ function Header() {
               setDragOffset({ x: e.clientX - modalPos.x, y: e.clientY - modalPos.y });
             }}>
               <h3 className="notes-modal-title">Notes</h3>
-              <button 
-                className="notes-modal-minimize" 
+              <button
+                className="notes-modal-minimize"
                 onClick={() => setShowNotes(false)}
                 title="Minimize"
               >
@@ -607,8 +607,8 @@ function Header() {
                 onChange={setNotes}
               />
             </div>
-            <div 
-              className="notes-modal-resizer" 
+            <div
+              className="notes-modal-resizer"
               onMouseDown={(e) => { e.stopPropagation(); setIsResizing(true); }}
             />
           </div>

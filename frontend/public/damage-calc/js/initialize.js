@@ -372,6 +372,10 @@ function getInvertTypesEnabled(title) {
 }
 
 function syncSwitchPreviewUrlParam(enabled) {
+    // Skip while embedded in the site's /Calculator page: replaceState inside an
+    // iframe rewrites the joint session history, so a reload would load the raw
+    // calc file and lose the site header.
+    if (window.parent && window.parent !== window) return;
     var nextUrl = new URL(window.location.href);
     if (enabled) {
         nextUrl.searchParams.delete("noSwitch");
@@ -438,9 +442,12 @@ function setPhysSpecSplitEnabled(enabled, title) {
     var resolvedTitle = typeof title === "string" ? title : getRuntimeTitle();
     setTitleScopedStoredBool(PHYS_SPEC_SPLIT_STORAGE_PREFIX, resolvedTitle, enabled);
     params.set("psSplit", enabled ? "1" : "0");
-    var nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set("psSplit", enabled ? "1" : "0");
-    window.history.replaceState({}, "", nextUrl.toString());
+    // Skip while embedded in the site's /Calculator page (see syncSwitchPreviewUrlParam).
+    if (!(window.parent && window.parent !== window)) {
+        var nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("psSplit", enabled ? "1" : "0");
+        window.history.replaceState({}, "", nextUrl.toString());
+    }
     syncGameScopedPhysSpecSplitSettings(resolvedTitle);
 }
 
@@ -1139,7 +1146,7 @@ function getCurrentBackupFileName() {
 }
 
 const backupFileCacheKeys = {
-    emeraldblitz: "20261219",
+    emeraldblitz: "20261222",
     hardlove: "beta-d743973b",
     wishywashywhite2redux: "20261219",
     vw: "original-20261101",

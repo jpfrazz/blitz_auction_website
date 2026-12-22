@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark">
+    <script src="./js/calc_ui/theme_sync.js?themecolor1"></script>
     <script>
         // Gen 5 UI (css/gen5.css, js/calc_ui/gen5_ui.js): set before the page paints so the other look never flashes.
         // The Box tab is always in the Gen 5 look; the setting below is the calculator's.
@@ -310,15 +311,6 @@
             <div id="toggle-auto-import-megas" class="menu-item">
               <div class="menu-label">
                 Auto Import Megas
-              </div>
-              <label class="switch">
-                <input type="checkbox">
-                <span class="slider round"></span>
-              </label>
-            </div>
-            <div id="toggle-phys-spec-split" class="menu-item">
-              <div class="menu-label">
-                Phys/Spec Split
               </div>
               <label class="switch">
                 <input type="checkbox">
@@ -1344,9 +1336,7 @@
 
             </div>
             <div class="player-preview-footer">
-                <div class="player-preview-add-actions">
-                    <button type="button" id="add-player-partner">+ Multi Battle Partner</button>
-                </div>
+
             </div>
         </fieldset>
     </div>
@@ -2378,10 +2368,7 @@
             <div id="alt-team-bar"></div>
             </div>
             <div class="opposing-preview-footer">
-                <div class="opposing-preview-add-actions">
-                    <button type="button" id="add-opposing-partner" disabled>+ Multi Battle Partner</button>
-                    <button type="button" id="add-opposing-team" disabled>+ Team</button>
-                </div>
+
                 <div id="opposing-partner-active" role="status" hidden>Partner Mode Active</div>
                 <div id="opposing-preview-message" role="status"></div>
             </div>
@@ -2446,7 +2433,7 @@
     <script type="text/javascript" src="./calc/data/evos.js?66abc363"></script>
     <script type="text/javascript" src="./js/calc_ui/gen5_ai_data.js?c22df519"></script>
     <script type="text/javascript" src="./js/calc_ui/gen5_ai_reference.js?3181b466"></script>
-    <script type="text/javascript" src="./calc/data/species.js?4ecc3cbc"></script>
+    <script type="text/javascript" src="./calc/data/species.js?no-totem1"></script>
     <script type="text/javascript" src="./js/data/sets/gen8.js?6f60aa5c"></script>
     <script type="text/javascript" src="./js/data/sets/gen7.js?b8c1b790"></script>
     <script type="text/javascript" src="./js/data/sets/gen6.js?2219279f"></script>
@@ -2463,7 +2450,7 @@
     
     <script type="text/javascript" src="./js/calc_ui/utility_functions.js?badem-icons1"></script>
     <script type="text/javascript" src="./js/calc_ui/master_file_poller.js"></script>
-    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?show-tips1"></script>
+    <script type="text/javascript" src="./js/calc_ui/menu_settings.js?battlenotes-off1"></script>
     <script type="text/javascript" src="./js/calc_ui/gen5_ui.js?no-item1"></script>
     <script type="text/javascript" src="./js/calc_ui/box_view.js?g5-tabs1"></script>
     <script src="./calc/mechanics/pokeweb-ability-catalog.js"></script>
@@ -2583,7 +2570,7 @@
     <script type="text/javascript" src="./calc/result.js?pokeweb-abilities1"></script>
     <script type="text/javascript" src="./calc/adaptable.js?afeb3759"></script>
     <script type="text/javascript" src="./calc/index.js?item-picker-effects1"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?no-item1"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?enemy-recalc-fix1"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?player-enemy-labels1"></script>
     <script type="text/javascript" src="./js/moveset_import.js?fresh-import-sets"></script>
     <script type="text/javascript" src="./js/bug_report.js?e8161abf"></script>
@@ -2594,7 +2581,7 @@
 <div id="footer">
     <div class="credits">
         <br><br>
-        Created by Honko, maintained by Austin and Kris, modified as <a href="https://github.com/hzla/Dynamic-Calc-decomps" target="_blank" rel="noopener noreferrer">Dynamic-Calc-decomps</a> by <a href="https://github.com/hzla" target="_blank" rel="noopener noreferrer">hzla</a>. Adapted for Emerald Blitz.
+        Created by Honko, maintained by Austin and Kris, modified as <a href="https://github.com/hzla/Dynamic-Calc-decomps" target="_blank" rel="noopener noreferrer">Dynamic-Calc-decomps</a> by <a href="https://github.com/hzla" target="_blank" rel="noopener noreferrer">hzla</a>, adapted for Emerald Blitz.
         <br><br>
     </div>
 

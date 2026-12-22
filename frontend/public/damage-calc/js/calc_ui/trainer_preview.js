@@ -424,8 +424,10 @@ function restoreOpposingPreviewState() {
 function syncOpposingPreviewControls() {
     var state = opposingPreviewState
     var valid = state.teams.length > 0
-    $('#add-opposing-partner').prop('disabled', !valid || !!state.mode || !!state.presetGauntletId)
-    $('#add-opposing-team').prop('disabled', !valid || !!state.presetGauntletId || state.mode === 'partner' || state.teams.length >= MAX_OPPOSING_PREVIEW_TEAMS)
+    // The "+ Multi Battle Partner" and "+ Team" buttons were removed from the page;
+    // keep the guards harmless if anything still references them.
+    $('#add-opposing-partner').prop('disabled', true).hide()
+    $('#add-opposing-team').prop('disabled', true).hide()
     $('#opposing-partner-active').prop('hidden', state.mode !== 'partner')
     $('#set-partner').text(state.mode === 'partner' || state.pinnedSetId ? 'Clear Partner' : 'Toggle as Partner')
 }

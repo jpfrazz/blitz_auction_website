@@ -3940,16 +3940,6 @@ evoData = {
     "evos": [],
     "anc": "Palafin-Hero"
   },
-  "Noibat-Sevii": {
-    "evos": [
-      "Noivern-Sevii"
-    ],
-    "anc": "Noibat-Sevii"
-  },
-  "Noivern-Sevii": {
-    "evos": [],
-    "anc": "Noibat-Sevii"
-  },
   "Farigiraf": {
     "evos": [],
     "anc": "Girafarig"
@@ -5391,16 +5381,6 @@ evoData = {
     "evos": [],
     "anc": "Zarude"
   },
-  "Lokix-Sevii": {
-    "evos": [],
-    "anc": "Nymble-Sevii"
-  },
-  "Nymble-Sevii": {
-    "evos": [
-      "Lokix-Sevii"
-    ],
-    "anc": "Nymble-Sevii"
-  },
   "Calyrex": {
     "evos": [],
     "anc": "Calyrex"
@@ -5727,36 +5707,6 @@ evoData = {
     "evos": [],
     "anc": "Scyther"
   },
-  "Blitzle-Sevii": {
-    "evos": [
-      "Zebstrika-Sevii"
-    ],
-    "anc": "Blitzle-Sevii"
-  },
-  "Zebstrika-Sevii": {
-    "evos": [],
-    "anc": "Blitzle-Sevii"
-  },
-  "Doduo-Sevii": {
-    "evos": [
-      "Dodrio-Sevii"
-    ],
-    "anc": "Doduo-Sevii"
-  },
-  "Dodrio-Sevii": {
-    "evos": [],
-    "anc": "Doduo-Sevii"
-  },
-  "Teddiursa-Sevii": {
-    "evos": [
-      "Ursaring-Sevii"
-    ],
-    "anc": "Teddiursa-Sevii"
-  },
-  "Ursaring-Sevii": {
-    "evos": [],
-    "anc": "Teddiursa-Sevii"
-  },
   "Zorua-Hisui": {
     "evos": [
       "Zoroark-Hisui"
@@ -5766,67 +5716,6 @@ evoData = {
   "Zoroark-Hisui": {
     "evos": [],
     "anc": "Zorua-Hisui"
-  },
-  "Carnivine-Sevii": {
-    "evos": [],
-    "anc": "Carnivine-Sevii"
-  },
-  "Mantyke-Sevii": {
-    "evos": [
-      "Mantine-Sevii"
-    ],
-    "anc": "Mantyke-Sevii"
-  },
-  "Mantine-Sevii": {
-    "evos": [],
-    "anc": "Mantyke-Sevii"
-  },
-  "Feebas-Sevii": {
-    "evos": [
-      "Milotic-Sevii"
-    ],
-    "anc": "Feebas-Sevii"
-  },
-  "Milotic-Sevii": {
-    "evos": [],
-    "anc": "Feebas-Sevii"
-  },
-  "Clauncher-Sevii": {
-    "evos": [
-      "Clawitzer-Sevii"
-    ],
-    "anc": "Clauncher-Sevii"
-  },
-  "Clawitzer-Sevii": {
-    "evos": [],
-    "anc": "Clauncher-Sevii"
-  },
-  "Sizzlipede-Sevii": {
-    "evos": [
-      "Centiskorch-Sevii",
-      "Centiskorch-Sevii-Mega"
-    ],
-    "anc": "Sizzlipede-Sevii"
-  },
-  "Centiskorch-Sevii": {
-    "evos": [],
-    "anc": "Sizzlipede-Sevii"
-  },
-  "Centiskorch-Sevii-Mega": {
-    "evos": [],
-    "anc": "Sizzlipede-Sevii"
-  },
-  "Wishiwashi-Sevii": {
-    "evos": [],
-    "anc": "Wishiwashi-Sevii"
-  },
-  "Wishiwashi-Sevii-School": {
-    "evos": [],
-    "anc": "Wishiwashi-Sevii-School"
-  },
-  "Dhelmise-Sevii": {
-    "evos": [],
-    "anc": "Dhelmise-Sevii"
   },
   "Voltorb-Hisui": {
     "evos": [

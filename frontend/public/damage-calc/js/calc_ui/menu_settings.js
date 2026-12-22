@@ -173,12 +173,13 @@ function setSettingsDefaults() {
 
 
 
-  // if first time
+  // if first time — Battle Notes starts OFF by default
   if (typeof localStorage.battlenotes === 'undefined') {
-    localStorage.battlenotes = '1'
-  } else if (localStorage.battlenotes == '0'){
+    localStorage.battlenotes = '0'
+  }
+  if (localStorage.battlenotes == '0'){
     $('.poke-import').first().hide()
-  } 
+  }  
 
   if (localStorage.states && isValidJSON(localStorage.states)) {
     states = JSON.parse(localStorage.states)
@@ -224,7 +225,7 @@ function setMoveAiPreviewSettingEnabled(enabled) {
 // Settings toggle
 function setSettingsTogglesFromLocalStorage() {
     applyImperiumOnlySettingsVisibility()
-    $('#save-toggle input, #toggle-remember-hp-status input, #toggle-use-evs input, #toggle-phys-spec-split input, #toggle-invert-types input, #toggle-platinum-redux-type-chart input, #toggle-challenge-mode input, #toggle-import-party-preview input, #toggle-sync-lua input, #save-filter-toggle input, #theme-toggle input, #toggle-mobile-dual-panel input, #toggle-party-data input, #toggle-mobile-move-ui input, #toggle-boxroll input, #toggle-hide-prevos-dead input, #toggle-battle-notes input, #toggle-rand input, #toggle-abil input, #toggle-switch-info input, #toggle-switch-preview input, #toggle-switch-ai-info input, #toggle-move-ai-preview input, #toggle-exp-bars input, #toggle-hl-moves input, #toggle-analytics input, #dynamic-type-bug input, #toggle-dex-species-modal input, #toggle-show-ability-slot input, #toggle-hide-current-ai-mon input, #toggle-show-tips input').prop('checked', false)
+    $('#save-toggle input, #toggle-remember-hp-status input, #toggle-use-evs input, #toggle-invert-types input, #toggle-platinum-redux-type-chart input, #toggle-challenge-mode input, #toggle-import-party-preview input, #toggle-sync-lua input, #save-filter-toggle input, #theme-toggle input, #toggle-mobile-dual-panel input, #toggle-party-data input, #toggle-mobile-move-ui input, #toggle-boxroll input, #toggle-hide-prevos-dead input, #toggle-battle-notes input, #toggle-rand input, #toggle-abil input, #toggle-switch-info input, #toggle-switch-preview input, #toggle-switch-ai-info input, #toggle-move-ai-preview input, #toggle-exp-bars input, #toggle-hl-moves input, #toggle-analytics input, #dynamic-type-bug input, #toggle-dex-species-modal input, #toggle-show-ability-slot input, #toggle-hide-current-ai-mon input, #toggle-show-tips input').prop('checked', false)
 
     if (sprite_style == "pokesprite") {
         $('#sprite-toggle input').prop('checked', true)
@@ -237,9 +238,6 @@ function setSettingsTogglesFromLocalStorage() {
   }
   if (typeof settings !== 'undefined' && settings && settings.hasEvs) {
     $('#toggle-use-evs input').prop('checked', true)
-  }
-  if (typeof settings !== 'undefined' && settings && settings.physSpecSplit) {
-    $('#toggle-phys-spec-split input').prop('checked', true)
   }
   if (typeof settings !== 'undefined' && settings && settings.invertTypes) {
     $('#toggle-invert-types input').prop('checked', true)
@@ -347,7 +345,6 @@ function setSettingsTogglesFromLocalStorage() {
     if (typeof MoveAiPreviewSettings !== "undefined" && MoveAiPreviewSettings.syncToggle) {
         MoveAiPreviewSettings.syncToggle()
     }
-    applyPhysSpecSplitVisibility()
     applyInvertTypesVisibility()
     applyPlatinumReduxTypeChartVisibility()
     applyChallengeModeVisibility()
@@ -440,23 +437,6 @@ function toggleHasEvs() {
     location.reload()
 }
 
-function togglePhysSpecSplit() {
-    if (!canShowPhysSpecSplitToggle()) {
-        $('#toggle-phys-spec-split').hide()
-        return
-    }
-    var nextValue = localStorage.physSpecSplit != '1'
-    if (typeof setPhysSpecSplitEnabled === "function") {
-        setPhysSpecSplitEnabled(nextValue)
-    } else {
-        localStorage.physSpecSplit = nextValue ? '1' : '0'
-        if (typeof settings !== 'undefined' && settings) {
-            settings.physSpecSplit = nextValue
-        }
-    }
-    location.reload()
-}
-
 function toggleInvertTypes() {
     var nextValue = localStorage.invertTypes != '1'
     if (typeof setInvertTypesEnabled === "function") {
@@ -535,14 +515,6 @@ function applyMoveAiPreviewVisibility() {
             setMoveAiPreviewSettingEnabled(false)
         }
     }
-}
-
-function canShowPhysSpecSplitToggle() {
-    return Boolean(settings && settings.damageGen >= 1 && settings.damageGen <= 9)
-}
-
-function applyPhysSpecSplitVisibility() {
-    $('#toggle-phys-spec-split').toggle(canShowPhysSpecSplitToggle())
 }
 
 function canShowInvertTypesToggle() {
@@ -834,7 +806,6 @@ $('#toggle-remember-hp-status .slider').click(function(){
 })
 
 $('#toggle-use-evs .slider').click(toggleHasEvs)
-$('#toggle-phys-spec-split .slider').click(togglePhysSpecSplit)
 $('#toggle-invert-types .slider').click(toggleInvertTypes)
 $('#toggle-platinum-redux-type-chart .slider').click(togglePlatinumReduxTypeChart)
 $('#toggle-challenge-mode .slider').click(toggleChallengeMode)

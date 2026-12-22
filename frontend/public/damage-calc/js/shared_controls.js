@@ -1982,7 +1982,7 @@ $(".move-type-toggle").change(function () {
 });
 
 
-var lastItem = {p1: "No Item", p2: "No Item"};
+var lastItem = {p1: "(No Item)", p2: "(No Item)"};
 var UI_CONTROLS_LITTLE_EMERALD_ITEM_FORMES = {
 	"Charcadet": {
 		"Malicious Armor": "Charcadet-Ghost",
@@ -3468,7 +3468,7 @@ $(".set-selector").change(function () {
 
 
 
-	if ($(this).hasClass('opposing') && !isTemporaryOpponentSet) {
+	if ($(this).hasClass('opposing') && !isTemporaryOpponentSet && typeof getPartyData === "function" && typeof getTrainerName === "function") {
 		let trainerName = getTrainerName(fullSetName)
 		let currentPartyData = getPartyData()
 
@@ -3484,7 +3484,7 @@ $(".set-selector").change(function () {
 			}			
 		}
 	}
-	if (!isTemporaryOpponentSet && consecutiveSetChangesOnAiTrainer >= 4) {
+	if (!isTemporaryOpponentSet && consecutiveSetChangesOnAiTrainer >= 4 && typeof getSnapshot === "function" && typeof submitCurrentSnapshot === "function") {
 		let newSnapshot = getSnapshot()
 		if (!deepEqualJSON(newSnapshot, lastSentSnapshot)) {
 			if (localStorage.enableAnalytics == '1' && localStorage.randomized != '1') {	
@@ -4333,7 +4333,7 @@ $(".gen").change(function () {
 		registerImportedAbilityOptions(backup_data.poks);
 	}
 	var itemOptions = getSelectOptions(items, true);
-	$("select.item").find("option").remove().end().append("<option value=\"\">No Item</option>" + itemOptions);
+	$("select.item").find("option").remove().end().append("<option value=\"\">(No Item)</option>" + itemOptions);
 	if (typeof backup_data !== "undefined") addPokewebEffectOptions(backup_data);
 });
 
