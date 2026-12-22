@@ -164,6 +164,10 @@
   transition-delay: 0.24s;
 }
 
+.navDropdown:hover .navDropdownItem:nth-child(5) {
+  transition-delay: 0.32s;
+}
+
 .userInfo {
   display: flex;
   align-items: center;

@@ -403,6 +403,9 @@ function Header() {
               <Link to="/BossBattles" className="navButton navDropdownItem" onClick={handleNavLinkClick} target={linkTarget} rel={linkRel}>
                 Boss Battles
               </Link>
+              <Link to="/Calculator" className="navButton navDropdownItem" onClick={handleNavLinkClick} target={linkTarget} rel={linkRel}>
+                Calculator
+              </Link>
               <Link to="/PatchNotes" className="navButton navDropdownItem" onClick={handleNavLinkClick} target={linkTarget} rel={linkRel}>
                 Patch Notes
               </Link>

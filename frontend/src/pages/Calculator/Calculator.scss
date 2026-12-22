@@ -1,0 +1,17 @@
+.calculator-page-main {
+  position: fixed;
+  top: 5rem; // below the fixed header
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: #131415;
+}
+
+.calculator-page-frame {
+  width: 100%;
+  flex: 1;
+  border: none;
+  background: #131415;
+}

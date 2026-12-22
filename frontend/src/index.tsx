@@ -9,6 +9,7 @@ import FAQ from './pages/FAQ/FAQ';
 import Pokedex from './pages/Pokedex/Pokedex';
 import Info from './pages/Info/Info';
 import BossBattles from './pages/BossBattles/BossBattles';
+import Calculator from './pages/Calculator/Calculator';
 import SpeedTest from './pages/SpeedTest/SpeedTest';
 import './shared/style/theme.scss';
 import PatchNotes from './pages/PatchNotes/PatchNotes';
@@ -68,6 +69,7 @@ if (container) {
           <Route path="/Pokedex/:tab" element={<Pokedex />} />
           <Route path="/Info" element={<Info />} />
           <Route path="/BossBattles" element={<BossBattles />} />
+          <Route path="/Calculator" element={<Calculator />} />
           <Route path="/SpeedTest" element={<SpeedTest />} />
           <Route path="/PatchNotes" element={<PatchNotes />} />
           <Route path="/SourceCode" element={<SourceCodePage />} />
