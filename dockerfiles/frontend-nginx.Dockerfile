@@ -10,6 +10,8 @@ RUN npm run build
 FROM nginx:1.29-alpine AS runner
 
 COPY --from=builder /app/build /usr/share/nginx/html
+# Ship the standalone damage-calc bundle alongside the React build.
+COPY damage-calc /usr/share/nginx/html/damage-calc
 
 EXPOSE 80
 
