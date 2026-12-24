@@ -3645,7 +3645,13 @@ $(".forme").change(function () {
 	var chosenSet = pokemonSets && pokemonSets[setName];
 	var greninjaSet = $(this).val().indexOf("Greninja") !== -1;
 	var isAltForme = $(this).val() !== pokemonName;
-	if (chosenSet) {
+	// Emerald Blitz: the four enemy trainer Mega evolutions should update their ability just like player Megas.
+	var isEnemyTrainerMega = TITLE === EMERALD_BLITZ_TITLE && !isLeftPlayerPoke(pokeInfo) &&
+		["Camerupt-Mega", "Sharpedo-Mega", "Metagross-Mega", "Gallade-Mega"].indexOf($(this).val()) !== -1;
+	var altFormeAbility = altForme.abilities && altForme.abilities[0];
+	if (isEnemyTrainerMega && altFormeAbility && abilities.indexOf(altFormeAbility) !== -1) {
+		container.find(".ability").val(altFormeAbility);
+	} else if (chosenSet) {
 		let abilityFallback = pokedex[pokemonName].abilities[0];
 		selectSetAbility(container.find(".ability"), chosenSet, abilityFallback, Boolean(chosenSet.isCustomSet));
 	} else if (isAltForme && abilities.indexOf(altForme.abilities[0]) !== -1 && !greninjaSet) {
