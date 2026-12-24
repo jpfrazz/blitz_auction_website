@@ -2145,6 +2145,40 @@ function updateLeftPokeSprite(pokemonName) {
 	$('#p1 .poke-sprite').addClass('no-flip');
 }
 
+function getOpposingPokeSpriteName(pokemonName) {
+	var pokesprite = getSpriteSpeciesName(pokemonName).toLowerCase()
+		.replace(/[ .’�]/g, "")
+		.replace(":", "-")
+		.replace(/-s$/, "");
+
+	if (pokesprite.includes("galarian-")) {
+		pokesprite = pokesprite.split("galarian-")[1] + "-galar";
+	}
+	if (pokesprite.includes("hisuian-")) {
+		pokesprite = pokesprite.split("hisuian-")[1] + "-hisui";
+	}
+	if (pokesprite.includes("alolan-")) {
+		pokesprite = pokesprite.split("alolan-")[1] + "-alola";
+	}
+	return pokesprite.replace("-glitched", "").replace(/-s$/, "");
+}
+
+function updateOpposingPokeSprite(pokemonName) {
+	if (!pokemonName) {
+		$('#p2 .poke-sprite').attr('src', 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=');
+		return;
+	}
+	$('#p2 .poke-sprite').attr('src', `./img/${trainerSprites}/${getOpposingPokeSpriteName(pokemonName)}.${suffix}`);
+}
+
+function updatePokeSprite(pokeObj, pokemonName) {
+	if (isLeftPlayerPoke(pokeObj)) {
+		updateLeftPokeSprite(pokemonName);
+	} else {
+		updateOpposingPokeSprite(pokemonName);
+	}
+}
+
 function getSpriteSpeciesName(pokemonName) {
 	var name = String(pokemonName || "").replace(/-Totem$/i, "");
 	if (typeof TITLE === "string" && (TITLE === "Fire Red Deluxe Hard Mode" || TITLE === "Fire Red Deluxe Normal Mode") && window.fireRedDeluxeSpriteAliases) {
@@ -3188,25 +3222,7 @@ $(".set-selector").change(function () {
 		} else {
 			$('#trainer-sprite').hide()
 		}
-		if (!pokemonName) {
-			$('#p2 .poke-sprite').attr('src', 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=');
-		} else {
-			var pokesprite = getSpriteSpeciesName(pokemonName).toLowerCase().replace(" ", "").replace(".","").replace("�","").replace(":","-").replace(/-s$/, "")
-
-			if (pokesprite.includes("galarian-")) {
-				pokesprite = pokesprite.split("galarian-")[1] +  "-galar"
-			}
-
-			if (pokesprite.includes("hisuian-")) {
-				pokesprite = pokesprite.split("hisuian-")[1] +  "-hisui"
-			}
-
-			if ((pokesprite).includes("alolan-")) {
-				pokesprite = pokesprite.split("alolan-")[1] +  "-alola"
-			}
-
-			$('#p2 .poke-sprite').attr('src', `./img/${trainerSprites}/${pokesprite.replace("-glitched", "").replace(/-s$/, "")}.${suffix}`)
-		}
+		updateOpposingPokeSprite(pokemonName);
 
 		if ($('#player-poks-filter:visible').length > 0 && typeof queueBoxMatchupRefresh === "function") {
 	       queueBoxMatchupRefresh()
@@ -3620,7 +3636,8 @@ function setSelectValueIfValid(select, value, fallback, options) {
 }
 
 $(".forme").change(function () {
-	var altForme = pokedex[$(this).val()],
+	var selectedForme = $(this).val(),
+		altForme = pokedex[selectedForme],
 		container = $(this).closest(".info-group").siblings(),
 		fullSetName = $(this).closest(".poke-info").find("input.set-selector").val() || "",
 		pokemonName = fullSetName.substring(0, fullSetName.indexOf(" (")),
@@ -3630,9 +3647,7 @@ $(".forme").change(function () {
 	}
 
 	var pokeInfo = $(this).closest(".poke-info");
-	if (isLeftPlayerPoke(pokeInfo)) {
-		updateLeftPokeSprite($(this).val());
-	}
+	updatePokeSprite(pokeInfo, selectedForme);
 
 	$(this).parent().siblings().find(".type1").val(altForme.types[0]);
 	$(this).parent().siblings().find(".type2").val(altForme.types[1] ? altForme.types[1] : "");
@@ -3643,25 +3658,23 @@ $(".forme").change(function () {
 	}
 	var pokemonSets = setdex[pokemonName];
 	var chosenSet = pokemonSets && pokemonSets[setName];
-	var greninjaSet = $(this).val().indexOf("Greninja") !== -1;
-	var isAltForme = $(this).val() !== pokemonName;
-	// Emerald Blitz: the four enemy trainer Mega evolutions should update their ability just like player Megas.
-	var isEnemyTrainerMega = TITLE === EMERALD_BLITZ_TITLE && !isLeftPlayerPoke(pokeInfo) &&
-		["Camerupt-Mega", "Sharpedo-Mega", "Metagross-Mega", "Gallade-Mega"].indexOf($(this).val()) !== -1;
+	var greninjaSet = selectedForme.indexOf("Greninja") !== -1;
+	var isAltForme = selectedForme !== pokemonName;
+	var isMegaForme = selectedForme.indexOf("-Mega") !== -1 && selectedForme !== "Rayquaza-Mega";
 	var altFormeAbility = altForme.abilities && altForme.abilities[0];
-	if (isEnemyTrainerMega && altFormeAbility && abilities.indexOf(altFormeAbility) !== -1) {
+	// Mega Evolution always swaps in its Mega ability, even when a trainer set supplies the base ability.
+	if (isAltForme && altFormeAbility && abilities.indexOf(altFormeAbility) !== -1 && !greninjaSet &&
+		(isMegaForme || !chosenSet)) {
 		container.find(".ability").val(altFormeAbility);
 	} else if (chosenSet) {
 		let abilityFallback = pokedex[pokemonName].abilities[0];
 		selectSetAbility(container.find(".ability"), chosenSet, abilityFallback, Boolean(chosenSet.isCustomSet));
-	} else if (isAltForme && abilities.indexOf(altForme.abilities[0]) !== -1 && !greninjaSet) {
-		container.find(".ability").val(altForme.abilities[0]);
 	} else if (greninjaSet) {
 		$(this).parent().find(".ability");
 	}
 	container.find(".ability").keyup();
 
-	if ($(this).val().indexOf("-Mega") !== -1 && $(this).val() !== "Rayquaza-Mega") {
+	if (isMegaForme) {
 		container.find(".item").val("").change();
 	} else {
 		container.find(".item").prop("disabled", false);
