@@ -355,6 +355,18 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     icon: 'HatTrick.png',
   },
   {
+    id: 'threes-company',
+    name: "Three's Company",
+    description: 'Play in a 3-player booster race in which all players champ',
+    icon: 'ThreesCompany.png',
+  },
+  {
+    id: 'four-of-a-kind',
+    name: 'Four of a Kind',
+    description: 'Play in a 4-player booster race in which all players champ',
+    icon: 'FourofaKind.png',
+  },
+  {
     id: 'impressive-host',
     name: 'Impressive Host',
     description: 'Host and win your own auction race',
@@ -1764,6 +1776,22 @@ function champedWithEntireAuctionLobby(ctx: AchievementContext): boolean {
   });
 }
 
+function playedInAllChampBoosterRace(ctx: AchievementContext, playerCount: number): boolean {
+  const winnersByDraft = new Map<string, Set<number>>();
+  for (const race of ctx.allWinningRaces ?? []) {
+    if (race.draft_type !== 'booster') continue;
+    const winners = winnersByDraft.get(race.draft_id) ?? new Set<number>();
+    winners.add(race.team_id);
+    winnersByDraft.set(race.draft_id, winners);
+  }
+
+  return ctx.matchHistory.some((team) => {
+    if (team.draft_type !== 'booster' || team.team_count !== playerCount) return false;
+    const winners = winnersByDraft.get(team.draft_id);
+    return winners?.size === playerCount && winners.has(team.team_id);
+  });
+}
+
 /** Derive every earned achievement for a player from data already on the stats page. */
 export function computePlayerAchievements(ctx: AchievementContext): PlayerAchievement[] {
   const casualBoosterIds = ctx.casualBoosterDraftIds ?? new Set<string>();
@@ -1977,6 +2005,8 @@ export function computePlayerAchievements(ctx: AchievementContext): PlayerAchiev
     ),
     // Three consecutive competitive wins, one of each draft type.
     'hat-trick': wonThreeConsecutiveRaceTypes(nonCasualMatchHistory, ctx.bossBattleHistory),
+    "threes-company": playedInAllChampBoosterRace(ctx, 3),
+    'four-of-a-kind': playedInAllChampBoosterRace(ctx, 4),
     // This achievement can only be granted manually.
     'infinite-wisdom': false,
   };

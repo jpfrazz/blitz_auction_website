@@ -224,7 +224,7 @@ function earnedIds(context: AchievementContext): Set<string> {
 
 describe('achievement definitions', () => {
   it('has one definition per achievement with a unique id and icon', () => {
-    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(78);
+    expect(ACHIEVEMENT_DEFINITIONS).toHaveLength(80);
     expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.id)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
     expect(new Set(ACHIEVEMENT_DEFINITIONS.map((achievement) => achievement.icon)).size).toBe(ACHIEVEMENT_DEFINITIONS.length);
     expect(ACHIEVEMENT_DEFINITIONS.find((achievement) => achievement.id === 'how')).toEqual({
@@ -424,6 +424,31 @@ describe('computePlayerAchievements', () => {
     expect(earns(8, wins.slice(1))).toBe(false);
     expect(earns(8, [...wins.slice(0, 7), { ...wins[7], draft_id: 'other-lobby' }])).toBe(false);
     expect(earns(8, eightWinners, 'booster')).toBe(false);
+  });
+
+  it("awards Three's Company and Four of a Kind for all-champ booster races of the right size", () => {
+    const wins = (count: number, draftId = 'booster-lobby') => Array.from({ length: count }, (_, index) => ({
+      team_id: index + 1,
+      draft_id: draftId,
+      user_id: `player-${index + 1}`,
+      guest_id: null,
+      draft_type: 'booster',
+    }));
+    const earns = (team_count: number, allWinningRaces: ReturnType<typeof wins>, draft_type = 'booster') =>
+      earnedIds(baseContext({
+        matchHistory: [team({ team_id: 1, draft_id: allWinningRaces[0]?.draft_id ?? 'booster-lobby', team_count, draft_type })],
+        allWinningRaces,
+      }));
+
+    expect(earns(3, wins(3)).has("threes-company")).toBe(true);
+    expect(earns(4, wins(4)).has('four-of-a-kind')).toBe(true);
+
+    expect(earns(3, wins(2)).has("threes-company")).toBe(false);
+    expect(earns(4, wins(3)).has('four-of-a-kind')).toBe(false);
+    expect(earns(3, wins(3)).has('four-of-a-kind')).toBe(false);
+    expect(earns(4, wins(4)).has("threes-company")).toBe(false);
+    expect(earns(3, wins(4, 'other-lobby')).has("threes-company")).toBe(false);
+    expect(earns(3, wins(3), 'auction').has("threes-company")).toBe(false);
   });
 
   it('awards Horsing Around for three different Horse Council members on one Hall of Fame team', () => {

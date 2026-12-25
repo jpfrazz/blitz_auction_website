@@ -1084,14 +1084,40 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
     }
   };
 
-  const averageRmv = useMemo(() => {
-    if (!auctionMatchHistory || auctionMatchHistory.length === 0) return null;
-    let total = 0;
-    auctionMatchHistory.forEach((team) => {
-      total += draftRmvMap.get(team.team_id) ?? 0;
-    });
-    return Math.round(total / auctionMatchHistory.length);
-  }, [draftRmvMap, auctionMatchHistory]);
+  const averageAuctionRmv = useMemo(() => {
+    if (!displayMatchHistory) return null;
+    const teams = displayMatchHistory.filter(
+      (team) => team.draft_type !== '1v1' && team.draft_type !== 'booster' && validDraftIds.has(team.draft_id),
+    );
+    if (teams.length === 0) return null;
+    const total = teams.reduce((sum, team) => sum + (draftRmvMap.get(team.team_id) ?? 0), 0);
+    return Math.round(total / teams.length);
+  }, [displayMatchHistory, draftRmvMap, validDraftIds]);
+
+  const average1v1Rmv = useMemo(() => {
+    if (!displayMatchHistory) return null;
+    const teams = displayMatchHistory.filter(
+      (team) => team.draft_type === '1v1' && !casual1v1DraftIds.has(team.draft_id),
+    );
+    if (teams.length === 0) return null;
+    const total = teams.reduce((sum, team) => sum + (draftRmvMap.get(team.team_id) ?? 0), 0);
+    return Math.round(total / teams.length);
+  }, [displayMatchHistory, draftRmvMap, casual1v1DraftIds]);
+
+  const averageBoosterRmv = useMemo(() => {
+    if (!displayMatchHistory) return null;
+    const teams = displayMatchHistory.filter(
+      (team) => team.draft_type === 'booster' && !casualBoosterIds.has(team.draft_id),
+    );
+    if (teams.length === 0) return null;
+    const total = teams.reduce((sum, team) => sum + (draftRmvMap.get(team.team_id) ?? 0), 0);
+    return Math.round(total / teams.length);
+  }, [displayMatchHistory, draftRmvMap, casualBoosterIds]);
+
+  const earnedAchievementsCount = useMemo(
+    () => playerAchievements.filter((achievement) => achievement.earned).length,
+    [playerAchievements],
+  );
 
   const rpsWinRate = useMemo(() => {
     if (!selectedPlayer) return null;
@@ -1435,18 +1461,8 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                             </div>
                           )}
                           <div className="player-draft-overview-kicker-group">
-                            <span className="player-draft-overview-kicker">
-                              Average RMV
-                              <span className="rmv-info-icon" tabIndex={0}>
-                                i
-                                <span className="rmv-tooltip">
-                                  Roster Market Value is the sum of the average price of every Pokemon you win in a given draft. For example, if you purchase 10 Pokemon, and each of them have an average sale price of 2,500, your RMV for that draft is $25,000.
-                                  <br /><br />
-                                  Average RMV is calculated using exclusively competitive auction data. 1v1 and casual draft data isn't considered.
-                                </span>
-                              </span>
-                            </span>
-                            <h3>{averageRmv !== null ? `$${averageRmv.toLocaleString()}` : '---'}</h3>
+                            <span className="player-draft-overview-kicker">Achievements</span>
+                            <h3>{earnedAchievementsCount}</h3>
                           </div>
                           <div className="player-draft-overview-kicker-group">
                             <span
@@ -1460,6 +1476,51 @@ const PlayerProfileStatsTab: React.FC<PlayerProfileStatsTabProps> = ({
                               RPS Win Rate
                             </span>
                             <h3>{rpsWinRate !== null ? `${rpsWinRate}%` : '---'}</h3>
+                          </div>
+                        </div>
+
+                        <div className="player-draft-overview-kickers" style={{ marginTop: '0.5rem' }}>
+                          <div className="player-draft-overview-kicker-group">
+                            <span className="player-draft-overview-kicker">
+                              AVG AUCTION RMV
+                              <span className="rmv-info-icon" tabIndex={0}>
+                                i
+                                <span className="rmv-tooltip">
+                                  Roster Market Value is the sum of the average price of every Pokemon you win in a given draft. For example, if you purchase 10 Pokemon, and each of them have an average sale price of 2,500, your RMV for that draft is $25,000.
+                                  <br /><br />
+                                  Average RMV is calculated using exclusively competitive auction data. 1v1 and casual draft data isn't considered.
+                                </span>
+                              </span>
+                            </span>
+                            <h3>{averageAuctionRmv !== null ? `$${averageAuctionRmv.toLocaleString()}` : '---'}</h3>
+                          </div>
+                          <div className="player-draft-overview-kicker-group">
+                            <span className="player-draft-overview-kicker">
+                              AVG 1V1 RMV
+                              <span className="rmv-info-icon" tabIndex={0}>
+                                i
+                                <span className="rmv-tooltip">
+                                  Roster Market Value is the sum of the average price of every Pokemon you win in a given draft. For example, if you purchase 10 Pokemon, and each of them have an average sale price of 2,500, your RMV for that draft is $25,000.
+                                  <br /><br />
+                                  Average RMV is calculated using exclusively competitive 1v1 data. Casual 1v1 drafts aren't considered.
+                                </span>
+                              </span>
+                            </span>
+                            <h3>{average1v1Rmv !== null ? `$${average1v1Rmv.toLocaleString()}` : '---'}</h3>
+                          </div>
+                          <div className="player-draft-overview-kicker-group">
+                            <span className="player-draft-overview-kicker">
+                              AVG BOOSTER RMV
+                              <span className="rmv-info-icon" tabIndex={0}>
+                                i
+                                <span className="rmv-tooltip">
+                                  Roster Market Value is the sum of the average price of every Pokemon you win in a given draft. For example, if you purchase 10 Pokemon, and each of them have an average sale price of 2,500, your RMV for that draft is $25,000.
+                                  <br /><br />
+                                  Average RMV is calculated using exclusively competitive booster data. Casual booster drafts aren't considered.
+                                </span>
+                              </span>
+                            </span>
+                            <h3>{averageBoosterRmv !== null ? `$${averageBoosterRmv.toLocaleString()}` : '---'}</h3>
                           </div>
                         </div>
 
