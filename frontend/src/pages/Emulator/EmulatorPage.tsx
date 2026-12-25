@@ -2368,9 +2368,17 @@ const EmulatorPage: React.FC = () => {
     // left it, and the Lilycove Museum is reachable before beating the game,
     // so the map is not a reliable signal. A party is at most 6 Pokemon, so
     // cap it defensively. The backend only keeps the first one.
+    //
+    // Use the `.sav` party (`parsed.party`), NOT the live-RAM party that
+    // `syncedSave.party` may carry: the live read is filtered by
+    // `filterLiveParty`, which drops slots that look like a garbage read and
+    // can silently shorten a partially-misread party (6 -> 2/3). The `.sav`
+    // image is a properly aligned save written at the moment of the win, so
+    // it is the whole party. This runs only on the first champion-win save,
+    // and the run is frozen right after, so later saves cannot change it.
     const beatChampion = hasChampionWin(parsed);
     const hallOfFameTeam = beatChampion
-      ? (syncedSave.party ?? []).slice(0, 6).map((mon: any) => {
+      ? (parsed.party ?? []).slice(0, 6).map((mon: any) => {
         const speciesId = mon.species_id ?? mon.speciesId;
         const speciesData = resolveMetadata(speciesId, mon.nickname);
         const realName = (speciesId === 412 && mon.nickname?.toLowerCase() === 'egg') ? "Egg" : (speciesData?.name || `ID ${speciesId}`);
