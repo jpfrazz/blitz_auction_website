@@ -37,6 +37,58 @@ pub struct StatsPlayer {
     pub rps_wins: i32,
     /// Decisive rock-paper-scissors rounds lost (including linked guest ids).
     pub rps_losses: i32,
+    /// How many achievements this profile has earned (manual overrides
+    /// applied), used by the Player Match History directory sort.
+    pub achievements_earned: i32,
+}
+
+/// Earned-achievement counts per registered profile, keyed by profile id.
+/// Mirrors the achievement catalog's earners: the last reported snapshot
+/// (merged) plus manual grants, minus manual revokes.
+async fn fetch_achievements_earned(
+    state: &ServerState,
+) -> Result<HashMap<String, i32>, (axum::http::StatusCode, String)> {
+    let rows = match sqlx::query(
+        r#"
+        WITH base AS (
+            SELECT snapshot.user_id, earned.achievement_id
+            FROM achievement_earned_snapshots snapshot
+            CROSS JOIN LATERAL jsonb_array_elements_text(snapshot.earned_ids) AS earned(achievement_id)
+            UNION
+            SELECT user_id, achievement_id
+            FROM manual_achievements
+            WHERE earned
+        )
+        SELECT b.user_id,
+               COUNT(*) FILTER (WHERE COALESCE(override.earned, TRUE))::INT AS earned_count
+        FROM base b
+        LEFT JOIN manual_achievements override
+            ON override.user_id = b.user_id AND override.achievement_id = b.achievement_id
+        GROUP BY b.user_id
+        "#,
+    )
+    .fetch_all(&state.db_pool)
+    .await
+    {
+        Ok(rows) => rows,
+        // Tolerate an environment where the achievement migrations have not run.
+        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("42P01") => {
+            return Ok(HashMap::new());
+        }
+        Err(e) => return Err((axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
+    };
+
+    let mut counts = HashMap::with_capacity(rows.len());
+    for row in rows {
+        let user_id: String = row
+            .try_get("user_id")
+            .map_err(|e| (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        let earned_count: i32 = row
+            .try_get("earned_count")
+            .map_err(|e| (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        counts.insert(user_id, earned_count);
+    }
+    Ok(counts)
 }
 
 #[derive(FromRow)]
@@ -83,6 +135,7 @@ mod rps_stats_tests {
             linked_user_id: linked_user_id.map(str::to_string),
             rps_wins: 0,
             rps_losses: 0,
+            achievements_earned: 0,
         }
     }
 
@@ -383,13 +436,21 @@ async fn fetch_winning_races(
 async fn build_stats_page_data(state: &ServerState) -> Result<StatsPageResponse, AppError> {
     // Combine registered users and guests into a single player list
     let mut players = sqlx::query_as::<_, StatsPlayer>(
-        "SELECT user_id, user_name, global_name, avatar, false AS is_guest, NULL::TEXT AS linked_user_id, 0::INT AS rps_wins, 0::INT AS rps_losses FROM users
+        "SELECT user_id, user_name, global_name, avatar, false AS is_guest, NULL::TEXT AS linked_user_id, 0::INT AS rps_wins, 0::INT AS rps_losses, 0::INT AS achievements_earned FROM users
          UNION ALL
-         SELECT user_id, user_name, NULL AS global_name, NULL AS avatar, true AS is_guest, discord_user_id AS linked_user_id, 0::INT AS rps_wins, 0::INT AS rps_losses FROM guests",
+         SELECT user_id, user_name, NULL AS global_name, NULL AS avatar, true AS is_guest, discord_user_id AS linked_user_id, 0::INT AS rps_wins, 0::INT AS rps_losses, 0::INT AS achievements_earned FROM guests",
     )
     .fetch_all(&state.db_pool)
     .await
     .map_err(|e| (axum::http::StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let achievements_earned = fetch_achievements_earned(state).await?;
+    for player in players.iter_mut() {
+        player.achievements_earned = achievements_earned
+            .get(&player.user_id)
+            .copied()
+            .unwrap_or(0);
+    }
 
     // RPS stats live in their own tables; tolerate an environment where the
     // migration has not run yet instead of failing the whole stats page.
@@ -1477,6 +1538,7 @@ mod profile_aggregate_tests {
             linked_user_id: linked_user_id.map(str::to_string),
             rps_wins: 0,
             rps_losses: 0,
+            achievements_earned: 0,
         }
     }
 

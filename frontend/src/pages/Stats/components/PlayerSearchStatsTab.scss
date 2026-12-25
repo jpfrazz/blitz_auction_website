@@ -194,6 +194,58 @@
         }
     }
 
+    // Title and sort control share the left side; the pagination keeps the right.
+    .racer-directory-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    // The same height as the pagination buttons so the header keeps its size.
+    .racer-sort {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        white-space: nowrap;
+    }
+
+    .racer-sort-label {
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .racer-sort-button {
+        background: $eb-bg;
+        border: 1px solid $eb-border;
+        border-radius: 4px;
+        color: #fff;
+        cursor: pointer;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        padding: 0.35rem 0.75rem;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        // Hover only lifts the button off the panel; the green outline marks
+        // the selected sort.
+        &:hover {
+            background: $eb-surface;
+            border-color: #3a3e44;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $eb-primary;
+            outline-offset: 1px;
+        }
+
+        &.active {
+            border-color: $eb-primary;
+            font-weight: 700;
+        }
+    }
+
     .racer-pagination {
         display: flex;
         align-items: center;

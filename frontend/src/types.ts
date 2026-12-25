@@ -445,6 +445,8 @@ export interface StatsPagePlayer {
   rps_wins: number;
   /** Decisive RPS rounds lost, including results from linked guest ids. */
   rps_losses: number;
+  /** Achievements this profile has earned (manual overrides applied). */
+  achievements_earned?: number;
 }
 
 export interface StatsLegacyPick {

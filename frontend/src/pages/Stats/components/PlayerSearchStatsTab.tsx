@@ -2,6 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatsPagePlayer, StatsPageResponse } from '../../../types';
 import { getAvatarUrl, onAvatarError } from '../../../shared/utils/user';
+import {
+  buildRacerDirectory,
+  countGamesByPlayerId,
+  countHallOfFamesByPlayerId,
+  DEFAULT_RACER_SORT,
+  RACER_SORT_OPTIONS,
+  sortRacerDirectory,
+  type RacerSortKey,
+} from '../racerDirectory';
 import '../Stats.scss';
 import './PlayerSearchStatsTab.scss';
 
@@ -27,6 +36,7 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
   const [racerPage, setRacerPage] = useState(0);
+  const [racerSort, setRacerSort] = useState<RacerSortKey>(DEFAULT_RACER_SORT);
 
   const filteredPlayers = useMemo(() => {
     if (!searchInput.trim() || !stats?.players) {
@@ -56,30 +66,30 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
   }, [stats?.auctions]);
 
   const playerGamesMap = useMemo(() => {
-    const map = new Map<string, number>();
-    if (!stats) return map;
-    (stats.teams ?? []).forEach((team) => {
-      const id = team.user_id || team.guest_id;
-      if (id && !junkDraftIds.has(team.draft_id)) {
-        map.set(id, (map.get(id) || 0) + 1);
-      }
-    });
-    return map;
+    if (!stats) return new Map<string, number>();
+    const teams = (stats.teams ?? []).filter((team) => !junkDraftIds.has(team.draft_id));
+    return countGamesByPlayerId(teams, stats.players ?? []);
   }, [stats, junkDraftIds]);
 
-  const topPlayers = useMemo(() => {
-    if (!stats?.players) return [];
-    return stats.players
-      .filter((player) => !player.is_guest)
-      .map((player) => ({ ...player, gamesPlayed: playerGamesMap.get(player.user_id) || 0 }))
-      .filter((player) => player.gamesPlayed > 0)
-      .sort((a, b) => {
-        if (b.gamesPlayed !== a.gamesPlayed) return b.gamesPlayed - a.gamesPlayed;
-        const aName = a.global_name || a.user_name;
-        const bName = b.global_name || b.user_name;
-        return aName.localeCompare(bName) || a.user_id.localeCompare(b.user_id);
-      });
-  }, [stats?.players, playerGamesMap]);
+  const hallOfFamesMap = useMemo(
+    () => countHallOfFamesByPlayerId(stats?.winning_races, stats?.players ?? []),
+    [stats?.winning_races, stats?.players],
+  );
+
+  const racerDirectory = useMemo(
+    () => buildRacerDirectory(stats?.players, playerGamesMap, hallOfFamesMap),
+    [stats?.players, playerGamesMap, hallOfFamesMap],
+  );
+
+  const topPlayers = useMemo(
+    () => sortRacerDirectory(racerDirectory, racerSort),
+    [racerDirectory, racerSort],
+  );
+
+  const handleSelectSort = (sortBy: RacerSortKey) => {
+    setRacerSort(sortBy);
+    setRacerPage(0);
+  };
 
   const racerPageCount = Math.max(1, Math.ceil(topPlayers.length / RACERS_PER_PAGE));
   const currentRacerPage = Math.min(racerPage, racerPageCount - 1);
@@ -164,7 +174,22 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
           {topPlayers.length > 0 && (
             <div className="player-search-suggestions">
               <div className="player-search-suggestions-header">
-                <p className="player-search-suggestions-title">Blitz Racers (Most Races Played)</p>
+                <div className="racer-directory-heading">
+                  <div className="racer-sort" role="group" aria-label="Sort Blitz Racers">
+                    <span className="racer-sort-label">Sort by</span>
+                    {RACER_SORT_OPTIONS.map((option) => (
+                      <button
+                        key={option.key}
+                        type="button"
+                        className={`racer-sort-button${racerSort === option.key ? ' active' : ''}`}
+                        aria-pressed={racerSort === option.key}
+                        onClick={() => handleSelectSort(option.key)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="racer-pagination" aria-label="Blitz Racer pages">
                   <button
                     type="button"
@@ -193,20 +218,26 @@ const PlayerSearchStatsTab: React.FC<PlayerSearchStatsTabProps> = ({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '10px' }}>
                 {pagedRacers.map((player) => (
                   <button
-                    key={player.user_id}
+                    key={player.player.user_id}
                     type="button"
                     className="suggestion-item"
-                    onClick={() => handleSelectPlayer(player)}
+                    onClick={() => handleSelectPlayer(player.player)}
                   >
                     <img
-                      src={getAvatarUrl(player.user_id)}
+                      src={getAvatarUrl(player.player.user_id)}
                       alt=""
                       style={{ width: '32px', height: '32px', borderRadius: '50%' }}
                       onError={onAvatarError}
                     />
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span className="suggestion-player-name" style={{ fontWeight: 'bold' }}>{player.global_name || player.user_name}</span>
-                      <span style={{ fontSize: '0.95rem', opacity: 0.7 }}>{player.gamesPlayed} games</span>
+                      <span className="suggestion-player-name" style={{ fontWeight: 'bold' }}>{player.player.global_name || player.player.user_name}</span>
+                      <span style={{ fontSize: '0.95rem', opacity: 0.7 }}>
+                        {racerSort === 'hof'
+                          ? `${player.hallOfFames} Hall of Fames`
+                          : racerSort === 'achievements'
+                            ? `${player.achievements} achievements`
+                            : `${player.gamesPlayed} ${player.gamesPlayed === 1 ? 'race' : 'races'}`}
+                      </span>
                     </div>
                   </button>
                 ))}
