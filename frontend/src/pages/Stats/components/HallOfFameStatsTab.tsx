@@ -165,6 +165,7 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
   const [selectedChampion, setSelectedChampion] = useState('');
   const [selectedDraftType, setSelectedDraftType] = useState('');
   const [fasterThan, setFasterThan] = useState('');
+  const [teamSize, setTeamSize] = useState('');
   const [pokemonFilter, setPokemonFilter] = useState('');
   const [playerFilter, setPlayerFilter] = useState('');
   const [entriesPerPage, setEntriesPerPage] = useState(DEFAULT_ENTRIES_PER_PAGE);
@@ -198,6 +199,7 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
     const fasterThanSeconds = parseTimeToSeconds(fasterThan);
     const query = pokemonFilter.trim().toLowerCase();
     const playerQuery = playerFilter.trim().toLowerCase();
+    const teamSizeValue = teamSize.trim();
 
     return entries.filter((entry) => {
       if (cutoffDate && entry.beat_date && entry.beat_date < cutoffDate) {
@@ -212,6 +214,12 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
       if (fasterThanSeconds !== null) {
         const entrySeconds = entry.hours * 3600 + entry.minutes * 60 + entry.seconds;
         if (entrySeconds >= fasterThanSeconds) {
+          return false;
+        }
+      }
+      if (teamSizeValue) {
+        const size = Number(teamSizeValue);
+        if (Number.isInteger(size) && size >= 1 && size <= 6 && entry.hall_of_fame_team.length !== size) {
           return false;
         }
       }
@@ -247,7 +255,7 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
       }
       return true;
     });
-  }, [entries, cutoffDate, selectedChampion, selectedDraftType, fasterThan, playerFilter, pokemonFilter]);
+  }, [entries, cutoffDate, selectedChampion, selectedDraftType, fasterThan, teamSize, playerFilter, pokemonFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filteredEntries.length / entriesPerPage));
   const currentPage = Math.min(page, pageCount - 1);
@@ -440,6 +448,25 @@ const HallOfFameStatsTab: React.FC<HallOfFameStatsTabProps> = ({
                 </div>
               </div>
               <div className="hof-settings-row">
+                <div
+                  className="stats-setting-item team-size-label"
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <span>Team Size</span>
+                  <input
+                    className="stats-filter-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    placeholder="#"
+                    style={{ width: '40px', textAlign: 'left' }}
+                    value={teamSize}
+                    onChange={(e) => {
+                      setTeamSize(e.target.value);
+                      setPage(0);
+                    }}
+                  />
+                </div>
                 <div
                   className="stats-setting-item includes-label"
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
