@@ -82,6 +82,8 @@ pub(crate) const VALID_ACHIEVEMENT_IDS: &[&str] = &[
     "loyal-customer",
     "copycat",
     "hat-trick",
+    "threes-company",
+    "four-of-a-kind",
     "got-milk",
     "deadbeat-trainer",
 ];
