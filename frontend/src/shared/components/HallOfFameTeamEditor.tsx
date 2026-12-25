@@ -6,6 +6,20 @@ import './HallOfFameTeamEditor.scss';
 
 export const HALL_OF_FAME_TEAM_SLOTS = 6;
 
+export function displayPokemonName(pokemon: Pick<Pokemon, 'name' | 'form'>): string {
+  const form = pokemon.form?.trim();
+  if (!form) return pokemon.name;
+  const lowerName = pokemon.name.toLowerCase();
+  const lowerForm = form.toLowerCase();
+  if (lowerName.includes(lowerForm)) return pokemon.name;
+  const normalizedName = lowerName.replace(/[^a-z0-9]/g, '');
+  const normalizedForm = lowerForm.replace(/[^a-z0-9]/g, '');
+  if (normalizedForm && normalizedName.includes(normalizedForm)) return pokemon.name;
+  // Mega forms are already encoded in the pokemon name in this dataset.
+  if (lowerForm.startsWith('mega') && lowerName.includes('mega')) return pokemon.name;
+  return `${pokemon.name}-${form}`;
+}
+
 export function hallOfFameTeamToTexts(team?: HallOfFamePokemon[] | null): string[] {
   const texts = new Array<string>(HALL_OF_FAME_TEAM_SLOTS).fill('');
   (team ?? []).slice(0, HALL_OF_FAME_TEAM_SLOTS).forEach((mon, index) => {
@@ -17,8 +31,10 @@ export function hallOfFameTeamToTexts(team?: HallOfFamePokemon[] | null): string
 function pokemonByName(pokemonList: Pokemon[]): Map<string, Pokemon> {
   const map = new Map<string, Pokemon>();
   pokemonList.forEach((pokemon) => {
-    const key = pokemon.name.toLowerCase();
-    if (!map.has(key)) map.set(key, pokemon);
+    const display = displayPokemonName(pokemon);
+    for (const key of [display.toLowerCase(), pokemon.name.toLowerCase()]) {
+      if (!map.has(key)) map.set(key, pokemon);
+    }
   });
   return map;
 }
@@ -38,7 +54,7 @@ export function buildHallOfFameTeam(
     const text = texts[i]?.trim();
     if (!text) continue;
     const pokemon = names.get(text.toLowerCase());
-    const name = pokemon?.name ?? text;
+    const name = pokemon ? displayPokemonName(pokemon) : text;
     const previous =
       previousTeam.find((mon) => mon.name.toLowerCase() === name.toLowerCase()) ??
       previousTeam[i];
@@ -93,7 +109,8 @@ const HallOfFameTeamEditor: React.FC<HallOfFameTeamEditorProps> = ({
         {Array.from({ length: HALL_OF_FAME_TEAM_SLOTS }, (_, index) => {
           const text = texts[index].trim().toLowerCase();
           const pokemon = text ? names.get(text) : undefined;
-          const icon = text ? getIconName(pokemon?.name ?? text) : null;
+          const iconName = pokemon ? displayPokemonName(pokemon) : text;
+          const icon = text ? getIconName(iconName) : null;
           return (
             <div className="hof-team-editor-slot" key={index}>
               <div className="hof-team-editor-icon">
@@ -123,9 +140,15 @@ const HallOfFameTeamEditor: React.FC<HallOfFameTeamEditorProps> = ({
         })}
       </div>
       <datalist id={listId}>
-        {pokemonList.map((pokemon) => (
-          <option key={`${pokemon.id}-${pokemon.name}`} value={pokemon.name} />
-        ))}
+        {pokemonList.map((pokemon) => {
+          const display = displayPokemonName(pokemon);
+          return (
+            <option
+              key={`${pokemon.id}-${pokemon.form ?? ''}-${display}`}
+              value={display}
+            />
+          );
+        })}
       </datalist>
     </div>
   );

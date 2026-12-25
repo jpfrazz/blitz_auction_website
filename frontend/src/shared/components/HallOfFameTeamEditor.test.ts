@@ -1,5 +1,9 @@
 import { Pokemon } from '../../types';
-import { buildHallOfFameTeam, hallOfFameTeamToTexts } from './HallOfFameTeamEditor';
+import {
+  buildHallOfFameTeam,
+  displayPokemonName,
+  hallOfFameTeamToTexts,
+} from './HallOfFameTeamEditor';
 
 const pokemonList = [
   { id: 25, name: 'Pikachu' },
@@ -34,4 +38,28 @@ test('keeps KO counts from the stored team when rewriting the slots', () => {
     ['Eevee', 45],
     ['Pikachu', 123],
   ]);
+});
+
+test('displayPokemonName includes regional form suffixes', () => {
+  expect(displayPokemonName({ name: 'Decidueye', form: 'Hisui' } as Pokemon)).toBe('Decidueye-Hisui');
+  expect(displayPokemonName({ name: 'Raichu', form: 'Alola' } as Pokemon)).toBe('Raichu-Alola');
+});
+
+test('displayPokemonName keeps mega names that already include the form', () => {
+  expect(displayPokemonName({ name: 'Mega Chimecho', form: 'Mega' } as Pokemon)).toBe('Mega Chimecho');
+  expect(displayPokemonName({ name: 'Charizard-Mega_X', form: 'Mega X' } as Pokemon)).toBe('Charizard-Mega_X');
+  expect(displayPokemonName({ name: 'Mega Raichu X', form: 'Mega X' } as Pokemon)).toBe('Mega Raichu X');
+});
+
+test('buildHallOfFameTeam resolves regional form display names', () => {
+  const regionalList = [
+    { id: 724, name: 'Decidueye', form: '' },
+    { id: 724, name: 'Decidueye', form: 'Hisui' },
+  ] as Pokemon[];
+
+  const team = buildHallOfFameTeam(['Decidueye-Hisui', 'Decidueye', '', '', '', ''], regionalList);
+
+  expect(team.map((mon) => mon.name)).toEqual(['Decidueye-Hisui', 'Decidueye']);
+  expect(team[0].icon).toBe('decidueye-hisui');
+  expect(team[1].icon).toBe('decidueye');
 });
